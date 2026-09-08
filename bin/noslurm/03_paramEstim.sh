@@ -1,12 +1,8 @@
 #!/bin/bash - 
 #===============================================================================
-#
 #          FILE: 03_paramEstim.sh
-# 
 #         USAGE: ./03_paramEstim.sh  <$Nref>" <$ncores"> <sub_dir_model=iter00> <"$bestModel"> <"$nPosterior>
-# 
 #   DESCRIPTION: code to estimate parameters of ABC-RF best model
-# 
 #       OPTIONS: COMPULSORY: 
 		 #<ncores>        : number of core for the ABC-RF #passed from runall.sh
 		 #<sub_dir_model> : the run of iteration
@@ -20,7 +16,6 @@
 #       CREATED: 08/09/2026 08:14:19
 #      REVISION:  ---
 #===============================================================================
-
 set -o nounset                              # Treat unset variables as an error
 #===============================================================================
 eval "$(conda shell.bash hook)"

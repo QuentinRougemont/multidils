@@ -51,9 +51,10 @@ if [[ "${SLURM}" == "NO" ]] ; then
     submit_paramEstimR="$NOSLURMPATH"/"03_paramEstim.sh"          #lanceur Rscript
     submit_gof="$NOSLURMPATH"/"04_submit_gof.sh"                  #gof
     submit_gofR="$NOSLURMPATH"/"05_submit_gofPCA.sh"              #gof R
-    submit_monolocus="$NOSLURMPATH"/"06_submit_monolocus.sh"      #monolocus
-    submit_monolocusR="$NOSLURMPATH"/"07_submit_monolocusComp.sh" #Rscript modelComp monolocus
-    submit_corrparam="$NOSLURMPATH"/"06_submit_corr.sh"           #correlation bw RF and nnet
+    submit_PCA="$NOSLURMPATH"/"06_submit_PCA.sh"
+    submit_monolocus="$NOSLURMPATH"/"07_submit_monolocus.sh"      #monolocus
+    submit_monolocusR="$NOSLURMPATH"/"08_submit_monolocusComp.sh" #Rscript modelComp monolocus
+    submit_corrparam="$NOSLURMPATH"/"09_submit_corr.sh"           #correlation bw RF and nnet
 else #assumes SLURM cluster:
     SLURMPATH=$binpath/slurm/
     submit_fa2bp="$SLURMPATH"/"00_fa2bpfile.sh"
@@ -62,9 +63,10 @@ else #assumes SLURM cluster:
     submit_paramEstimR="$SLURMPATH"/"03_paramEstim.sh"          #lanceur Rscript
     submit_gof="$SLURMPATH"/"04_submit_gof.sh"                  #gof
     submit_gofR="$SLURMPATH"/"05_submit_gofPCA.sh"              #gof R
-    submit_monolocus="$SLURMPATH"/"06_submit_monolocus.sh"      #monolocus
-    submit_monolocusR="$SLURMPATH"/"07_submit_monolocusComp.sh" #Rscript modelComp monolocus
-    submit_corrparam="$SLURMPATH"/"06_submit_corr.sh"           #correlation bw RF and nnet
+    submit_PCA="$SLURMPATH"/"06_submit_PCA.sh"
+    submit_monolocus="$SLURMPATH"/"07_submit_monolocus.sh"      #monolocus
+    submit_monolocusR="$SLURMPATH"/"08_submit_monolocusComp.sh" #Rscript modelComp monolocus
+    submit_corrparam="$SLURMPATH"/"09_submit_corr.sh"           #correlation bw RF and nnet
 fi
 echo " "
 cp config3pop.yaml config3pop.sh bpfile 01_results/
@@ -448,21 +450,25 @@ if [[ "${SLURM}" == "YES" ]] ; then
     
     # 4.1.0 - pca - gof : simuls
     simul_gof2=$(sbatch "$DEPENDS""$param_estim5" "${submit_gof}" "${nReps}" "$bestModel" "$bestTopo" "$bestBott" 03_gof_pca gof "$bestNe" "$bestMe" \
-        "$timeStamp"/01_paramEstim/"$best_model"_iter05/posterior_nnet.txt gof joint   |awk '{print $4}' )
+        "$timeStamp"/01_paramEstim/"$best_model"_iter05/posterior_nnet.txt gof joint  |awk '{print $4}' )
     # 4.1.1 - pca - gof : Rcode 
-    simul_gofPCA=$(sbatch "$DEPENDS""$simul_gof2" "$submit_gofR" "03_gof_pca/" "TRUE" )
+    simul_gofPCA=$(sbatch "$DEPENDS""$simul_gof2" "$submit_gofR" "03_gof_pca/" "TRUE"  |awk '{print $4}' )
+    #performing and plotting the PCA:
+    sbatch "$DEPENDS""$simul_gofPCA" "${submit_PCA}" "03_gof_pca"  
+
     #===============================================================================
     # 5 monolocus comparison 
     monolocus_iso=$(sbatch "$DEPENDS""$simul_gofPCA"  "${submit_monolocus}" "${nReps}" "$bestModel" "$bestTopo" "$bestBott" 04_locusComp "$bestNe" "$bestMe" \
         "$timeStamp"/01_paramEstim/"$best_model"_iter05/posterior_nnet.txt isolation    |awk '{print $4}' )
     monolocus_mig=$(sbatch "$DEPENDS""$simul_gofPCA"  "${submit_monolocus}" "${nReps}" "$bestModel" "$bestTopo" "$bestBott" 04_locusComp "$bestNe" "$bestMe" \
         "$timeStamp"/01_paramEstim/"$best_model"_iter05/posterior_nnet.txt migration    |awk '{print $4}' )
-    
-    sbatch "$DEPENDS""$monolocus" "$submit_monolocusR" 01_results/04_locusComp/ $ncores $ntrees
+     
+    sbatch "$DEPENDS""$monolocus_iso":"$monolocus_mig" "$submit_monolocusR" 01_results/04_locusComp/ $ncores $ntrees
     #===============================================================================
     # 6 correlation between parameters
     #very quick and small
     sbatch "$DEPENDS""$simul_gofPCA" "$submit_corrparam"  
+
 fi
 
 #===============================================================================
@@ -486,7 +492,6 @@ if [[ "${SLURM}" == "NO" ]] ; then
     
     # 3.2.1 - paramEstim : Rcode
     "$submit_paramEstimR" "$Nref" "$ncores" iter02 "$bestModel" "$nPosterior" "$binpath"/Rscripts/ 
-    
     
     # 3.3.0 - paramEstim : simul - iter03
     "${submit_gof}" "${nReps}" "$bestModel" "$bestTopo" "$bestBott" 01_paramEstim "$best_model"_iter03 "$bestNe" "$bestMe" \
@@ -515,15 +520,15 @@ if [[ "${SLURM}" == "NO" ]] ; then
         "$timeStamp"/01_paramEstim/"$best_model"_iter05/posterior_nnet.txt gof joint
     
     # 4.0.1 - pvals - gof : Rcode 
-    "$submit_gofR" "02_gof_pvals/" "FALSE" 
+    "${submit_gofR}" "02_gof_pvals/" "FALSE" 
     
     # 4.1.0 - pca - gof : simuls
     "${submit_gof}" "${nReps}" "$bestModel" "$bestTopo" "$bestBott" 03_gof_pca gof "$bestNe" "$bestMe" \
         "$timeStamp"/01_paramEstim/"$best_model"_iter05/posterior_nnet.txt gof joint  
     # 4.1.1 - pca - gof : Rcode 
-    #simul_gofPCA=$(sbatch "$DEPENDS""$simul_gof2" "$submit_gofR" "03_gof_pca/" "TRUE" )
-    "$submit_gofR" "03_gof_pca/" "TRUE" 
-    
+    "${submit_gofR}" "03_gof_pca/" "TRUE" 
+    #performing and plotting the PCA:
+    "${submit_PCA}" "03_gof_pca" 
     #===============================================================================
     #here run some option if user wants to compare a best model but different migration patterns
     # eg: m12 = 0 m21=0 m13=1, m31=1, m23=1, m32=1
@@ -542,5 +547,5 @@ if [[ "${SLURM}" == "NO" ]] ; then
     #===============================================================================
     # 6 correlation between parameters
     #very quick and small
-    sbatch "$DEPENDS""$simul_gofPCA" "$submit_corrparam"  
+    sbatch "$submit_corrparam"  
 fi

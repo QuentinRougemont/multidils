@@ -29,15 +29,12 @@
 library(FactoMineR)
 library(factoextra)
 for(i in commandArgs()){
-	tmp = strsplit(i, '=')
+    tmp = strsplit(i, '=')
     if(tmp[[1]][1] == 'timeStamp'){ timeStamp = tmp[[1]][2] }
     if(tmp[[1]][1] == 'sub_dir'){ sub_dir = tmp[[1]][2] } # name of the directory where the simulations were run
 
 }
-
-
 input = read.table( paste( timeStamp, sub_dir, '/distribution_PCA.txt', sep=''), h=T, sep='\t')
-
 toRemove = c(1)
 for(i in 1:(ncol(input)-1)){
 	if(sd(input[,i]) < 0.00001){

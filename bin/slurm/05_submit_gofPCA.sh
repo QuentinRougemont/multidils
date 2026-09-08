@@ -20,7 +20,6 @@ set -o nounset                              # Treat unset variables as an error
 subdir=$1  #02_gof_pvals or 03_gof_pca passed from main scripts
 writeDistribution=$2 #TRUE/FALSE
 
-#"03_gof_pca/" "TRUE" 
 Rscript "$binpath"/Rscripts/05_gof3pop.R \
     timeStamp="$timeStamp" \
     subdir="$subdir" \

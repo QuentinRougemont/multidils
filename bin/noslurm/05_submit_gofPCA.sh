@@ -1,34 +1,37 @@
-#!/bin/bash
+#!/bin/bash - 
 #if you don't have slurm
 #===============================================================================
-#
-#          FILE: 03_paramEstim.sh
-# 
-#         USAGE: ./03_paramEstim.sh  <$Nref>" <$ncores"> <sub_dir_model=iter00> <"$bestModel"> <"$nPosterior>
-# 
-#   DESCRIPTION: code to estimate parameters of ABC-RF best model
-# 
+#          FILE: ./bin/noslurm/05_submit_gofPCA.sh
+#         USAGE: ./03_paramEstim.sh  <subdir>" <$wirteDistribution">
+#   DESCRIPTION: code to plot and compute GOF
 #       OPTIONS: COMPULSORY: 
-		 #<ncores>        : number of core for the ABC-RF #passed from runall.sh
-		 #<sub_dir_model> : the run of iteration
-		 #<$bestModel>    : file containing the name of the bestModel obtained from the modelComp
-		 #<$nPosterior>   : number of posterior to keep
-#  REQUIREMENTS: R + ABC-RF R package
+		 #<subidr>          :subdir contain gof simulation
+		 #writeDistribution :TRUE or FALSE : 
+		 # if TRUE gof distribution are exported for PCA
+		 #if FALSE: only p-values are computed 
+#  REQUIREMENTS: R + tidyverse R package
 #          BUGS: ---
 #         NOTES: ---
 #        AUTHOR: Q. Rougemont (CNRS), 
 #  ORGANIZATION: 
-#       CREATED: 08/09/2026 08:14:19
+#       CREATED: 08/09/2026 12:14:19
 #      REVISION:  ---
 #===============================================================================
 set -o nounset                              # Treat unset variables as an error
 #===============================================================================
 eval "$(conda shell.bash hook)"
 conda activate multidils
-#===============================================================================
-#get parameter from files and args
-source config3pop.sh
-sub_dir=$1
-writeDistrib=$2
 
-"${binpath}"/Rscripts/05_gof3pop.R timeStamp="$timeStamp" sub_dir="$sub_dir" writeDistribution="$writeDistrib"
+source "config3pop.sh"
+#===============================================================================
+set -o nounset                              # Treat unset variables as an error
+#===============================================================================
+
+#run Rscript
+subdir=$1  #02_gof_pvals or 03_gof_pca passed from main scripts
+writeDistribution=$2 #TRUE/FALSE
+
+Rscript "$binpath"/Rscripts/05_gof3pop.R \
+    timeStamp="$timeStamp" \
+    subdir="$subdir" \
+    writeDistribution="$writeDistribution"
