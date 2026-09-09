@@ -372,10 +372,18 @@ if target in ['opti1', 'opti2', 'opti3', 'opti4', 'opti5', 'gof']:
             used_posteriorN2 = [ randint(0, nLines-1) if nLines>1 else 0 for i in range(nMultilocus) ]
             used_posteriorN3 = [ randint(0, nLines-1) if nLines>1 else 0 for i in range(nMultilocus) ]
             used_posteriorNa = [ randint(0, nLines-1) if nLines>1 else 0 for i in range(nMultilocus) ]
+            used_posteriorN1_bott = [ randint(0, nLines-1) if nLines>1 else 0 for i in range(nMultilocus) ]
+            used_posteriorN2_bott = [ randint(0, nLines-1) if nLines>1 else 0 for i in range(nMultilocus) ]
+            used_posteriorN3_bott = [ randint(0, nLines-1) if nLines>1 else 0 for i in range(nMultilocus) ]
+
             N1 = [ posterior['N1'][i] for i in used_posteriorN1 ]
             N2 = [ posterior['N2'][i] for i in used_posteriorN2 ]
             N3 = [ posterior['N3'][i] for i in used_posteriorN3 ]
             Na = [ posterior['Na'][i] for i in used_posteriorNa ]
+            N1_bott = [ posterior['N1_bott'][i] for i in used_posteriorN1_bott ]
+            N2_bott = [ posterior['N2_bott'][i] for i in used_posteriorN2_bott ]
+            N3_bott = [ posterior['N3_bott'][i] for i in used_posteriorN3_bott ]
+
             if  topology == 'topo1':
                 used_posterior = [ randint(0, nLines-1) if nLines>1 else 0 for i in range(nMultilocus) ]
                 Na_12 = [ posterior['Na_12'][i] for i in used_posterior ]
@@ -396,6 +404,10 @@ if target in ['opti1', 'opti2', 'opti3', 'opti4', 'opti5', 'gof']:
             N2 = randomBeta(posterior['N2'], nMultilocus)
             N3 = randomBeta(posterior['N3'], nMultilocus)
             Na = randomBeta(posterior['Na'], nMultilocus)
+            N1_bott = randomBeta(posterior['N1_bott'], nMultilocus)
+            N2_bott = randomBeta(posterior['N2_bott'], nMultilocus)
+            N3_bott = randomBeta(posterior['N3_bott'], nMultilocus)
+
             if  topology == 'topo1':
                 Na_12 = randomBeta(posterior['Na_12'], nMultilocus)
             if  topology == 'topo2':

@@ -43,7 +43,7 @@ topo2=${topo2^^}
 topo3=${topo3^^}
 #===============================================================================
 #paths and slurm scripts:
-if [[ "${SLURM}" == "NO" ]] ; then
+if [[ "${SLURM}" = "NO" ]] ; then
     NOSLURMPATH=$binpath/noslurm/
     submit_fa2bp="$NOSLURMPATH"/"00_fa2bpfile.sh"
     submit_sim="$NOSLURMPATH"/"01_submit_sims.sh"                  #to submit as a job-array of 10
@@ -95,7 +95,7 @@ trap 'failure ${LINENO} "$BASH_COMMAND"' ERR
 #fasta2ABC_3pops.py "$infile" "$timeStamp"_"$len"_"$miss" "$nameA" "$nameB" "$nameC" "$outgp" "$region" "$Lmin" "$max_N_tolerated" "$Nmin" "$Nref" "$mu" 1 pwd
 
 #===============================================================================
-#if [[ "${SLURM}" == "NO" ]] ; then
+#if [[ "${SLURM}" = "NO" ]] ; then
     #if [[ "${topo1}" = "YES" ]] ; then
     #    if [[ "${bottleneck}" = "NO"  ]] ; then
     #        #les m12/m21/m12 etc sont pas nécessaires - ni binpath
@@ -226,7 +226,7 @@ trap 'failure ${LINENO} "$BASH_COMMAND"' ERR
 #       fi
 #    fi
 #fi
-if [[ "${SLURM}" == "YES" ]] ; then
+if [[ "${SLURM}" = "YES" ]] ; then
 #step 1 - run simuls
     #if [[ "${topo1}" = "YES" ]] ; then
     #    if [[ "${bottleneck}" = "NO"  ]] ; then
@@ -360,33 +360,34 @@ if [[ "${SLURM}" == "YES" ]] ; then
 fi
 #===============================================================================
 ## 2 - MODEL COMPARISON
-if [[ "${SLURM}" == "YES" ]] ; then
-	echo "using SLURM"
-# if "$topo1" = "YES" && "$topo2" = "YES" && "$bottleneck" = NO ; then
-#     deps=$(echo \p{01..14..1} \p{29..42..1}|sed 's/ /:/g')
-# elif "$topo1" = "YES" && "$topo2" = "YES" && "$bottleneck" = YES ; then
-#     deps=$(echo \$p{01..56..1} |sed 's/ /:/g')
-# elif "$topo1" = "YES" && "$topo3" = "YES" && "$bottleneck" = NO ; then
-#     deps=$(echo \p{01..14..1} \p{57..70..1}|sed 's/ /:/g')
-# elif "$topo1" = "YES" && "$topo3" = "YES" && "$bottleneck" = YES ; then
-#    deps=$(echo \p{01..28..1} \p{57..84..1}|sed 's/ /:/g')
-# elif "$topo2" = "YES" && "$topo3" = "YES" && "$bottleneck" = NO ; then
-#    deps=$(echo \p{29..42..1} \p{57..70..1}|sed 's/ /:/g')
-# elif "$topo2" = "YES" && "$topo3" = "YES" && "$bottleneck" = YES ; then
-#   deps=$(echo \p{29..85..1} |sed 's/ /:/g')
-# elif "$topo1" = "YES" && "$topo2" = "$YES" && "$topo3" = "YES" && "$bottleneck" = NO ; then
-#  deps=$(echo \p{01..14..1} \p{29..42..1} \p{57..70..1} |sed 's/ /:/g')
-# elif "$topo1" = "YES" && "$topo2" = "$YES" && "$topo3" = "YES" && "$bottleneck" = YES ; then
-#   deps=$(echo \p{01..85..1} |sed 's/ /:/g')
-# fi
-#
-#comp0=$(sbatch "$DEPENDS""$deps" "$submit_modelCompR" "$ncores" "$ntrees"  | awk '{print $4}')
-#
-else 
-	echo "no SLURM"
-	echo "running model comparison"
-	"$submit_modelCompR" "$ncores" "$ntrees" 
-fi
+#if [[ "${SLURM}" = "YES" ]] ; then
+#	echo "using SLURM"
+## if "$topo1" = "YES" && "$topo2" = "YES" && "$bottleneck" = NO ; then
+##     deps=$(echo \p{01..14..1} \p{29..42..1}|sed 's/ /:/g')
+## elif "$topo1" = "YES" && "$topo2" = "YES" && "$bottleneck" = YES ; then
+##     deps=$(echo \$p{01..56..1} |sed 's/ /:/g')
+## elif "$topo1" = "YES" && "$topo3" = "YES" && "$bottleneck" = NO ; then
+##     deps=$(echo \p{01..14..1} \p{57..70..1}|sed 's/ /:/g')
+## elif "$topo1" = "YES" && "$topo3" = "YES" && "$bottleneck" = YES ; then
+##    deps=$(echo \p{01..28..1} \p{57..84..1}|sed 's/ /:/g')
+## elif "$topo2" = "YES" && "$topo3" = "YES" && "$bottleneck" = NO ; then
+##    deps=$(echo \p{29..42..1} \p{57..70..1}|sed 's/ /:/g')
+## elif "$topo2" = "YES" && "$topo3" = "YES" && "$bottleneck" = YES ; then
+##   deps=$(echo \p{29..85..1} |sed 's/ /:/g')
+## elif "$topo1" = "YES" && "$topo2" = "$YES" && "$topo3" = "YES" && "$bottleneck" = NO ; then
+##  deps=$(echo \p{01..14..1} \p{29..42..1} \p{57..70..1} |sed 's/ /:/g')
+## elif "$topo1" = "YES" && "$topo2" = "$YES" && "$topo3" = "YES" && "$bottleneck" = YES ; then
+##   deps=$(echo \p{01..85..1} |sed 's/ /:/g')
+## fi
+##
+##comp0=$(sbatch "$DEPENDS""$deps" "$submit_modelCompR" "$ncores" "$ntrees"  | awk '{print $4}')
+##
+#else 
+#	echo "no SLURM"
+#	echo "running model comparison"
+#	TO DO: insert a check to see if output files already exists. 
+#	"$submit_modelCompR" "$ncores" "$ntrees" 
+#fi
 #===============================================================================
 # 3 - PARAMETER ESTIMATION
 #get central values:
@@ -398,7 +399,7 @@ bestModel=$( awk -F"_" '{print $3}' <(echo $best_model ) )
 bestNe=$( awk -F"_" '{print $4}' <(echo $best_model ) )
 bestMe=$( awk -F"_" '{print $5}' <(echo $best_model ) )
 
-if [[ "${SLURM}" == "YES" ]] ; then
+if [[ "${SLURM}" = "YES" ]] ; then
 	echo "using SLURM for parameter estimation and optimisation"
     # 3.0.0 - paramEstim : simul - iter00
     simul_estim0=$(sbatch "$DEPENDS""$comp0" "${submit_sim}" "${nReps}" "$bestModel" "$bestTopo" "$bestBott" 01_paramEstim "$best_model"_iter00 "$bestNe" "$bestMe" |awk '{print $4}' )
@@ -470,49 +471,49 @@ if [[ "${SLURM}" == "YES" ]] ; then
     sbatch "$DEPENDS""$simul_gofPCA" "$submit_corrparam"  
 
 fi
-
 #===============================================================================
 #===============================================================================
-if [[ "${SLURM}" == "NO" ]] ; then
-    echo "using SLURM for parameter estimation and optimisation"
+if [[ "${SLURM}" = "NO" ]] ; then
+    echo "NOT using SLURM for parameter estimation and optimisation"
     # 3.0.0 - paramEstim : simul - iter00
-    "${submit_sim}" "${nReps}" "$bestModel" "$bestTopo" "$bestBott" 01_paramEstim "$best_model"_iter00 "$bestNe" "$bestMe"     
+    #"${submit_sim}" "${nReps}" "$bestModel" "$bestTopo" "$bestBott" 01_paramEstim "$best_model"_iter00 "$bestNe" "$bestMe"     
     # 3.0.1 - paramEstim : Rcode
-    "$submit_paramEstimR" "$ncores" iter00 "$bestModel" "$nPosterior" 
+    #"$submit_paramEstimR" "$ncores" iter00 "$best" "$nPosterior" 
     # 3.1.0 - paramEstim : simul - iter01
-    "${submit_gof}" "${nReps}" "$bestModel" "$bestTopo" "$bestBott" 01_paramEstim "$best_model"_iter01 "$bestNe" "$bestMe" \
-    	$(pwd)/"$timeStamp"/01_paramEstim/"$best_model"_iter00/posterior_nnet.txt gof joint   
+    #"${submit_gof}" "${nReps}" "$bestModel" "$bestTopo" "$bestBott" 01_paramEstim "$best_model"_iter01 "$bestNe" "$bestMe" \
+    #	$(pwd)/"$timeStamp"/01_paramEstim/"$best_model"_iter00/posterior_nnet.txt gof joint   
     
     # 3.1.1 - paramEstim : Rcode
-    "$simul_estim1" "$submit_paramEstimR" "$Nref" "$ncores" iter01 "$bestModel" "$nPosterior" "$binpath"/Rscripts/ 
-    
+    #echo "running 3.1.1" 
+    #"$submit_paramEstimR" "$ncores" iter01 "$best" "$nPosterior" # "$binpath"/Rscripts/ 
+   
     # 3.2.0 - paramEstim : simul - iter02
+    echo "# 3.2.0 - paramEstim : simul - iter02"
     "${submit_gof}" "${nReps}" "$bestModel" "$bestTopo" "$bestBott" 01_paramEstim "$best_model"_iter02 "$bestNe" "$bestMe" \
-        "$timeStamp"/01_paramEstim/"$best_model"_iter01/posterior_nnet.txt gof randomBeta 
-    
+	    $(pwd)/"$timeStamp"/01_paramEstim/"$best_model"_iter01/posterior_nnet.txt gof randomBeta 
     # 3.2.1 - paramEstim : Rcode
-    "$submit_paramEstimR" "$Nref" "$ncores" iter02 "$bestModel" "$nPosterior" "$binpath"/Rscripts/ 
+    "$submit_paramEstimR" "$ncores" iter02 "$best" "$nPosterior"  
     
     # 3.3.0 - paramEstim : simul - iter03
     "${submit_gof}" "${nReps}" "$bestModel" "$bestTopo" "$bestBott" 01_paramEstim "$best_model"_iter03 "$bestNe" "$bestMe" \
-        "$timeStamp"/01_paramEstim/"$best_model"_iter02/posterior_nnet.txt gof joint 
+	    $(pwd)/"$timeStamp"/01_paramEstim/"$best_model"_iter02/posterior_nnet.txt gof joint 
     
     # 3.3.1 - paramEstim : Rcode
-    "$submit_paramEstimR" "$Nref" "$ncores" iter03 "$bestModel" "$nPosterior" "$binpath"/Rscripts/  
+    "$submit_paramEstimR" "$ncores" iter03 "$best" "$nPosterior" "$binpath"/Rscripts/  
     
     # 3.4.0 - paramEstim : simul - iter04
     "${submit_gof}" "${nReps}" "$bestModel" "$bestTopo" "$bestBott" 01_paramEstim "$best_model"_iter04 "$bestNe" "$bestMe" \
-        "$timeStamp"/01_paramEstim/"$best_model"_iter03/posterior_nnet.txt gof randomBeta  
+	    $(pwd)/"$timeStamp"/01_paramEstim/"$best_model"_iter03/posterior_nnet.txt gof randomBeta  
     
     # 3.4.1 - paramEstim : Rcode
-    "$submit_paramEstimR" "$Nref" "$ncores" iter04 "$bestModel" "$nPosterior" "$binpath"/Rscripts/ 
+    "$submit_paramEstimR" "$ncores" iter04 "$best" "$nPosterior" "$binpath"/Rscripts/ 
     
     # 3.5.0 - paramEstim : simul - iter05
     "${submit_gof}" "${nReps}" "$bestModel" "$bestTopo" "$bestBott" 01_paramEstim "$best_model"_iter05 "$bestNe" "$bestMe" \
-        "$timeStamp"/01_paramEstim/"$best_model"_iter04/posterior_nnet.txt gof joint 
+	    $(pwd)/"$timeStamp"/01_paramEstim/"$best_model"_iter04/posterior_nnet.txt gof joint 
     
     # 3.5.1 - paramEstim : Rcode
-    "$submit_paramEstimR" "$Nref" "$ncores" iter05 "$bestModel" "$nPosterior" "$binpath"/Rscripts/  
+    "$submit_paramEstimR" "$ncores" iter05 "$best" "$nPosterior" "$binpath"/Rscripts/  
     
     #===============================================================================
     # 4.0.0 - pvals - gof : simuls
@@ -536,6 +537,7 @@ if [[ "${SLURM}" == "NO" ]] ; then
     #   To implement here
     #
     #===============================================================================
+    exit 
     # 5 monolocus comparison 
     "${submit_monolocus}" "${nReps}" "$bestModel" "$bestTopo" "$bestBott" 04_locusComp "$bestNe" "$bestMe" \
         "$timeStamp"/01_paramEstim/"$best_model"_iter05/posterior_nnet.txt isolation        
