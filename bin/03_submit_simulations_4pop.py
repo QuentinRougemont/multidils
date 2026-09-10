@@ -80,7 +80,7 @@ datapath = sub_path + '/{0}/{1}_{2}'.format(sub_dir_model, sub_dir_model, iterat
 
 create = "mkdir -p {0};".format(datapath)
 create += "cp {0}/bpfile {1}; ".format(path, datapath)
-create += "cp {0}/config3pop.yaml {1}; ".format(path, datapath)
+create += "cp {0}/config4pop.yaml {1}; ".format(path, datapath)
 os.system(create)
 
 #datapath=" "
@@ -182,6 +182,6 @@ if mscommand == "":
 tmp = "cd {0}; ".format(datapath)
 tmp += "python3 {0}priorgen4pop.py {1} | {0}msnsam tbs {2} {3} |pypy {0}mscalc_4pop.py {4}".format(binpath, priorcommand , nmultilocus*nlocus, mscommand, outgroup )
 
-#print(tmp)
-os.system(tmp) # to submit the job using slurm
+print(tmp)
+#os.system(tmp) # to submit the job using slurm
 

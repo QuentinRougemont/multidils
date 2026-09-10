@@ -37,7 +37,8 @@ target=${10}  		#gof or other
 modePrior=${11} 	#joint/disjoint/randombeta
 #===============================================================================
 #get outgroup info
-if [ -z ${outgroup+x} ] ; then og=0 ; else og=1 ; fi 
+if [ -z ${outgroup} ] ; then og=0 ; else og=1 ; fi 
+echo outgroup is set to $og 
 echo model is $model
 echo nReps is $nReps
 echo folder if $folder
@@ -45,7 +46,7 @@ echo "subfolder is $subfolder"
 echo "posteriorfile is $posteriorFile"
 echo "bott is $bott"
 if [ $bott == 'bott' ] ; then bottle=Y ; else bottle=N ; fi
-if [ -z ${pop4}     ] ; then fourpop=0 ; else fourpop=1 ; fi 
+if [ -z ${nameD}  ] ; then fourpop=0 ; else fourpop=1 ; fi 
 
 if [[ "$fourpop" = 0 ]] ; 
 then
