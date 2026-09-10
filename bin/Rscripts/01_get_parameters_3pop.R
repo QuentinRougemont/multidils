@@ -382,7 +382,8 @@ get_posterior<-function(nameA='spA', nameB='spB', nameC='spC',
 
     #remove prior that were set to zero in the model (e.g M/T) to avoid useless param. estim.:
     p <- as.data.frame(priors)
-    priors  <-p[,sapply(p,sd) >0.0001 , drop =TRUE]
+    #priors  <-p[,sapply(p,sd) >0.0000001 , drop =TRUE]
+    priors <-p[, colSums(abs(p)) > 0]
     nparams = ncol(priors)
 
     # RANDOM FOREST	
