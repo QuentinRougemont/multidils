@@ -1,12 +1,9 @@
 #!/bin/bash - 
 #===============================================================================
-#
 #          FILE: 02_modelComp.sh
-# 
 #         USAGE: ./02_modelComp.sh <$ncores"> <sub_dir_model=iter00> <"$bestModel"> <"$nPosterior>
 #		#Rscript 03_model_comp_3pop_allModels.R  nameA=zoro nameB=spider nameC=popo ncores=8  ntree=1000 
 #   DESCRIPTION: code to estimate parameters of ABC-RF best model
-# 
 #       OPTIONS: COMPULSORY: 
 		 #<ncores>        : number of core for the ABC-RF #passed from runall.sh
 		 #<sub_dir_model> : the run of iteration
@@ -20,7 +17,6 @@
 #       CREATED: 08/09/2026 08:14:19
 #      REVISION:  ---
 #===============================================================================
-
 set -o nounset                              # Treat unset variables as an error
 #===============================================================================
 eval "$(conda shell.bash hook)"
@@ -32,10 +28,21 @@ ncores=$1
 ntrees=$2 
 
 #Rscript 03_model_comp_3pop_allModels.R  nameA=zoro nameB=spider nameC=popo ncores=8  ntree=1000
-Rscript "$binpath"/Rscripts/03_model_comp_3pop_allModels.R \
-	nameA=${nameA} \
-	nameB=${nameB} \
-	nameC=${nameC} \
-	ncores=$ncores \
-	ntree=$ntrees 
+if [ -z ${pop4}     ] ; then fourpop=0 ; else fourpop=1 ; fi 
+if [[ "$fourpop" = 0 ]] ; 
+then
+    Rscript "$binpath"/Rscripts/03_model_comp_3pop_allModels.R \
+        nameA=${nameA} \
+        nameB=${nameB} \
+        nameC=${nameC} \
+        ncores=$ncores \
+        ntree=$ntrees 
+else 
+    Rscript "$binpath"/Rscripts/03_model_comp_4pop_allModels.R \
+        nameA=${nameA} \
+        nameB=${nameB} \
+        nameC=${nameC} \
+        ncores=$ncores \
+        ntree=$ntrees 
+fi
 

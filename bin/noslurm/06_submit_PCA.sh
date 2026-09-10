@@ -17,7 +17,9 @@
 #       CREATED: 08/09/2026 12:14:19
 #      REVISION:  ---
 #===============================================================================
-source config3pop.sh
+#source config3pop.sh
+source config.sh
 
+#if [ -z ${pop4}     ] ; then fourpop=0 ; else fourpop=1 ; fi
 sub_dir=$1
 "$binpath"/Rscripts/06_PCA.R $timeStamp $sub_dir

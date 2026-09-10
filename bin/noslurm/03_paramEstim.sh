@@ -4,10 +4,10 @@
 #         USAGE: ./03_paramEstim.sh  <$Nref>" <$ncores"> <sub_dir_model=iter00> <"$bestModel"> <"$nPosterior>
 #   DESCRIPTION: code to estimate parameters of ABC-RF best model
 #       OPTIONS: COMPULSORY: 
-		 #<ncores>        : number of core for the ABC-RF #passed from runall.sh
-		 #<sub_dir_model> : the run of iteration
-		 #<$bestModel>    : file containing the name of the bestModel obtained from the modelComp
-		 #<$nPosterior>   : number of posterior to keep
+         #<ncores>        : number of core for the ABC-RF #passed from runall.sh
+         #<sub_dir_model> : the run of iteration
+         #<$bestModel>    : file containing the name of the bestModel obtained from the modelComp
+         #<$nPosterior>   : number of posterior to keep
 #  REQUIREMENTS: R + ABC-RF R package
 #          BUGS: ---
 #         NOTES: ---
@@ -30,14 +30,29 @@ nPosterior=$4
 Nref=$(echo "scale=2; $N_max /10" |bc -l ) #N_max from config file - 
                                            #to generate better priors 
                                            #we divide by 10 instead of 2
-
-Rscript "$binpath"/Rscripts/04_estimates_3pop_best.R Nref=$Nref \
-	nameA=${nameA} \
-	nameB=${nameB} \
-	nameC=${nameC} \
-	ncores=$ncores \
-	sub_dir_model=${subdirmodel} \
-       	bestModel="${best_model}"\
-	nPosterior="${nPosterior}"\
-	binpath="${binpath}" \
-	path2observation=${timeStamp}
+if [ -z ${pop4}     ] ; then fourpop=0 ; else fourpop=1 ; fi 
+if [[ "$fourpop" = 0 ]] ; 
+then
+    Rscript "$binpath"/Rscripts/04_estimates_3pop_best.R Nref=$Nref \
+        nameA=${nameA} \
+        nameB=${nameB} \
+        nameC=${nameC} \
+        ncores=$ncores \
+        sub_dir_model=${subdirmodel} \
+        bestModel="${best_model}"\
+        nPosterior="${nPosterior}"\
+        binpath="${binpath}" \
+        path2observation=${timeStamp}
+else
+    Rscript "$binpath"/Rscripts/04_estimates_4pop_best.R Nref=$Nref \
+        nameA=${nameA} \
+        nameB=${nameB} \
+        nameC=${nameC} \
+        nameD=${nameD} \
+        ncores=$ncores \
+        sub_dir_model=${subdirmodel} \
+        bestModel="${best_model}"\
+        nPosterior="${nPosterior}"\
+        binpath="${binpath}" \
+        path2observation=${timeStamp}
+fi

@@ -15,7 +15,7 @@ source "config3pop.sh"
 #===============================================================================
 set -o nounset                              # Treat unset variables as an error
 #===============================================================================
-
+if [ -z ${pop4}     ] ; then fourpop=0 ; else fourpop=1 ; fi
 #run Rscript
 #timeStamp="01_results/04_locusComp"
 timeStamp="$1"

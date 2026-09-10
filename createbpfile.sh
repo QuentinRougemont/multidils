@@ -6,13 +6,23 @@
 #L = 1000
 #nlocus = 100
 #theta = 2
+npop=$1 #either 3 or 4
 
-printf '1000\t%.0s' {1..100} |sed 's/\t$/\n/' > l1.tmp
-printf '6\t%.0s' {1..100}   |sed 's/\t$/\n/' > l2.tmp
-printf '6\t%.0s' {1..100}   |sed 's/\t$/\n/' > l3.tmp
-printf '6\t%.0s' {1..100}   |sed 's/\t$/\n/' > l4.tmp
-printf '2\t%.0s' {1..100}    |sed 's/\t$/\n/' > l5.tmp
-printf '1\t%.0s' {1..100}  |sed 's/\t$/\n/' > l6.tmp
+printf '1000\t%.0s' {1..10} |sed 's/\t$/\n/' > l1.tmp
+printf '6\t%.0s' {1..10}   |sed 's/\t$/\n/' > l2.tmp
+printf '6\t%.0s' {1..10}   |sed 's/\t$/\n/' > l3.tmp
+printf '6\t%.0s' {1..10}   |sed 's/\t$/\n/' > l4.tmp
+printf '2\t%.0s' {1..10}    |sed 's/\t$/\n/' > l5.tmp
+printf '1\t%.0s' {1..10}  |sed 's/\t$/\n/' > l6.tmp
 
-cat l*.tmp > fake.bpfile
+if [[ "$npop" = 4 ]] ; 
+then 
+	echo "4pop"
+    printf '6\t%.0s' {1..10}   |sed 's/\t$/\n/' > l4b.tmp
+    cat l*.tmp > fake.bpfile4pop
+else
+	echo "3pop"
+    cat l*.tmp > fake.bpfile3pop
+fi
+    
 rm *tmp
