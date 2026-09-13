@@ -1,0 +1,587 @@
+#!/bin/bash - 
+#===============================================================================
+#          FILE: run_all.sh
+#         USAGE: ./run_all.sh 
+#   DESCRIPTION: Launch all jobs with dependencies
+#   HINT: Give meaningful job names in submission scripts to distinguish them
+#       OPTIONS: ---
+#  REQUIREMENTS: see mulidils.yml for installation
+#          BUGS: None---
+#         NOTES: ---
+#        AUTHOR: ROUGEMONT Q, 
+#  ORGANIZATION: CNRS
+#       CREATED: 22/07/2026 22:05:17
+#      REVISION:  ---
+#===============================================================================
+set -o nounset                              # Treat unset variables as an error
+#===============================================================================
+# Global variables:
+source config.sh
+binpath="$binpath"              #imported from config3pop.sh 
+timeStamp="01_results"          #imported from config3pop.sh
+
+# to do here: 
+# insert a check of the config file - and exit if incomplete
+
+#===============================================================================
+#other parameter:
+nCPUsSims=$nCPUsSims      #imported from config3pop.sh
+ncores="$nCPUsABC"        #from config3pop.sh 
+			  #number of CPU used in modelComp (ABC-RF) and paramEstim (ABC/ABC-RF)
+ntrees=2000
+RefTabSize=1000 #the size of the reference table (=total number of reps)
+nReps=$(echo "scale=0; $RefTabSize / $nCPUsSims" |bc -l ) 
+Nref=$(echo "scale=2; $N_max /10" |bc -l ) #N_max from config file - 
+                                           #to generate better priors 
+                                           #we divide by 10 instead of 2
+nPosterior=1000
+nPosterior1=2000
+nPosterior2=5000
+SLURM=${SLURM^^}
+topo1=${topo1^^}
+topo2=${topo2^^}
+topo3=${topo3^^}
+echo "nreps is $nReps"
+#===============================================================================
+#paths and slurm scripts:
+if [[ "${SLURM}" = "NO" ]] ; then
+    NOSLURMPATH=$binpath/noslurm/
+    submit_fa2bp="$NOSLURMPATH"/"00_fa2bpfile.sh"
+    submit_sim="$NOSLURMPATH"/"01_submit_sims.sh"                  #to submit as a job-array of 10
+    submit_modelCompR="$NOSLURMPATH"/"02_model_comp.sh"           #lanceur Rscript 
+    submit_paramEstimR="$NOSLURMPATH"/"03_paramEstim.sh"          #lanceur Rscript
+    submit_gof="$NOSLURMPATH"/"04_submit_gof.sh"                  #gof
+    submit_gofR="$NOSLURMPATH"/"05_submit_gofPCA.sh"              #gof R
+    submit_PCA="$NOSLURMPATH"/"06_submit_PCA.sh"
+    submit_monolocus="$NOSLURMPATH"/"07_submit_monolocus.sh"      #monolocus
+    submit_monolocusR="$NOSLURMPATH"/"08_submit_monolocusComp.sh" #Rscript modelComp monolocus
+    submit_corrparam="$NOSLURMPATH"/"09_submit_corr.sh"           #correlation bw RF and nnet
+else #assumes SLURM cluster:
+    SLURMPATH=$binpath/slurm/
+    submit_fa2bp="$SLURMPATH"/"00_fa2bpfile.sh"
+    submit_sim="$SLURMPATH"/"01_submit_sims.sh"                  #to submit as a job-array of 10
+    submit_modelCompR="$SLURMPATH"/"02_model_comp.sh"           #lanceur Rscript 
+    submit_paramEstimR="$SLURMPATH"/"03_paramEstim.sh"          #lanceur Rscript
+    submit_gof="$SLURMPATH"/"04_submit_gof.sh"                  #gof
+    submit_gofR="$SLURMPATH"/"05_submit_gofPCA.sh"              #gof R
+    submit_PCA="$SLURMPATH"/"06_submit_PCA.sh"
+    submit_monolocus="$SLURMPATH"/"07_submit_monolocus.sh"      #monolocus
+    submit_monolocusR="$SLURMPATH"/"08_submit_monolocusComp.sh" #Rscript modelComp monolocus
+    submit_corrparam="$SLURMPATH"/"09_submit_corr.sh"           #correlation bw RF and nnet
+fi
+echo " "
+mkdir "$timeStamp"
+cp config4pop.yaml config.sh bpfile "$timeStamp"
+
+#create help file here??
+#Help
+#===============================================================================
+############################################################
+# ERROR TRACKING.                                          #
+############################################################
+set -eE -o functrace
+failure() {
+  local lineno=$1
+  local msg=$2
+  echo "command failed at line $lineno: $msg"
+}
+trap 'failure ${LINENO} "$BASH_COMMAND"' ERR
+#===============================================================================
+#step 00 - vcf2fasta 
+#to insert here
+#===============================================================================
+#step 0 - fasta2stats
+#mkdir "$timeStamp" #01_results
+#fasta2ABC_3pops.py "$infile" "$timeStamp"_$len"_"$miss" hel_AM hel_AT hel_CA ach_AM noncoding 4000 0.6 20 100000 0.00000001 1 pwd
+#createfile=$(sbatch $submit_fa2bp "$Nref" |awk '{print $4}' ) #other parameter will be source from config file  
+#fasta2ABC_3pops.py "$infile" "$timeStamp"_"$len"_"$miss" "$nameA" "$nameB" "$nameC" "$outgp" "$region" "$Lmin" "$max_N_tolerated" "$Nmin" "$Nref" "$mu" 1 pwd
+
+#===============================================================================
+if [[ "${SLURM}" = "NO" ]] ; then
+    if [[ "${topo1}" = "YES" ]] ; then
+        if [[ "${bottleneck}" = "NO"  ]] ; then
+            #les m12/m21/m12 etc sont pas nécessaires - ni binpath
+            "${submit_sim}" "${nReps}" IM topo1 N 00_modelComp topo1_constant_IM_1N_1M 1N 1M      
+            "${submit_sim}" "${nReps}" IM topo1 N 00_modelComp topo1_constant_IM_1N_2M 1N 2M      
+            "${submit_sim}" "${nReps}" IM topo1 N 00_modelComp topo1_constant_IM_2N_1M 2N 1M      
+            "${submit_sim}" "${nReps}" IM topo1 N 00_modelComp topo1_constant_IM_2N_2M 2N 2M      
+            "${submit_sim}" "${nReps}" AM topo1 N 00_modelComp topo1_constant_AM_1N_1M 1N 1M      
+            "${submit_sim}" "${nReps}" AM topo1 N 00_modelComp topo1_constant_AM_1N_2M 1N 2M      
+            "${submit_sim}" "${nReps}" AM topo1 N 00_modelComp topo1_constant_AM_2N_1M 2N 1M      
+            "${submit_sim}" "${nReps}" AM topo1 N 00_modelComp topo1_constant_AM_2N_2M 2N 2M      
+            "${submit_sim}" "${nReps}" SC topo1 N 00_modelComp topo1_constant_SC_1N_1M 1N 1M      
+            "${submit_sim}" "${nReps}" SC topo1 N 00_modelComp topo1_constant_SC_1N_2M 1N 2M      
+            "${submit_sim}" "${nReps}" SC topo1 N 00_modelComp topo1_constant_SC_2N_1M 2N 1M      
+            "${submit_sim}" "${nReps}" SC topo1 N 00_modelComp topo1_constant_SC_2N_2M 2N 2M      
+            "${submit_sim}" "${nReps}" SI topo1 N 00_modelComp topo1_constant_SI_1N_1M 1N 1M      
+            "${submit_sim}" "${nReps}" SI topo1 N 00_modelComp topo1_constant_SI_2N_1M 2N 1M      
+        else 
+           "${submit_sim}" "${nReps}" IM topo1 N 00_modelComp topo1_constant_IM_1N_1M 1N 1M  
+            echo " topo1_constant_IM_1N_2M"
+           "${submit_sim}" "${nReps}" IM topo1 N 00_modelComp topo1_constant_IM_1N_2M 1N 2M  		       
+            echo " topo1_constant_IM_2N_1M"
+           "${submit_sim}" "${nReps}" IM topo1 N 00_modelComp topo1_constant_IM_2N_1M 2N 1M  		       
+            echo " topo1_constant_IM_2N_2M"
+           "${submit_sim}" "${nReps}" IM topo1 N 00_modelComp topo1_constant_IM_2N_2M 2N 2M  		       
+            echo " topo1_constant_AM_1N_1M"
+            "${submit_sim}" "${nReps}" AM topo1 N 00_modelComp topo1_constant_AM_1N_1M 1N 1M 		       
+            echo " topo1_constant_AM_1N_2M"
+            "${submit_sim}" "${nReps}" AM topo1 N 00_modelComp topo1_constant_AM_1N_2M 1N 2M 		       
+            echo " topo1_constant_AM_2N_1M"
+            "${submit_sim}" "${nReps}" AM topo1 N 00_modelComp topo1_constant_AM_2N_1M 2N 1M                       
+            echo " topo1_constant_AM_2N_2M"
+            "${submit_sim}" "${nReps}" AM topo1 N 00_modelComp topo1_constant_AM_2N_2M 2N 2M 		       
+            echo " topo1_constant_SC_1N_1M"
+            "${submit_sim}" "${nReps}" SC topo1 N 00_modelComp topo1_constant_SC_1N_1M 1N 1M       
+            echo " topo1_constant_SC_1N_2M"
+            "${submit_sim}" "${nReps}" SC topo1 N 00_modelComp topo1_constant_SC_1N_2M 1N 2M       
+            echo " topo1_constant_SC_2N_1M"
+            "${submit_sim}" "${nReps}" SC topo1 N 00_modelComp topo1_constant_SC_2N_1M 2N 1M       
+            echo " topo1_constant_SC_2N_2M"
+            "${submit_sim}" "${nReps}" SC topo1 N 00_modelComp topo1_constant_SC_2N_2M 2N 2M       
+            "${submit_sim}" "${nReps}" SI topo1 N 00_modelComp topo1_constant_SI_1N_1M 1N 1M       
+            "${submit_sim}" "${nReps}" SI topo1 N 00_modelComp topo1_constant_SI_2N_1M 2N 1M       
+            echo " topo1_bott_IM_1N_1M"
+            "${submit_sim}" "${nReps}" IM topo1 Y 00_modelComp topo1_bott_IM_1N_1M 1N 1M          
+            echo " topo1_bott_IM_1N_2M"
+            "${submit_sim}" "${nReps}" IM topo1 Y 00_modelComp topo1_bott_IM_1N_2M 1N 2M          
+            echo " topo1_bott_IM_2N_1M"
+            "${submit_sim}" "${nReps}" IM topo1 Y 00_modelComp topo1_bott_IM_2N_1M 2N 1M          
+            echo " topo1_bott_IM_2N_2M"
+            "${submit_sim}" "${nReps}" IM topo1 Y 00_modelComp topo1_bott_IM_2N_2M 2N 2M          
+            echo " topo1_bott_AM_1N_1M"
+            "${submit_sim}" "${nReps}" AM topo1 Y 00_modelComp topo1_bott_AM_1N_1M 1N 1M          
+            echo " topo1_bott_AM_1N_2M"
+            "${submit_sim}" "${nReps}" AM topo1 Y 00_modelComp topo1_bott_AM_1N_2M 1N 2M      
+            echo " topo1_bott_AM_2N_1M"
+            "${submit_sim}" "${nReps}" AM topo1 Y 00_modelComp topo1_bott_AM_2N_1M 2N 1M      
+            echo " topo1_bott_AM_2N_2M"
+            "${submit_sim}" "${nReps}" AM topo1 Y 00_modelComp topo1_bott_AM_2N_2M 2N 2M          
+            echo " topo1_bott_SC_1N_1M"
+            "${submit_sim}" "${nReps}" SC topo1 Y 00_modelComp topo1_bott_SC_1N_1M 1N 1M          
+            echo " topo1_bott_SC_1N_2M"
+            "${submit_sim}" "${nReps}" SC topo1 Y 00_modelComp topo1_bott_SC_1N_2M 1N 2M          
+            echo " topo1_bott_SC_2N_1M"
+            "${submit_sim}" "${nReps}" SC topo1 Y 00_modelComp topo1_bott_SC_2N_1M 2N 1M          
+            echo " topo1_bott_SC_2N_2M"
+            "${submit_sim}" "${nReps}" SC topo1 Y 00_modelComp topo1_bott_SC_2N_2M 2N 2M          
+            "${submit_sim}" "${nReps}" SI topo1 Y 00_modelComp topo1_bott_SI_1N_1M 1N 1M          
+            "${submit_sim}" "${nReps}" SI topo1 Y 00_modelComp topo1_bott_SI_2N_1M 2N 1M          
+        fi
+    fi
+
+    if [[ "${topo2}" = "YES" ]] ; then
+        if [[ "${bottleneck}" = "NO"  ]] ; then
+            "${submit_sim}" "${nReps}" IM topo2 N 00_modelComp topo2_constant_IM_1N_1M 1N 1M      
+            "${submit_sim}" "${nReps}" IM topo2 N 00_modelComp topo2_constant_IM_1N_2M 1N 2M      
+            "${submit_sim}" "${nReps}" IM topo2 N 00_modelComp topo2_constant_IM_2N_1M 2N 1M      
+            "${submit_sim}" "${nReps}" IM topo2 N 00_modelComp topo2_constant_IM_2N_2M 2N 2M      
+            "${submit_sim}" "${nReps}" AM topo2 N 00_modelComp topo2_constant_AM_1N_1M 1N 1M      
+            "${submit_sim}" "${nReps}" AM topo2 N 00_modelComp topo2_constant_AM_1N_2M 1N 2M      
+            "${submit_sim}" "${nReps}" AM topo2 N 00_modelComp topo2_constant_AM_2N_1M 2N 1M      
+            "${submit_sim}" "${nReps}" AM topo2 N 00_modelComp topo2_constant_AM_2N_2M 2N 2M      
+            "${submit_sim}" "${nReps}" SC topo2 N 00_modelComp topo2_constant_SC_1N_1M 1N 1M      
+            "${submit_sim}" "${nReps}" SC topo2 N 00_modelComp topo2_constant_SC_1N_2M 1N 2M      
+            "${submit_sim}" "${nReps}" SC topo2 N 00_modelComp topo2_constant_SC_2N_1M 2N 1M      
+            "${submit_sim}" "${nReps}" SC topo2 N 00_modelComp topo2_constant_SC_2N_2M 2N 2M      
+            "${submit_sim}" "${nReps}" SI topo2 N 00_modelComp topo2_constant_SI_1N_1M 1N 1M      
+            "${submit_sim}" "${nReps}" SI topo2 N 00_modelComp topo2_constant_SI_2N_1M 2N 1M      
+        else    
+            "${submit_sim}" "${nReps}" IM topo2 N 00_modelComp topo2_constant_IM_1N_1M 1N 1M      
+            "${submit_sim}" "${nReps}" IM topo2 N 00_modelComp topo2_constant_IM_1N_2M 1N 2M      
+            "${submit_sim}" "${nReps}" IM topo2 N 00_modelComp topo2_constant_IM_2N_1M 2N 1M      
+            "${submit_sim}" "${nReps}" IM topo2 N 00_modelComp topo2_constant_IM_2N_2M 2N 2M      
+            "${submit_sim}" "${nReps}" AM topo2 N 00_modelComp topo2_constant_AM_1N_1M 1N 1M      
+            "${submit_sim}" "${nReps}" AM topo2 N 00_modelComp topo2_constant_AM_1N_2M 1N 2M      
+            "${submit_sim}" "${nReps}" AM topo2 N 00_modelComp topo2_constant_AM_2N_1M 2N 1M      
+            "${submit_sim}" "${nReps}" AM topo2 N 00_modelComp topo2_constant_AM_2N_2M 2N 2M      
+            "${submit_sim}" "${nReps}" SC topo2 N 00_modelComp topo2_constant_SC_1N_1M 1N 1M      
+            "${submit_sim}" "${nReps}" SC topo2 N 00_modelComp topo2_constant_SC_1N_2M 1N 2M      
+            "${submit_sim}" "${nReps}" SC topo2 N 00_modelComp topo2_constant_SC_2N_1M 2N 1M      
+            "${submit_sim}" "${nReps}" SC topo2 N 00_modelComp topo2_constant_SC_2N_2M 2N 2M      
+            "${submit_sim}" "${nReps}" SI topo2 N 00_modelComp topo2_constant_SI_1N_1M 1N 1M      
+            "${submit_sim}" "${nReps}" SI topo2 N 00_modelComp topo2_constant_SI_2N_1M 2N 1M      
+            "${submit_sim}" "${nReps}" IM topo2 Y 00_modelComp topo2_bott_IM_1N_1M 1N 1M      
+            "${submit_sim}" "${nReps}" IM topo2 Y 00_modelComp topo2_bott_IM_1N_2M 1N 2M      
+            "${submit_sim}" "${nReps}" IM topo2 Y 00_modelComp topo2_bott_IM_2N_1M 2N 1M      
+            "${submit_sim}" "${nReps}" IM topo2 Y 00_modelComp topo2_bott_IM_2N_2M 2N 2M      
+            "${submit_sim}" "${nReps}" AM topo2 Y 00_modelComp topo2_bott_AM_1N_1M 1N 1M      
+            "${submit_sim}" "${nReps}" AM topo2 Y 00_modelComp topo2_bott_AM_1N_2M 1N 2M      
+            "${submit_sim}" "${nReps}" AM topo2 Y 00_modelComp topo2_bott_AM_2N_1M 2N 1M      
+            "${submit_sim}" "${nReps}" AM topo2 Y 00_modelComp topo2_bott_AM_2N_2M 2N 2M      
+            "${submit_sim}" "${nReps}" SC topo2 Y 00_modelComp topo2_bott_SC_1N_1M 1N 1M      
+            "${submit_sim}" "${nReps}" SC topo2 Y 00_modelComp topo2_bott_SC_1N_2M 1N 2M      
+            "${submit_sim}" "${nReps}" SC topo2 Y 00_modelComp topo2_bott_SC_2N_1M 2N 1M      
+            "${submit_sim}" "${nReps}" SC topo2 Y 00_modelComp topo2_bott_SC_2N_2M 2N 2M      
+            "${submit_sim}" "${nReps}" SI topo2 Y 00_modelComp topo2_bott_SI_1N_1M 1N 1M      
+            "${submit_sim}" "${nReps}" SI topo2 Y 00_modelComp topo2_bott_SI_2N_1M 2N 1M      
+        fi
+fi
+    if [[ "${topo3}" = "YES" ]] ; then
+        if [[ "${bottleneck}" = "NO"  ]] ; then
+            "${submit_sim}"  "${nReps}" IM topo3 N 00_modelComp topo3_constant_IM_1N_1M 1N 1M      
+            "${submit_sim}"  "${nReps}" IM topo3 N 00_modelComp topo3_constant_IM_1N_2M 1N 2M      
+            "${submit_sim}"  "${nReps}" IM topo3 N 00_modelComp topo3_constant_IM_2N_1M 2N 1M      
+            "${submit_sim}"  "${nReps}" IM topo3 N 00_modelComp topo3_constant_IM_2N_2M 2N 2M      
+            "${submit_sim}"  "${nReps}" AM topo3 N 00_modelComp topo3_constant_AM_1N_1M 1N 1M      
+            "${submit_sim}"  "${nReps}" AM topo3 N 00_modelComp topo3_constant_AM_1N_2M 1N 2M      
+            "${submit_sim}"  "${nReps}" AM topo3 N 00_modelComp topo3_constant_AM_2N_1M 2N 1M      
+            "${submit_sim}"  "${nReps}" AM topo3 N 00_modelComp topo3_constant_AM_2N_2M 2N 2M      
+            "${submit_sim}"  "${nReps}" SC topo3 N 00_modelComp topo3_constant_SC_1N_1M 1N 1M      
+            "${submit_sim}"  "${nReps}" SC topo3 N 00_modelComp topo3_constant_SC_1N_2M 1N 2M      
+            "${submit_sim}"  "${nReps}" SC topo3 N 00_modelComp topo3_constant_SC_2N_1M 2N 1M      
+            "${submit_sim}"  "${nReps}" SC topo3 N 00_modelComp topo3_constant_SC_2N_2M 2N 2M      
+            "${submit_sim}"  "${nReps}" SI topo3 N 00_modelComp topo3_constant_SI_1N_1M 1N 1M      
+            "${submit_sim}"  "${nReps}" SI topo3 N 00_modelComp topo3_constant_SI_2N_1M 2N 1M      
+        
+        else 
+            "${submit_sim}"  "${nReps}" IM topo3 Y 00_modelComp topo3_bott_IM_1N_1M 1N 1M      
+            "${submit_sim}"  "${nReps}" IM topo3 Y 00_modelComp topo3_bott_IM_1N_2M 1N 2M      
+            "${submit_sim}"  "${nReps}" IM topo3 Y 00_modelComp topo3_bott_IM_2N_1M 2N 1M      
+            "${submit_sim}"  "${nReps}" IM topo3 Y 00_modelComp topo3_bott_IM_2N_2M 2N 2M      
+            "${submit_sim}"  "${nReps}" AM topo3 Y 00_modelComp topo3_bott_AM_1N_1M 1N 1M      
+            "${submit_sim}"  "${nReps}" AM topo3 Y 00_modelComp topo3_bott_AM_1N_2M 1N 2M      
+            "${submit_sim}"  "${nReps}" AM topo3 Y 00_modelComp topo3_bott_AM_2N_1M 2N 1M      
+            "${submit_sim}"  "${nReps}" AM topo3 Y 00_modelComp topo3_bott_AM_2N_2M 2N 2M      
+            "${submit_sim}"  "${nReps}" SC topo3 Y 00_modelComp topo3_bott_SC_1N_1M 1N 1M      
+            "${submit_sim}"  "${nReps}" SC topo3 Y 00_modelComp topo3_bott_SC_1N_2M 1N 2M      
+            "${submit_sim}"  "${nReps}" SC topo3 Y 00_modelComp topo3_bott_SC_2N_1M 2N 1M      
+            "${submit_sim}"  "${nReps}" SC topo3 Y 00_modelComp topo3_bott_SC_2N_2M 2N 2M      
+            "${submit_sim}"  "${nReps}" SI topo3 Y 00_modelComp topo3_bott_SI_1N_1M 1N 1M      
+            "${submit_sim}"  "${nReps}" SI topo3 Y 00_modelComp topo3_bott_SI_2N_1M 2N 1M      
+       fi
+    fi
+fi
+if [[ "${SLURM}" = "YES" ]] ; then
+#step 1 - run simuls
+    if [[ "${topo1}" = "YES" ]] ; then
+        if [[ "${bottleneck}" = "NO"  ]] ; then
+            p01=$("${submit_sim}" "${nReps}" IM topo1 N 00_modelComp topo1_constant_IM_1N_1M 1N 1M  |awk '{print $4}' )
+            p02=$("${submit_sim}" "${nReps}" IM topo1 N 00_modelComp topo1_constant_IM_1N_2M 1N 2M  |awk '{print $4}' )
+            p03=$("${submit_sim}" "${nReps}" IM topo1 N 00_modelComp topo1_constant_IM_2N_1M 2N 1M  |awk '{print $4}' )
+            p04=$("${submit_sim}" "${nReps}" IM topo1 N 00_modelComp topo1_constant_IM_2N_2M 2N 2M  |awk '{print $4}' )
+            p05=$("${submit_sim}" "${nReps}" AM topo1 N 00_modelComp topo1_constant_AM_1N_1M 1N 1M  |awk '{print $4}' )
+            p06=$("${submit_sim}" "${nReps}" AM topo1 N 00_modelComp topo1_constant_AM_1N_2M 1N 2M  |awk '{print $4}' )
+            p07=$("${submit_sim}" "${nReps}" AM topo1 N 00_modelComp topo1_constant_AM_2N_1M 2N 1M  |awk '{print $4}' )
+            p08=$("${submit_sim}" "${nReps}" AM topo1 N 00_modelComp topo1_constant_AM_2N_2M 2N 2M  |awk '{print $4}' )
+            p09=$("${submit_sim}" "${nReps}" SC topo1 N 00_modelComp topo1_constant_SC_1N_1M 1N 1M  |awk '{print $4}' )
+            p10=$("${submit_sim}" "${nReps}" SC topo1 N 00_modelComp topo1_constant_SC_1N_2M 1N 2M  |awk '{print $4}' )
+            p11=$("${submit_sim}" "${nReps}" SC topo1 N 00_modelComp topo1_constant_SC_2N_1M 2N 1M  |awk '{print $4}' )
+            p12=$("${submit_sim}" "${nReps}" SC topo1 N 00_modelComp topo1_constant_SC_2N_2M 2N 2M  |awk '{print $4}' )
+            p13=$("${submit_sim}" "${nReps}" SI topo1 N 00_modelComp topo1_constant_SI_1N_1M 1N 1M  |awk '{print $4}' )
+            p14=$("${submit_sim}" "${nReps}" SI topo1 N 00_modelComp topo1_constant_SI_2N_1M 2N 1M  |awk '{print $4}' )
+        else 
+           p01=$("${submit_sim}" "${nReps}" IM topo1 N 00_modelComp topo1_constant_IM_1N_1M 1N 1M  |awk '{print $4}' ) 
+           p02=$("${submit_sim}" "${nReps}" IM topo1 N 00_modelComp topo1_constant_IM_1N_2M 1N 2M  |awk '{print $4}' ) 
+           p03=$("${submit_sim}" "${nReps}" IM topo1 N 00_modelComp topo1_constant_IM_2N_1M 2N 1M  |awk '{print $4}' )		       
+           p04=$("${submit_sim}" "${nReps}" IM topo1 N 00_modelComp topo1_constant_IM_2N_2M 2N 2M  |awk '{print $4}' ) 		       
+            p05=$("${submit_sim}" "${nReps}" AM topo1 N 00_modelComp topo1_constant_AM_1N_1M 1N 1M  |awk '{print $4}' )	       
+            p06=$("${submit_sim}" "${nReps}" AM topo1 N 00_modelComp topo1_constant_AM_1N_2M 1N 2M  |awk '{print $4}' )		       
+            p07=$("${submit_sim}" "${nReps}" AM topo1 N 00_modelComp topo1_constant_AM_2N_1M 2N 1M  |awk '{print $4}' )                     
+            p08=$("${submit_sim}" "${nReps}" AM topo1 N 00_modelComp topo1_constant_AM_2N_2M 2N 2M |awk '{print $4}' )	       
+            p09=$("${submit_sim}" "${nReps}" SC topo1 N 00_modelComp topo1_constant_SC_1N_1M 1N 1M  |awk '{print $4}' ) 
+            p10=$("${submit_sim}" "${nReps}" SC topo1 N 00_modelComp topo1_constant_SC_1N_2M 1N 2M  |awk '{print $4}' ) 
+            p11=$("${submit_sim}" "${nReps}" SC topo1 N 00_modelComp topo1_constant_SC_2N_1M 2N 1M  |awk '{print $4}' ) 
+            p12=$("${submit_sim}" "${nReps}" SC topo1 N 00_modelComp topo1_constant_SC_2N_2M 2N 2M  |awk '{print $4}' ) 
+            p13=$("${submit_sim}" "${nReps}" SI topo1 N 00_modelComp topo1_constant_SI_1N_1M 1N 1M  |awk '{print $4}' ) 
+            p14=$("${submit_sim}" "${nReps}" SI topo1 N 00_modelComp topo1_constant_SI_2N_1M 2N 1M  |awk '{print $4}' ) 
+            p15=$("${submit_sim}" "${nReps}" IM topo1 Y 00_modelComp topo1_bott_IM_1N_1M 1N 1M  |awk '{print $4}' )    
+            p16=$("${submit_sim}" "${nReps}" IM topo1 Y 00_modelComp topo1_bott_IM_1N_2M 1N 2M  |awk '{print $4}' )    
+            p17=$("${submit_sim}" "${nReps}" IM topo1 Y 00_modelComp topo1_bott_IM_2N_1M 2N 1M  |awk '{print $4}' )    
+            p18=$("${submit_sim}" "${nReps}" IM topo1 Y 00_modelComp topo1_bott_IM_2N_2M 2N 2M  |awk '{print $4}' )    
+            p19=$("${submit_sim}" "${nReps}" AM topo1 Y 00_modelComp topo1_bott_AM_1N_1M 1N 1M  |awk '{print $4}' )    
+            p20=$("${submit_sim}" "${nReps}" AM topo1 Y 00_modelComp topo1_bott_AM_1N_2M 1N 2M  |awk '{print $4}' )
+            p21=$("${submit_sim}" "${nReps}" AM topo1 Y 00_modelComp topo1_bott_AM_2N_1M 2N 1M  |awk '{print $4}' )
+            p22=$("${submit_sim}" "${nReps}" AM topo1 Y 00_modelComp topo1_bott_AM_2N_2M 2N 2M  |awk '{print $4}' )    
+            p23=$("${submit_sim}" "${nReps}" SC topo1 Y 00_modelComp topo1_bott_SC_1N_1M 1N 1M  |awk '{print $4}' )    
+            p24=$("${submit_sim}" "${nReps}" SC topo1 Y 00_modelComp topo1_bott_SC_1N_2M 1N 2M  |awk '{print $4}' )    
+            p25=$("${submit_sim}" "${nReps}" SC topo1 Y 00_modelComp topo1_bott_SC_2N_1M 2N 1M  |awk '{print $4}' )    
+            p26=$("${submit_sim}" "${nReps}" SC topo1 Y 00_modelComp topo1_bott_SC_2N_2M 2N 2M  |awk '{print $4}' )    
+            p27=$("${submit_sim}" "${nReps}" SI topo1 Y 00_modelComp topo1_bott_SI_1N_1M 1N 1M  |awk '{print $4}' )    
+            p28=$("${submit_sim}" "${nReps}" SI topo1 Y 00_modelComp topo1_bott_SI_2N_1M 2N 1M  |awk '{print $4}' )    
+        fi
+    fi
+    if [[ "${topo2}" = "YES" ]] ; then
+        if [[ "${bottleneck}" = "NO"  ]] ; then
+            p29=$("${submit_sim}" "${nReps}" IM topo2 N 00_modelComp topo2_constant_IM_1N_1M 1N 1M  |awk '{print $4}' )
+            p30=$("${submit_sim}" "${nReps}" IM topo2 N 00_modelComp topo2_constant_IM_1N_2M 1N 2M  |awk '{print $4}' )
+            p31=$("${submit_sim}" "${nReps}" IM topo2 N 00_modelComp topo2_constant_IM_2N_1M 2N 1M  |awk '{print $4}' )
+            p32=$("${submit_sim}" "${nReps}" IM topo2 N 00_modelComp topo2_constant_IM_2N_2M 2N 2M  |awk '{print $4}' )
+            p33=$("${submit_sim}" "${nReps}" AM topo2 N 00_modelComp topo2_constant_AM_1N_1M 1N 1M  |awk '{print $4}' )
+            p34=$("${submit_sim}" "${nReps}" AM topo2 N 00_modelComp topo2_constant_AM_1N_2M 1N 2M  |awk '{print $4}' )
+            p35=$("${submit_sim}" "${nReps}" AM topo2 N 00_modelComp topo2_constant_AM_2N_1M 2N 1M  |awk '{print $4}' )
+            p36=$("${submit_sim}" "${nReps}" AM topo2 N 00_modelComp topo2_constant_AM_2N_2M 2N 2M  |awk '{print $4}' )
+            p37=$("${submit_sim}" "${nReps}" SC topo2 N 00_modelComp topo2_constant_SC_1N_1M 1N 1M  |awk '{print $4}' )
+            p38=$("${submit_sim}" "${nReps}" SC topo2 N 00_modelComp topo2_constant_SC_1N_2M 1N 2M  |awk '{print $4}' )
+            p39=$("${submit_sim}" "${nReps}" SC topo2 N 00_modelComp topo2_constant_SC_2N_1M 2N 1M  |awk '{print $4}' )
+            p40=$("${submit_sim}" "${nReps}" SC topo2 N 00_modelComp topo2_constant_SC_2N_2M 2N 2M  |awk '{print $4}' )
+            p41=$("${submit_sim}" "${nReps}" SI topo2 N 00_modelComp topo2_constant_SI_1N_1M 1N 1M  |awk '{print $4}' )
+            p42=$("${submit_sim}" "${nReps}" SI topo2 N 00_modelComp topo2_constant_SI_2N_1M 2N 1M  |awk '{print $4}' )
+        else    
+            p29=$("${submit_sim}" "${nReps}" IM topo2 N 00_modelComp topo2_constant_IM_1N_1M 1N 1M  |awk '{print $4}' )
+            p30=$("${submit_sim}" "${nReps}" IM topo2 N 00_modelComp topo2_constant_IM_1N_2M 1N 2M  |awk '{print $4}' )
+            p31=$("${submit_sim}" "${nReps}" IM topo2 N 00_modelComp topo2_constant_IM_2N_1M 2N 1M  |awk '{print $4}' )
+            p32=$("${submit_sim}" "${nReps}" IM topo2 N 00_modelComp topo2_constant_IM_2N_2M 2N 2M  |awk '{print $4}' )
+            p33=$("${submit_sim}" "${nReps}" AM topo2 N 00_modelComp topo2_constant_AM_1N_1M 1N 1M  |awk '{print $4}' )
+            p34=$("${submit_sim}" "${nReps}" AM topo2 N 00_modelComp topo2_constant_AM_1N_2M 1N 2M  |awk '{print $4}' )
+            p35=$("${submit_sim}" "${nReps}" AM topo2 N 00_modelComp topo2_constant_AM_2N_1M 2N 1M  |awk '{print $4}' )
+            p36=$("${submit_sim}" "${nReps}" AM topo2 N 00_modelComp topo2_constant_AM_2N_2M 2N 2M  |awk '{print $4}' )
+            p37=$("${submit_sim}" "${nReps}" SC topo2 N 00_modelComp topo2_constant_SC_1N_1M 1N 1M  |awk '{print $4}' )
+            p38=$("${submit_sim}" "${nReps}" SC topo2 N 00_modelComp topo2_constant_SC_1N_2M 1N 2M  |awk '{print $4}' )
+            p39=$("${submit_sim}" "${nReps}" SC topo2 N 00_modelComp topo2_constant_SC_2N_1M 2N 1M  |awk '{print $4}' )
+            p40=$("${submit_sim}" "${nReps}" SC topo2 N 00_modelComp topo2_constant_SC_2N_2M 2N 2M  |awk '{print $4}' )
+            p41=$("${submit_sim}" "${nReps}" SI topo2 N 00_modelComp topo2_constant_SI_1N_1M 1N 1M  |awk '{print $4}' )
+            p42=$("${submit_sim}" "${nReps}" SI topo2 N 00_modelComp topo2_constant_SI_2N_1M 2N 1M  |awk '{print $4}' )
+            p43=$("${submit_sim}" "${nReps}" IM topo2 Y 00_modelComp topo2_bott_IM_1N_1M 1N 1M  |awk '{print $4}' )
+            p44=$("${submit_sim}" "${nReps}" IM topo2 Y 00_modelComp topo2_bott_IM_1N_2M 1N 2M  |awk '{print $4}' )
+            p45=$("${submit_sim}" "${nReps}" IM topo2 Y 00_modelComp topo2_bott_IM_2N_1M 2N 1M  |awk '{print $4}' )
+            p46=$("${submit_sim}" "${nReps}" IM topo2 Y 00_modelComp topo2_bott_IM_2N_2M 2N 2M  |awk '{print $4}' )
+            p47=$("${submit_sim}" "${nReps}" AM topo2 Y 00_modelComp topo2_bott_AM_1N_1M 1N 1M  |awk '{print $4}' )
+            p48=$("${submit_sim}" "${nReps}" AM topo2 Y 00_modelComp topo2_bott_AM_1N_2M 1N 2M  |awk '{print $4}' )
+            p49=$("${submit_sim}" "${nReps}" AM topo2 Y 00_modelComp topo2_bott_AM_2N_1M 2N 1M  |awk '{print $4}' )
+            p50=$("${submit_sim}" "${nReps}" AM topo2 Y 00_modelComp topo2_bott_AM_2N_2M 2N 2M  |awk '{print $4}' )
+            p51=$("${submit_sim}" "${nReps}" SC topo2 Y 00_modelComp topo2_bott_SC_1N_1M 1N 1M  |awk '{print $4}' )
+            p52=$("${submit_sim}" "${nReps}" SC topo2 Y 00_modelComp topo2_bott_SC_1N_2M 1N 2M  |awk '{print $4}' )
+            p53=$("${submit_sim}" "${nReps}" SC topo2 Y 00_modelComp topo2_bott_SC_2N_1M 2N 1M  |awk '{print $4}' )
+            p54=$("${submit_sim}" "${nReps}" SC topo2 Y 00_modelComp topo2_bott_SC_2N_2M 2N 2M  |awk '{print $4}' )
+            p55=$("${submit_sim}" "${nReps}" SI topo2 Y 00_modelComp topo2_bott_SI_1N_1M 1N 1M  |awk '{print $4}' )
+            p56=$("${submit_sim}" "${nReps}" SI topo2 Y 00_modelComp topo2_bott_SI_2N_1M 2N 1M  |awk '{print $4}' )
+        fi
+    fi
+    exit 
+    if [[ "${topo3}" = "YES" ]] ; then
+        if [[ "${bottleneck}" = "NO"  ]] ; then
+            p57=$("${submit_sim}"  "${nReps}" IM topo3 N 00_modelComp topo3_constant_IM_1N_1M 1N 1M  |awk '{print $4}' )
+            p58=$("${submit_sim}"  "${nReps}" IM topo3 N 00_modelComp topo3_constant_IM_1N_2M 1N 2M  |awk '{print $4}' )
+            p59=$("${submit_sim}"  "${nReps}" IM topo3 N 00_modelComp topo3_constant_IM_2N_1M 2N 1M  |awk '{print $4}' )
+            p60=$("${submit_sim}"  "${nReps}" IM topo3 N 00_modelComp topo3_constant_IM_2N_2M 2N 2M  |awk '{print $4}' )
+            p61=$("${submit_sim}"  "${nReps}" AM topo3 N 00_modelComp topo3_constant_AM_1N_1M 1N 1M  |awk '{print $4}' )
+            p62=$("${submit_sim}"  "${nReps}" AM topo3 N 00_modelComp topo3_constant_AM_1N_2M 1N 2M  |awk '{print $4}' )
+            p63=$("${submit_sim}"  "${nReps}" AM topo3 N 00_modelComp topo3_constant_AM_2N_1M 2N 1M  |awk '{print $4}' )
+            p64=$("${submit_sim}"  "${nReps}" AM topo3 N 00_modelComp topo3_constant_AM_2N_2M 2N 2M  |awk '{print $4}' )
+            p65=$("${submit_sim}"  "${nReps}" SC topo3 N 00_modelComp topo3_constant_SC_1N_1M 1N 1M  |awk '{print $4}' )
+            p66=$("${submit_sim}"  "${nReps}" SC topo3 N 00_modelComp topo3_constant_SC_1N_2M 1N 2M  |awk '{print $4}' )
+            p67=$("${submit_sim}"  "${nReps}" SC topo3 N 00_modelComp topo3_constant_SC_2N_1M 2N 1M  |awk '{print $4}' )
+            p68=$("${submit_sim}"  "${nReps}" SC topo3 N 00_modelComp topo3_constant_SC_2N_2M 2N 2M  |awk '{print $4}' )
+            p69=$("${submit_sim}"  "${nReps}" SI topo3 N 00_modelComp topo3_constant_SI_1N_1M 1N 1M  |awk '{print $4}' )
+            p70=$("${submit_sim}"  "${nReps}" SI topo3 N 00_modelComp topo3_constant_SI_2N_1M 2N 1M  |awk '{print $4}' )
+        
+        else 
+            p71=$("${submit_sim}"  "${nReps}" IM topo3 Y 00_modelComp topo3_bott_IM_1N_1M 1N 1M  |awk '{print $4}' )
+            p72=$("${submit_sim}"  "${nReps}" IM topo3 Y 00_modelComp topo3_bott_IM_1N_2M 1N 2M  |awk '{print $4}' )
+            p73=$("${submit_sim}"  "${nReps}" IM topo3 Y 00_modelComp topo3_bott_IM_2N_1M 2N 1M  |awk '{print $4}' )
+            p74=$("${submit_sim}"  "${nReps}" IM topo3 Y 00_modelComp topo3_bott_IM_2N_2M 2N 2M  |awk '{print $4}' )
+            p75=$("${submit_sim}"  "${nReps}" AM topo3 Y 00_modelComp topo3_bott_AM_1N_1M 1N 1M  |awk '{print $4}' )
+            p76=$("${submit_sim}"  "${nReps}" AM topo3 Y 00_modelComp topo3_bott_AM_1N_2M 1N 2M  |awk '{print $4}' )
+            p77=$("${submit_sim}"  "${nReps}" AM topo3 Y 00_modelComp topo3_bott_AM_2N_1M 2N 1M  |awk '{print $4}' )
+            p78=$("${submit_sim}"  "${nReps}" AM topo3 Y 00_modelComp topo3_bott_AM_2N_2M 2N 2M  |awk '{print $4}' )
+            p79=$("${submit_sim}"  "${nReps}" SC topo3 Y 00_modelComp topo3_bott_SC_1N_1M 1N 1M  |awk '{print $4}' )
+            p80=$("${submit_sim}"  "${nReps}" SC topo3 Y 00_modelComp topo3_bott_SC_1N_2M 1N 2M  |awk '{print $4}' )
+            p81=$("${submit_sim}"  "${nReps}" SC topo3 Y 00_modelComp topo3_bott_SC_2N_1M 2N 1M  |awk '{print $4}' )
+            p82=$("${submit_sim}"  "${nReps}" SC topo3 Y 00_modelComp topo3_bott_SC_2N_2M 2N 2M  |awk '{print $4}' )
+            p83=$("${submit_sim}"  "${nReps}" SI topo3 Y 00_modelComp topo3_bott_SI_1N_1M 1N 1M  |awk '{print $4}' )
+            p84=$("${submit_sim}"  "${nReps}" SI topo3 Y 00_modelComp topo3_bott_SI_2N_1M 2N 1M  |awk '{print $4}' )
+       fi
+    fi
+fi
+exit 
+#===============================================================================
+## 2 - MODEL COMPARISON
+if [[ "${SLURM}" = "YES" ]] ; then
+	echo "using SLURM"
+# if "$topo1" = "YES" && "$topo2" = "YES" && "$bottleneck" = NO ; then
+#     deps=$(echo \p{01..14..1} \p{29..42..1}|sed 's/ /:/g')
+# elif "$topo1" = "YES" && "$topo2" = "YES" && "$bottleneck" = YES ; then
+#     deps=$(echo \$p{01..56..1} |sed 's/ /:/g')
+# elif "$topo1" = "YES" && "$topo3" = "YES" && "$bottleneck" = NO ; then
+#     deps=$(echo \p{01..14..1} \p{57..70..1}|sed 's/ /:/g')
+# elif "$topo1" = "YES" && "$topo3" = "YES" && "$bottleneck" = YES ; then
+#    deps=$(echo \p{01..28..1} \p{57..84..1}|sed 's/ /:/g')
+# elif "$topo2" = "YES" && "$topo3" = "YES" && "$bottleneck" = NO ; then
+#    deps=$(echo \p{29..42..1} \p{57..70..1}|sed 's/ /:/g')
+# elif "$topo2" = "YES" && "$topo3" = "YES" && "$bottleneck" = YES ; then
+#   deps=$(echo \p{29..85..1} |sed 's/ /:/g')
+# elif "$topo1" = "YES" && "$topo2" = "$YES" && "$topo3" = "YES" && "$bottleneck" = NO ; then
+#  deps=$(echo \p{01..14..1} \p{29..42..1} \p{57..70..1} |sed 's/ /:/g')
+# elif "$topo1" = "YES" && "$topo2" = "$YES" && "$topo3" = "YES" && "$bottleneck" = YES ; then
+#   deps=$(echo \p{01..85..1} |sed 's/ /:/g')
+# fi
+#
+#comp0=$(sbatch "$DEPENDS""$deps" "$submit_modelCompR" "$ncores" "$ntrees"  | awk '{print $4}')
+#
+else 
+	echo "no SLURM"
+	echo "running model comparison"
+	TO DO: insert a check to see if output files already exists. 
+	"$submit_modelCompR" "$ncores" "$ntrees" 
+fi
+#===============================================================================
+# 3 - PARAMETER ESTIMATION
+#get central values:
+best="$timeStamp"/best_model.txt
+best_model=$(cat "$timeStamp"/best_model.txt)
+bestTopo=$( awk -F"_" '{print $1}' <(echo $best_model ) )
+bestBott=$( awk -F"_" '{print $2}' <(echo $best_model ) )
+bestModel=$( awk -F"_" '{print $3}' <(echo $best_model ) )
+bestNe=$( awk -F"_" '{print $4}' <(echo $best_model ) )
+bestMe=$( awk -F"_" '{print $5}' <(echo $best_model ) )
+
+if [[ "${SLURM}" = "YES" ]] ; then
+	echo "using SLURM for parameter estimation and optimisation"
+    # 3.0.0 - paramEstim : simul - iter00
+    simul_estim0=$(sbatch "$DEPENDS""$comp0" "${submit_sim}" "${nReps}" "$bestModel" "$bestTopo" "$bestBott" 01_paramEstim "$best_model"_iter00 "$bestNe" "$bestMe" |awk '{print $4}' )
+    #remarque: on est pas obligé de définir les m12 ... m32 ici il suffit de loader le config file dans $submit_sim. Idem pour le $binpath
+    # 3.0.1 - paramEstim : Rcode
+    param_estim0=$(stach "$DEPENDS""$simul_estim0" "$submit_paramEstimR" "$ncores" iter00 "$bestModel" "$nPosterior" | awk '{print $4}' )
+    # 3.1.0 - paramEstim : simul - iter01
+    simul_estim1=$(sbatch "$DEPENDS""$param_estim0" "${submit_gof}" "${nReps}" "$bestModel" "$bestTopo" "$bestBott" 01_paramEstim "$best_model"_iter01 "$bestNe" "$bestMe" \
+        "$timeStamp"/01_paramEstim/"$best_model"_iter00/posterior_nnet.txt gof joint   |awk '{print $4}' )
+    
+    # 3.1.1 - paramEstim : Rcode
+    param_estim1=$(stach "$DEPENDS""$simul_estim1" "$submit_paramEstimR" "$Nref" "$ncores" iter01 "$bestModel" "$nPosterior" "$binpath"/Rscripts/  | awk '{print $4}' )
+    
+    # 3.2.0 - paramEstim : simul - iter02
+    simul_estim2=$(sbatch "$DEPENDS""$param_estim1" "${submit_gof}" "${nReps}" "$bestModel" "$bestTopo" "$bestBott" 01_paramEstim "$best_model"_iter02 "$bestNe" "$bestMe" \
+        "$timeStamp"/01_paramEstim/"$best_model"_iter01/posterior_nnet.txt gof randomBeta   |awk '{print $4}' )
+    
+    # 3.2.1 - paramEstim : Rcode
+    param_estim2=$(stach "$DEPENDS""$simul_estim2" "$submit_paramEstimR" "$Nref" "$ncores" iter02 "$bestModel" "$nPosterior" "$binpath"/Rscripts/  | awk '{print $4}' )
+    
+    # 3.3.0 - paramEstim : simul - iter03
+    simul_estim3=$(sbatch "$DEPENDS""$param_estim2" "${submit_gof}" "${nReps}" "$bestModel" "$bestTopo" "$bestBott" 01_paramEstim "$best_model"_iter03 "$bestNe" "$bestMe" \
+        "$timeStamp"/01_paramEstim/"$best_model"_iter02/posterior_nnet.txt gof joint   |awk '{print $4}' )
+    
+    # 3.3.1 - paramEstim : Rcode
+    param_estim3=$(stach "$DEPENDS""$simul_estim3" "$submit_paramEstimR" "$Nref" "$ncores" iter03 "$bestModel" "$nPosterior" "$binpath"/Rscripts/  | awk '{print $4}' )
+    
+    # 3.4.0 - paramEstim : simul - iter04
+    simul_estim4=$(sbatch "$DEPENDS""$param_estim3" "${submit_gof}" "${nReps}" "$bestModel" "$bestTopo" "$bestBott" 01_paramEstim "$best_model"_iter04 "$bestNe" "$bestMe" \
+        "$timeStamp"/01_paramEstim/"$best_model"_iter03/posterior_nnet.txt gof randomBeta   |awk '{print $4}' )
+    
+    # 3.4.1 - paramEstim : Rcode
+    param_estim4=$(stach "$DEPENDS""$simul_estim4" "$submit_paramEstimR" "$Nref" "$ncores" iter04 "$bestModel" "$nPosterior" "$binpath"/Rscripts/  | awk '{print $4}' )
+    
+    # 3.5.0 - paramEstim : simul - iter05
+    simul_estim5=$(sbatch "$DEPENDS""$param_estim4" "${submit_gof}" "${nReps}" "$bestModel" "$bestTopo" "$bestBott" 01_paramEstim "$best_model"_iter05 "$bestNe" "$bestMe" \
+        "$timeStamp"/01_paramEstim/"$best_model"_iter04/posterior_nnet.txt gof joint   |awk '{print $4}' )
+    
+    # 3.5.1 - paramEstim : Rcode
+    param_estim5=$(stach "$DEPENDS""$simul_estim5" "$submit_paramEstimR" "$Nref" "$ncores" iter05 "$bestModel" "$nPosterior" "$binpath"/Rscripts/  | awk '{print $4}' )
+    
+    #===============================================================================
+    # 4.0.0 - pvals - gof : simuls
+    simul_gof1=$(sbatch "$DEPENDS""$param_estim5" "${submit_gof}" "${nReps}" "$bestModel" "$bestTopo" "$bestBott" 02_gof_pval gof "$bestNe" "$bestMe" \
+        "$timeStamp"/01_paramEstim/"$best_model"_iter05/posterior_nnet.txt gof joint   |awk '{print $4}' )
+    
+    # 4.0.1 - pvals - gof : Rcode 
+    simul_gofR=$(sbatch "$DEPENDS""$simul_gof1" "$submit_gofR" "02_gof_pvals/" "FALSE" )
+    
+    # 4.1.0 - pca - gof : simuls
+    simul_gof2=$(sbatch "$DEPENDS""$param_estim5" "${submit_gof}" "${nReps}" "$bestModel" "$bestTopo" "$bestBott" 03_gof_pca gof "$bestNe" "$bestMe" \
+        "$timeStamp"/01_paramEstim/"$best_model"_iter05/posterior_nnet.txt gof joint  |awk '{print $4}' )
+    # 4.1.1 - pca - gof : Rcode 
+    simul_gofPCA=$(sbatch "$DEPENDS""$simul_gof2" "$submit_gofR" "03_gof_pca/" "TRUE"  |awk '{print $4}' )
+    #performing and plotting the PCA:
+    sbatch "$DEPENDS""$simul_gofPCA" "${submit_PCA}" "03_gof_pca"  
+
+    #===============================================================================
+    # 5 monolocus comparison 
+    monolocus_iso=$(sbatch "$DEPENDS""$simul_gofPCA"  "${submit_monolocus}" "${nReps}" "$bestModel" "$bestTopo" "$bestBott" 04_locusComp "$bestNe" "$bestMe" \
+        "$timeStamp"/01_paramEstim/"$best_model"_iter05/posterior_nnet.txt isolation    |awk '{print $4}' )
+    monolocus_mig=$(sbatch "$DEPENDS""$simul_gofPCA"  "${submit_monolocus}" "${nReps}" "$bestModel" "$bestTopo" "$bestBott" 04_locusComp "$bestNe" "$bestMe" \
+        "$timeStamp"/01_paramEstim/"$best_model"_iter05/posterior_nnet.txt migration    |awk '{print $4}' )
+     
+    sbatch "$DEPENDS""$monolocus_iso":"$monolocus_mig" "$submit_monolocusR" 01_results/04_locusComp/ $ncores $ntrees
+    #===============================================================================
+    # 6 correlation between parameters
+    #very quick and small
+    sbatch "$DEPENDS""$simul_gofPCA" "$submit_corrparam"  
+
+fi
+#===============================================================================
+#===============================================================================
+if [[ "${SLURM}" = "NO" ]] ; then
+    echo "NOT using SLURM for parameter estimation and optimisation"
+    # 3.0.0 - paramEstim : simul - iter00
+    #do to here: create code to compute total number of sims.
+    #test if simuls exists if yes; then skip
+    "${submit_sim}" "${nReps}" "$bestModel" "$bestTopo" "$bestBott" 01_paramEstim "$best_model"_iter00 "$bestNe" "$bestMe"     
+    # 3.0.1 - paramEstim : Rcode
+    #test if posterior_nnet.txt already exist, if yes, then skip
+    "$submit_paramEstimR" "$ncores" iter00 "$best" "$nPosterior" 
+
+
+    # 3.1.0 - paramEstim : simul - iter01
+    #test if simuls exists if yes; then skip
+    #"${submit_gof}" "${nReps}" "$bestModel" "$bestTopo" "$bestBott" 01_paramEstim "$best_model"_iter01 "$bestNe" "$bestMe" \
+    	$(pwd)/"$timeStamp"/01_paramEstim/"$best_model"_iter00/posterior_nnet.txt gof joint   
+    
+    # 3.1.1 - paramEstim : Rcode
+    #echo "running 3.1.1" 
+    "$submit_paramEstimR" "$ncores" iter01 "$best" "$nPosterior" # "$binpath"/Rscripts/ 
+   
+    # 3.2.0 - paramEstim : simul - iter02
+    echo "# 3.2.0 - paramEstim : simul - iter02"
+    "${submit_gof}" "${nReps}" "$bestModel" "$bestTopo" "$bestBott" 01_paramEstim "$best_model"_iter02 "$bestNe" "$bestMe" \
+	    $(pwd)/"$timeStamp"/01_paramEstim/"$best_model"_iter01/posterior_nnet.txt gof randomBeta 
+    # 3.2.1 - paramEstim : Rcode
+    "$submit_paramEstimR" "$ncores" iter02 "$best" "$nPosterior"  
+    
+    # 3.3.0 - paramEstim : simul - iter03
+    "${submit_gof}" "${nReps}" "$bestModel" "$bestTopo" "$bestBott" 01_paramEstim "$best_model"_iter03 "$bestNe" "$bestMe" \
+	    $(pwd)/"$timeStamp"/01_paramEstim/"$best_model"_iter02/posterior_nnet.txt gof joint 
+    
+    # 3.3.1 - paramEstim : Rcode
+    "$submit_paramEstimR" "$ncores" iter03 "$best" "$nPosterior" "$binpath"/Rscripts/  
+    
+    # 3.4.0 - paramEstim : simul - iter04
+    "${submit_gof}" "${nReps}" "$bestModel" "$bestTopo" "$bestBott" 01_paramEstim "$best_model"_iter04 "$bestNe" "$bestMe" \
+	    $(pwd)/"$timeStamp"/01_paramEstim/"$best_model"_iter03/posterior_nnet.txt gof randomBeta  
+    
+    # 3.4.1 - paramEstim : Rcode
+    "$submit_paramEstimR" "$ncores" iter04 "$best" "$nPosterior" "$binpath"/Rscripts/ 
+    
+    # 3.5.0 - paramEstim : simul - iter05
+    "${submit_gof}" "${nReps}" "$bestModel" "$bestTopo" "$bestBott" 01_paramEstim "$best_model"_iter05 "$bestNe" "$bestMe" \
+	    $(pwd)/"$timeStamp"/01_paramEstim/"$best_model"_iter04/posterior_nnet.txt gof joint 
+    
+    # 3.5.1 - paramEstim : Rcode
+    "$submit_paramEstimR" "$ncores" iter05 "$best" "$nPosterior" "$binpath"/Rscripts/  
+    
+    #===============================================================================
+    # 4.0.0 - pvals - gof : simuls
+    "${submit_gof}" "${nReps}" "$bestModel" "$bestTopo" "$bestBott" 02_gof_pval gof "$bestNe" "$bestMe" \
+        "$timeStamp"/01_paramEstim/"$best_model"_iter05/posterior_nnet.txt gof joint
+ 
+    # 4.1.0 - pca - gof : simuls
+    "${submit_gof}" "${nReps}" "$bestModel" "$bestTopo" "$bestBott" 03_gof_pca gof "$bestNe" "$bestMe" \
+        "$timeStamp"/01_paramEstim/"$best_model"_iter05/posterior_nnet.txt gof joint  
+   
+    # 4.0.1 - pvals - gof : Rcode 
+    "${submit_gofR}" "02_gof_pval/" "FALSE" 
+    
+    # 4.1.1 - pca - gof : Rcode 
+    "${submit_gofR}" "03_gof_pca/" "TRUE" 
+    #performing and plotting the PCA:
+    "${submit_PCA}" "03_gof_pca" 
+    #===============================================================================
+    #here run some option if user wants to compare a best model but different migration patterns
+    # eg: m12 = 0 m21=0 m13=1, m31=1, m23=1, m32=1
+    #
+    #   To implement here
+    #
+    #===============================================================================
+    exit 
+    # 5 monolocus comparison 
+    "${submit_monolocus}" "${nReps}" "$bestModel" "$bestTopo" "$bestBott" 04_locusComp "$bestNe" "$bestMe" \
+        "$timeStamp"/01_paramEstim/"$best_model"_iter05/posterior_nnet.txt isolation        
+    "${submit_monolocus}" "${nReps}" "$bestModel" "$bestTopo" "$bestBott" 04_locusComp "$bestNe" "$bestMe" \
+        "$timeStamp"/01_paramEstim/"$best_model"_iter05/posterior_nnet.txt migration        
+    
+    "$submit_monolocusR" 01_results/04_locusComp/ $ncores $ntrees
+    
+    #===============================================================================
+    # 6 correlation between parameters
+    #very quick and small
+    sbatch "$submit_corrparam"  
+fi
