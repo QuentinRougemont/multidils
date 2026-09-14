@@ -121,10 +121,6 @@ HELP += "\t\033[1;32;40mThe arguments 'target' and 'posteriorFile' are optional.
         the five cycles of optimization.\033[0m\n"
 
 
-#if len(sys.argv) <15:
-#    print(HELP)
-#    sys.exit()
-
 #datapath=None
 model=None
 nMultilocus=None

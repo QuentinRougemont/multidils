@@ -1,34 +1,35 @@
 #!/bin/bash
 #source /local/env/envconda3.sh
-conda activate multidils
-
+#conda activate multidils
 source config3pop.sh
 
 nReps=$1
 model=$2
 topo=$3
 bott=$4
-folder=$5      #00_modelComp #01_paramEstim
-subfolder=$6   #eg: topo1_SC_bott_2N_1M_iterXX
+folder=$5      #00 04_locusComp #_modelComp #01_paramEstim
+subfolder=$6   #eg: topo1_SC_bott_2N_1M
 Netype=$7      #eg: 2N
 migtype=$8     #eg: 1M
-posteriorfile=$9
+posteriorFile=$9
 mode=${10}        #migration or isolation
-if [ -z ${pop4} ] ; then fourpop=0 ; else fourpop=1 ; fi
-seq 1 10 > array.tmp
-#arraysize=$(sed -n "${SLURM_ARRAY_TASK_ID}p" array.tmp ) 
-#$binpath/slurm/submit_sims_array.sh $arraysize
-$binpath/slurm/submit_sims_monolocus_array.sh array.tmp \
+if [ -z ${outgroup+x} ] ; then og=0 ; else og=1 ; fi 
+if [ "$nspecies" == 3 ] ; then fourpop=0 ; elif [ "$nspecies" == 4 ] ; then fourpop=1 ; else echo "error you specified a wrong number of species {3/4}" ; exit ; fi 
+if [ $bott == 'bott' ] ; then bottle=Y ; else bottle=N ; fi
+
+seq 1 "$nCPUsSims" | parallel -j "$nCPUsSims" "$binpath"/05_submit_simulations_3popGof_monolocus.py \
+        "$og" \
         "$nReps" \
+	{} \
         "$model" \
-        "$topo" \
-        "$bott" \
+        "$topo"  \
+        "$bottle" \
         "$folder" \
         "$subfolder" \
         "$Netype" \
         "$migtype" \
-        "$posteriorfile" \
-        "$mode" \
+        "$m12" "$m21" "$m13" "$m31" "$m23" "$m32" \
+	"$posteriorFile" \
+	"$mode"\
+        "$binpath"       
 
-
-rm array.tmp

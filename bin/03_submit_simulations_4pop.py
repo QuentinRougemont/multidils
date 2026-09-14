@@ -30,7 +30,7 @@ import os
 import time
 
 if len(sys.argv) != 24:
-    print("\n\tsubmit_simulations_3pop.py [outgroup] [nmultilocus] [iteration] [model: SI_x AM_x IM_x SC_x ] [topology: 1 or 2 or 3] [bottleneck: Y or N]  [sub_dir_sim] [sub_dir_model] [genomicNe: 1N or 2N] [migType: 1M or 2M] [migAB] [migBA] [migAC] [migCA] [migBC] [migCB] [binpath]")
+    print("\n\t03_submit_simulations_4pop.py [outgroup] [nmultilocus] [iteration] [model: SI_x AM_x IM_x SC_x ] [topology: 1 or 2 or 3] [bottleneck: Y or N]  [sub_dir_sim] [sub_dir_model] [genomicNe: 1N or 2N] [migType: 1M or 2M] [migAB] [migBA] [migAC] [migCA] [migBC] [migCB] [migAD] [migDA] [migBD] [migDB] [migCD] [migDC] [binpath]")
     print("\n\tex: submit_simulations_3pop.py 1 1000 2 IM topo1 Y 00_modelComp topo1_bott_IM_2N_2M 2N 2M 1 1 0 0 1 1 1 1 0 0 1 1 /home/quentin/.soft/bin/  \n\tto simulate 1000 multilocus simulations at the second iteration, in the folder sim_SI_1N, with outgroup") 
     sys.exit(0)
 
@@ -64,17 +64,17 @@ sub_path= os.getcwd() + '/01_results/' + '{0}'.format(sub_dir_sim)
 
 test_bpfile = os.path.isfile('{0}/bpfile'.format(path))
 if test_bpfile == False:
-	sys.exit('\n\tERROR in submit_simulations_2pop.py : the file {0}/bpfile is not found\n'.format(path))
+    sys.exit('\n\tERROR in submit_simulations_2pop.py : the file {0}/bpfile is not found\n'.format(path))
 else:
-	infile = open('{0}/bpfile'.format(path), 'r')
-	tmp = infile.readline()
-	tmp = infile.readline().strip().split('\t')
-	nlocus = len(tmp)
-	infile.close()
+    infile = open('{0}/bpfile'.format(path), 'r')
+    tmp = infile.readline()
+    tmp = infile.readline().strip().split('\t')
+    nlocus = len(tmp)
+    infile.close()
 
 test_yaml = os.path.isfile('{0}/config4pop.yaml'.format(path))
 if test_yaml == False:
-	sys.exit('\n\tERROR in submit_simulations_4pop.py : the file {0}/config4pop.yaml is not found\n'.format(path))
+    sys.exit('\n\tERROR in submit_simulations_4pop.py : the file {0}/config4pop.yaml is not found\n'.format(path))
 
 datapath = sub_path + '/{0}/{1}_{2}'.format(sub_dir_model, sub_dir_model, iteration ) 
 

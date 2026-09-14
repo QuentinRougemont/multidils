@@ -320,6 +320,11 @@ N1 = [ posterior['N1'][i] for i in used_posterior ]
 N2 = [ posterior['N2'][i] for i in used_posterior ]
 N3 = [ posterior['N3'][i] for i in used_posterior ]
 Na = [ posterior['Na'][i] for i in used_posterior ]
+if bott == 'Y':
+    N1_bott = [ posterior['N1_bott'][i] for i in used_posterior ]
+    N2_bott = [ posterior['N2_bott'][i] for i in used_posterior ]
+    N3_bott = [ posterior['N3_bott'][i] for i in used_posterior ]
+
 if  topology == 'topo1':
     Na_12 = [ posterior['Na_12'][i] for i in used_posterior ]
 if  topology == 'topo2':

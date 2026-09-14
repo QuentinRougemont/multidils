@@ -56,6 +56,10 @@ posteriorFile= sys.argv[17] #name of the posteriorFile (posterior_nnet.txt)
 locusType=sys.argv[18]         #opti1/opti2/opti3/opti4/opti5/gof 
 binpath=sys.argv[19] #binpath = "/home/quentin/.software/bin/" #to be pass in configfile.yaml
 
+print(outgroup)
+print(posteriorFile)
+print(locusType)
+
 timeStamp='01_results/' 
 path = os.getcwd() + '/{0}'.format(timeStamp)
 sub_path= os.getcwd() + '/01_results/' + '/{0}'.format(sub_dir_sim)
@@ -82,6 +86,10 @@ create += "cp {0}/bpfile {1}; ".format(path, datapath)
 create += "cp {0}/config3pop.yaml {1}; ".format(path, datapath)
 os.system(create)
 
+
+print(path)
+print(datapath)
+
 #datapath=" "
 priorcommand=" "
 priorcommand=" datapath={0}".format(path)
@@ -104,7 +112,7 @@ priorcommand+=" locusType={0}".format(locusType)
 
 mscommand = ""
 if "SC" in model:
-    print("sc")
+    print("SC")
     if topology == "topo1" and bottleneck == "N":
         mscommand = "-t tbs -r tbs tbs -I 3 tbs tbs tbs 0  -n 1 tbs -n 2 tbs -n 3 tbs -m 1 2 tbs -m 2 1 tbs -m 1 3 tbs -m 3 1 tbs -m 2 3 tbs -m 3 2 tbs -em tbs 1 2 0 -em tbs 2 1 0 -em tbs 1 3 0 -em tbs 3 1 0 -em tbs 3 2 0 -em tbs 2 3 0 -ej tbs 2 1 -en tbs 1 tbs -ej tbs 3 1 -eN tbs tbs"
     if topology == "topo1" and bottleneck == "Y":
@@ -147,14 +155,14 @@ else:
         tmp_migration += "python3 {0}/priorgen3pop_monolocus.py {1} | {0}/msnsam tbs {2} {3} >tmp.ms ;".format(binpath, priorcommand, nmultilocus*nlocus, mscommand, outgroup)
         tmp_migration += "cat tmp.ms | pypy {0}/mscalc_3pop.py {1}; ".format(binpath, outgroup)
         print(tmp_migration)
-        os.system(tmp_migration)
+        #os.system(tmp_migration)
     else:
         # isolation 
         sub_dir_model='isolation'
-        tmp_isolation = "cp {0}/bpfile {0}/04_locus_modelComp/{1}/; ".format(path, sub_dir_model)
-        tmp_isolation += "cd {0}/04_locus_modelComp/{1}/; ".format(path, sub_dir_model)
-        tmp_isolation += "python3 {0}/priorgen3pop_monolocus.py {1} | {0}/msnsam tbs {2} {3} >tmp.ms ;".format(binpath, model, nmultilocus*nlocus, mscommand, outgroup)
+        tmp_isolation = "cp {0}/bpfile {1}/; ".format(path, datapath)
+        tmp_isolation += "cd {0}/ ".format(datapath) #, sub_dir_model)
+        tmp_isolation += "python3 {0}/priorgen3pop_monolocus.py {1} | {0}/msnsam tbs {2} {3} >tmp.ms ;".format(binpath, priorcommand, nmultilocus*nlocus, mscommand, outgroup)
         tmp_isolation += "cat tmp.ms | pypy {0}/mscalc_3pop.py {1}; ".format(binpath, outgroup)
-        #print(tmp_isolation)
-        os.system(tmp_isolation)
+        print(tmp_isolation)
+        #os.system(tmp_isolation)
 

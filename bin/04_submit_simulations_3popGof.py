@@ -29,10 +29,10 @@ import sys
 import os
 import time
 
-#seq 1 10 |parallel -j 2 ./03_submit_simulations_3popGof.py 1 1000 {} SC topo1 N 01_paramEstim/ topo1_contant_SC_2N_1M_iter0 2N 1M 1 1 1 1 1 1 $(pwd)/posterior_nnet.txt gof disjoint binpath
+#seq 1 10 |parallel -j 2 ./04_submit_simulations_3popGof.py 1 1000 {} SC topo1 N 01_paramEstim/ topo1_contant_SC_2N_1M_iter0 2N 1M 1 1 1 1 1 1 $(pwd)/posterior_nnet.txt gof disjoint binpath
 
 if len(sys.argv) != 21:
-    print("\n\tsubmit_simulations_3pop.py [outgroup] [nmultilocus] [iteration] [model: SI_x AM_x IM_x SC_x ] [topology: 1 or 2 or 3 ] [bottleneck: Y or N][sub_dir_sim] [sud_dir_model] [genomicNe] [migType] [migAB] [migBA] [migAC] [migCA] [migBC] [migCB] [posteriorFile] [target: gof] [modePrior: disjoint/joint] [binpath] ")
+    print("\n\t04_submit_simulations_3popGof.py [outgroup] [nmultilocus] [iteration] [model: SI_x AM_x IM_x SC_x ] [topology: 1 or 2 or 3 ] [bottleneck: Y or N][sub_dir_sim] [sud_dir_model] [genomicNe] [migType] [migAB] [migBA] [migAC] [migCA] [migBC] [migCB] [posteriorFile] [target: gof] [modePrior: disjoint/joint] [binpath] ")
     sys.exit(0)
 
 outgroup = int(sys.argv[1])
