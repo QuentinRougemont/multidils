@@ -13,9 +13,10 @@ subfolder=$6   #eg: topo1_SC_bottleneck_Netype_migtype
 Netype=$7
 migtype=$8
 
-if [ -z "${nameD}" ] ; then fourpop=0 ; else fourpop=1 ; fi 
+
 if [ -z "${outgroup}" ] ; then og=0 ; else og=1 ; fi 
 if [ "$bott" == 'bott' ] ; then bottle=Y ; else bottle=N ; fi
+if [ "$nspecies" == 3 ] ; then fourpop=0 ; elif [ "$nspecies" == 4 ] ; then fourpop=1 ; else echo "error you specified a wrong number of species {3/4}" ; exit ; fi 
 
 if [[ "$fourpop" = 0 ]] ; 
 then
@@ -36,7 +37,7 @@ then
 fi
 if [[ "$fourpop" = 1 ]] ; 
 then
-    echo running four pop model
+#    echo running four pop model
     seq 1 "$nCPUsSims" | parallel -j "$nCPUsSims" "$binpath"/03_submit_simulations_4pop.py \
         "$og" \
         "$nReps" \

@@ -38,15 +38,9 @@ modePrior=${11} 	#joint/disjoint/randombeta
 #===============================================================================
 #get outgroup info
 if [ -z ${outgroup} ] ; then og=0 ; else og=1 ; fi 
-echo outgroup is set to $og 
-echo model is $model
-echo nReps is $nReps
-echo folder if $folder
-echo "subfolder is $subfolder"
-echo "posteriorfile is $posteriorFile"
-echo "bott is $bott"
-if [ $bott == 'bott' ] ; then bottle=Y ; else bottle=N ; fi
-if [ -z ${nameD}  ] ; then fourpop=0 ; else fourpop=1 ; fi 
+if [ ${bott} == 'bott' ] ; then bottle=Y ; else bottle=N ; fi
+#if [ -z ${nameD}  ] ; then fourpop=0 ; else fourpop=1 ; fi 
+if [ "$nspecies" == 3 ] ; then fourpop=0 ; elif [ "$nspecies" == 4 ] ; then fourpop=1 ; else echo "error you specified a wrong number of species {3/4}" ; exit ; fi 
 
 if [[ "$fourpop" = 0 ]] ; 
 then

@@ -5,14 +5,13 @@
 generate prior under a 4 population model
 """
 
-import sys
-import numpy
-import gzip
 import os
-
+import sys
+import gzip
 from random import randint
-from numpy import median
 from random import shuffle
+import numpy
+from numpy import median
 from numpy.random import uniform
 #from numpy.random import binomial
 from numpy.random import beta
@@ -70,21 +69,9 @@ HELP += "\n\n"
 HELP += "\tAccepted mode of mutations (mutation=), can be setted to 'mu' or 'nSNPs':\n\t\t"
 HELP += f"\t{list_mutation}"
 HELP += "\n\n"
-    #topo1 (A; ((B; C); D))\033[0m\n\tmsnsam tbs nSIMULATIONS -t tbs -r tbs tbs -I 4 tbs tbs tbs tbs 0 -n 1 tbs -n 2 tbs -n 3 tbs -n 4 tbs -m 1 3 tbs -m 3 1 tbs -m 2 4 tbs -m 4 2 tbs -m 1 2 tbs -m 2 1 tbs -m 2 3 tbs -m 3 2 tbs -m 1 4 tbs -m 4 1 tbs -m 3 4 tbs -m 4 3 tbs -em tbs 2 3 0 -em tbs 3 2 0 -em tbs 3 1 0 -em tbs 1 3 0 -em tbs 3 4 0 -em tbs 4 3 0 -em tbs 2 4 0 -em tbs 4 2 0 -em tbs 1 2 0 -em tbs 2 1 0 -em tbs 4 1 0 -em tbs 1 4 0 -ej tbs 3 2 -en tbs 2 tbs -ej tbs 2 4 -en tbs 4 tbs -ej tbs 4 1 -eN tbs tbs\033[0m\n\n" # topo1 : checked and valid !
-    #help += "\t\033[1;32;40m#topo2 (A; (B; (C; D)))\033[0m\n\tmsnsam tbs nSIMULATIONS -t tbs -r tbs tbs -I 4 tbs tbs tbs tbs 0 -n 1 tbs -n 2 tbs -n 3 tbs -n 4 tbs -m 1 3 tbs -m 3 1 tbs -m 2 4 tbs -m 4 2 tbs -m 1 2 tbs -m 2 1 tbs -m 2 3 tbs -m 3 2 tbs -m 1 4 tbs -m 4 1 tbs -m 3 4 tbs -m 4 3 tbs -em tbs 3 4 0 -em tbs 4 3 0 -em tbs 3 2 0 -em tbs 2 3 0 -em tbs 3 1 0 -em tbs 1 3 0 -em tbs 2 4 0 -em tbs 4 2 0 -em tbs 2 1 0 -em tbs 1 2 0 -em tbs 4 1 0 -em tbs 1 4 0 -ej tbs 3 4 -en tbs 4 tbs -ej tbs 4 2 -en tbs 2 tbs -ej tbs 2 1 -eN tbs tbs\033[0m\n\n" # topo2 : checked and valid !
-    #help += "\t\033[1;32;40m#topo3 ((A; B); (C; D))\033[0m\n\tmsnsam tbs nSIMULATIONS -t tbs -r tbs tbs -I 4 tbs tbs tbs tbs 0 -n 1 tbs -n 2 tbs -n 3 tbs -n 4 tbs -m 1 2 tbs -m 2 1 tbs -m 1 3 tbs -m 3 1 tbs -m 1 4 tbs -m 4 1 tbs -m 2 3 tbs -m 3 2 tbs -m 2 4 tbs -m 4 2 tbs -m 3 4 tbs -m 4 3 tbs -em tbs 1 2 0 -em tbs 2 1 0 -em tbs 1 3 0 -em tbs 3 1 0 -em tbs 1 4 0 -em tbs 4 1 0 -em tbs 2 3 0 -em tbs 3 2 0 -em tbs 2 4 0 -em tbs 4 2 0 -em tbs 3 4 0 -em tbs 4 3 0 -ej tbs 2 1 -en tbs 1 tbs -ej tbs 4 3 -en tbs 3 tbs -ej tbs 3 1 -eN tbs tbs\033[0m\n\n" # topo3
-HELP += "\t\033[1;32;40m#AB=1\033[0m\t\t\
-        gene flow between pop_A and pop_B, unidirectional A ->B\033[0m\n"
-HELP += "\t\033[1;32;40m#AB=0\033[0m\t\t No gene flow between pop_A and pop_B,  A | B\033[0m\n"
-HELP += "\t\033[1;32;40m#BA=1\033[0m\t\t\
-        gene flow between pop_A and pop_B, unidirectional A <- B\033[0m\n"
-HELP += "\t\033[1;32;40m#AC=1\033[0m\t\t\
-        gene flow between pop_A and pop_C unidirectional A ->C\033[0m\n"
-HELP += "\t\033[1;32;40m#AC=0\033[0m\t\t\
-        No gene flow between pop_A and pop_C  A |C \033[0m\n"
-
-HELP += "\t\033[1;32;40m# and so on for each pairs:\
-        AB= BA= AC= CA= BC= CB=  AC=1\033033[0m\n"
+HELP += "topo1 (A; ((B; C); D))\033[0m\n\tmsnsam tbs nSIMULATIONS -t tbs -r tbs tbs -I 4 tbs tbs tbs tbs 0 -n 1 tbs -n 2 tbs -n 3 tbs -n 4 tbs -m 1 3 tbs -m 3 1 tbs -m 2 4 tbs -m 4 2 tbs -m 1 2 tbs -m 2 1 tbs -m 2 3 tbs -m 3 2 tbs -m 1 4 tbs -m 4 1 tbs -m 3 4 tbs -m 4 3 tbs -em tbs 2 3 0 -em tbs 3 2 0 -em tbs 3 1 0 -em tbs 1 3 0 -em tbs 3 4 0 -em tbs 4 3 0 -em tbs 2 4 0 -em tbs 4 2 0 -em tbs 1 2 0 -em tbs 2 1 0 -em tbs 4 1 0 -em tbs 1 4 0 -ej tbs 3 2 -en tbs 2 tbs -ej tbs 2 4 -en tbs 4 tbs -ej tbs 4 1 -eN tbs tbs\033[0m\n\n" # topo1 : checked and valid !
+HELP += "\t\033[1;32;40m#topo2 (A; (B; (C; D)))\033[0m\n\tmsnsam tbs nSIMULATIONS -t tbs -r tbs tbs -I 4 tbs tbs tbs tbs 0 -n 1 tbs -n 2 tbs -n 3 tbs -n 4 tbs -m 1 3 tbs -m 3 1 tbs -m 2 4 tbs -m 4 2 tbs -m 1 2 tbs -m 2 1 tbs -m 2 3 tbs -m 3 2 tbs -m 1 4 tbs -m 4 1 tbs -m 3 4 tbs -m 4 3 tbs -em tbs 3 4 0 -em tbs 4 3 0 -em tbs 3 2 0 -em tbs 2 3 0 -em tbs 3 1 0 -em tbs 1 3 0 -em tbs 2 4 0 -em tbs 4 2 0 -em tbs 2 1 0 -em tbs 1 2 0 -em tbs 4 1 0 -em tbs 1 4 0 -ej tbs 3 4 -en tbs 4 tbs -ej tbs 4 2 -en tbs 2 tbs -ej tbs 2 1 -eN tbs tbs\033[0m\n\n" # topo2 : checked and valid !
+HELP += "\t\033[1;32;40m#topo3 ((A; B); (C; D))\033[0m\n\tmsnsam tbs nSIMULATIONS -t tbs -r tbs tbs -I 4 tbs tbs tbs tbs 0 -n 1 tbs -n 2 tbs -n 3 tbs -n 4 tbs -m 1 2 tbs -m 2 1 tbs -m 1 3 tbs -m 3 1 tbs -m 1 4 tbs -m 4 1 tbs -m 2 3 tbs -m 3 2 tbs -m 2 4 tbs -m 4 2 tbs -m 3 4 tbs -m 4 3 tbs -em tbs 1 2 0 -em tbs 2 1 0 -em tbs 1 3 0 -em tbs 3 1 0 -em tbs 1 4 0 -em tbs 4 1 0 -em tbs 2 3 0 -em tbs 3 2 0 -em tbs 2 4 0 -em tbs 4 2 0 -em tbs 3 4 0 -em tbs 4 3 0 -ej tbs 2 1 -en tbs 1 tbs -ej tbs 4 3 -en tbs 3 tbs -ej tbs 3 1 -eN tbs tbs\033[0m\n\n" # topo3
 
 HELP += f"\t\033[1;32;40m#Thus, for all pairs {list_migdir}, set to 0 if you want isolation,\
  or set to 1 if you want migration\033[0m\n\n"
@@ -402,7 +389,7 @@ if target == 'opti5':
     shapeOpti = 500
 
 # time_space
-time_space = 1
+time_space = 0.9
 
 # read bpfile
 with open("bpfile", "r", encoding='utf-8') as infile:
@@ -525,10 +512,10 @@ else:
     Na = uniform(low = min(N_bound), high = max(N_bound), size = nMultilocus) # N1N2-N3N4
 
     if bott == 'Y':
-        N1_bott = uniform(low = min(N_bound), high = N1, size = nMultilocus)
-        N2_bott = uniform(low = min(N_bound), high = N2, size = nMultilocus)
-        N3_bott = uniform(low = min(N_bound), high = N3, size = nMultilocus)
-        N4_bott = uniform(low = min(N_bound), high = N4, size = nMultilocus)
+        N1_bott = uniform(low = min(N_bound), high = N1*0.8, size = nMultilocus)
+        N2_bott = uniform(low = min(N_bound), high = N2*0.8, size = nMultilocus)
+        N3_bott = uniform(low = min(N_bound), high = N3*0.8, size = nMultilocus)
+        N4_bott = uniform(low = min(N_bound), high = N4*0.8, size = nMultilocus)
 
     if topology == 'topo1':
         Na_23 = uniform(low = min(N_bound), high = max(N_bound), size = nMultilocus) # ancestor between N1 and N2
@@ -1238,11 +1225,11 @@ if topology == 'topo1':
         Tsplit_23 = [ uniform(low = T_bound[0], high = time_space*Tsplit_24[i], size = None) for i in range(nMultilocus) ]
 
         #TO ADAPT DEPENDING ON TOPOLOGIES:
-        #if bott == 'Y':
-        #    Tbott_1 = [ uniform(low = T_bound[0], high = time_space*0.9*Tsplit[i], size = None)  for i in range(nMultilocus) ]
-        #    Tbott_2 = [ uniform(low = T_bound[0], high = time_space*0.9*Tsplit_24[i], size = None) for i in range(nMultilocus) ]
-        #    Tbott_3 = [ uniform(low = T_bound[0], high = time_space*0.9*Tsplit_23[i], size = None) for i in range(nMultilocus) ]
-        #    Tbott_4 = [ uniform(low = T_bound[0], high = time_space*0.9*Tsplit_24[i], size = None) for i in range(nMultilocus) ]
+        if bott == 'Y':  #and model == 'SC':
+            Tbott_1 = [ uniform(low = T_bound[0], high = time_space*Tsplit[i], size = None)  for i in range(nMultilocus) ]
+            Tbott_2 = [ uniform(low = T_bound[0], high = time_space*Tsplit_23[i], size = None) for i in range(nMultilocus) ]
+            Tbott_3 = [ uniform(low = T_bound[0], high = time_space*Tsplit_23[i], size = None) for i in range(nMultilocus) ]
+            Tbott_4 = [ uniform(low = T_bound[0], high = time_space*Tsplit_24[i], size = None) for i in range(nMultilocus) ]
 
         if (AB == '1' or BA == '1') and model == 'SC':
             Tsc_12 = [ uniform(low = T_bound[0], high = time_space*Tsplit_23[i], size = None) for i in range(nMultilocus) ]
@@ -1455,11 +1442,11 @@ if topology == 'topo2':
         Tsplit_24 = [ uniform(low = T_bound[0], high = time_space*Tsplit[i], size = None) for i in range(nMultilocus) ]
         Tsplit_34 = [ uniform(low = T_bound[0], high = time_space*Tsplit_24[i], size = None) for i in range(nMultilocus) ]
         #TO ADAPT DEPENDING ON TOPOLOGIES:
-        #if bott == 'Y':
-        #    Tbott_1 = [ uniform(low = T_bound[0], high = time_space*0.9*Tsplit[i], size = None)  for i in range(nMultilocus) ]
-        #    Tbott_2 = [ uniform(low = T_bound[0], high = time_space*0.9*min(Tsplit_24[i],Tsplit_34[i]), size = None) for i in range(nMultilocus) ]
-        #    Tbott_3 = [ uniform(low = T_bound[0], high = time_space*0.9*min(Tsplit_34[i],Tsplit_24[i]), size = None) for i in range(nMultilocus) ]
-        #    Tbott_4 = [ uniform(low = T_bound[0], high = time_space*0.9*min(Tsplit_34[i],Tsplit_24[i]), size = None) for i in range(nMultilocus) ]
+        if bott == 'Y':
+            Tbott_1 = [ uniform(low = T_bound[0], high = time_space*0.8*Tsplit[i], size = None)  for i in range(nMultilocus) ]
+            Tbott_2 = [ uniform(low = T_bound[0], high = time_space*0.8*min(Tsplit_24[i],Tsplit_34[i]), size = None) for i in range(nMultilocus) ]
+            Tbott_3 = [ uniform(low = T_bound[0], high = time_space*0.8*min(Tsplit_34[i],Tsplit_24[i]), size = None) for i in range(nMultilocus) ]
+            Tbott_4 = [ uniform(low = T_bound[0], high = time_space*0.8*min(Tsplit_34[i],Tsplit_24[i]), size = None) for i in range(nMultilocus) ]
 
         if (AB == '1' or BA == '1') and model == 'SC':
             Tsc_12 = [ uniform(low = T_bound[0], high = time_space*Tsplit_24[i], size = None) for i in range(nMultilocus) ]
@@ -1891,18 +1878,39 @@ if topology == "topo1":
                     if mutation=='mu': # if mutations are conditionned on mu
                         print(f"{nsam_tot[locus]}\t{theta[locus]}\t{rho[locus]:.5f}\t{L[locus]:.5f}\t{nsamA[locus]:.5f}\t{nsamB[locus]:.5f}\t{nsamC[locus]:.5f}\t{nsamD[locus]:.5f}\t\
                                 {N1_vec[locus]:.5f}\t{N2_vec[locus]:.5f}\t{N3_vec[locus]:.5f}\t{N4_vec[locus]:.5f}\t\
-                                {M13_vec[locus]:.5f}\t{M31_vec[locus]:.5f}\t{M24_vec[locus]:.5f}\t{M42_vec[locus]:.5f}\t{M12_vec[locus]:.5f}\t{M21_vec[locus]:.5f}\t\
-                                {M23_vec[locus]:.5f}\t{M32_vec[locus]:.5f}\t{M14_vec[locus]:.5f}\t{M41_vec[locus]:.5f}\t{M34_vec[locus]:.5f}\t{M43_vec[locus]:.5f}\t\
-                                {Tsc_23[sim]:.5f}\t{Tsc_13[sim]:.5f}\t{Tsc_34[sim]:.5f}\t{Tsc_24[sim]:.5f}\t{Tsc_12[sim]:.5f}\t{Tsc_14[sim]:.5f}\t{Tsplit_23[sim]:.5f}\t\
-                                {Na_23_vec[locus]:.5f}\t{Tsplit_24[sim]:.5f}\t{Na_24_vec[locus]:.5f}\t{Tsplit[sim]:.5f}\t{Na_vec[locus]}".replace("  ",""))
+                                {M13_vec[locus]:.5f}\t{M31_vec[locus]:.5f}\t\
+                                {M24_vec[locus]:.5f}\t{M42_vec[locus]:.5f}\t\
+                                {M12_vec[locus]:.5f}\t{M21_vec[locus]:.5f}\t\
+                                {M23_vec[locus]:.5f}\t{M32_vec[locus]:.5f}\t\
+                                {M14_vec[locus]:.5f}\t{M41_vec[locus]:.5f}\t\
+                                {M34_vec[locus]:.5f}\t{M43_vec[locus]:.5f}\t\
+                                {Tsc_23[sim]:.5f}\t{Tsc_23[sim]:.5f}\t\
+                                {Tsc_13[sim]:.5f}\t{Tsc_13[sim]:.5f}\t\
+                                {Tsc_34[sim]:.5f}\t{Tsc_34[sim]:.5f}\t\
+                                {Tsc_24[sim]:.5f}\t{Tsc_24[sim]:.5f}\t\
+                                {Tsc_12[sim]:.5f}\t{Tsc_12[sim]:.5f}\t\
+                                {Tsc_14[sim]:.5f}\t{Tsc_14[sim]:.5f}\t\
+                                {Tsplit_23[sim]:.5f}\t{Tsplit_23[sim]:.5f}\t{Na_23_vec[locus]:.5f}\t\
+                                {Tsplit_24[sim]:.5f}\t{Tsplit_24[sim]:.5f}\t{Na_24_vec[locus]:.5f}\t\
+                                {Tsplit[sim]:.5f}\t{Tsplit[sim]:.5f}\t{Na_vec[locus]}".replace("  ",""))
                     else: # if mutation are conditionned on the number of SNPs
                         print(f"{nsam_tot[locus]}\t{int(nSNPs[locus])}\t{rho[locus]}\t{L[locus]}\t{nsamA[locus]}\t{nsamB[locus]}\t{nsamC[locus]}\t{nsamD[locus]}\t\
                                 {N1_vec[locus]:.5f}\t{N2_vec[locus]:.5f}\t{N3_vec[locus]:.5f}\t{N4_vec[locus]:.5f}\t\
-                                {M13_vec[locus]:.5f}\t{M31_vec[locus]:.5f}\t{M24_vec[locus]:.5f}\t{M42_vec[locus]:.5f}\t{M12_vec[locus]:.5f}\t{M21_vec[locus]:.5f}\t\
-                                {M23_vec[locus]:.5f}\t{M32_vec[locus]:.5f}\t{M14_vec[locus]:.5f}\t{M41_vec[locus]:.5f}\t{M34_vec[locus]:.5f}\t{M43_vec[locus]:.5f}\t\
-                                {Tsc_23[sim]:.5f}\t{Tsc_13[sim]:.5f}\t{Tsc_34[sim]:.5f}\t{Tsc_24[sim]:.5f}\t{Tsc_12[sim]:.5f}\t{Tsc_14[sim]:.5f}\t{Tsplit_23[sim]:.5f}\t\
-                                {Na_23_vec[locus]:.5f}\t{Tsplit_24[sim]:.5f}\t{Na_24_vec[locus]:.5f}\t{Tsplit[sim]:.5f}\t{Na_vec[locus]}".replace("  ",""))
-
+                                {M13_vec[locus]:.5f}\t{M31_vec[locus]:.5f}\t\
+                                {M24_vec[locus]:.5f}\t{M42_vec[locus]:.5f}\t\
+                                {M12_vec[locus]:.5f}\t{M21_vec[locus]:.5f}\t\
+                                {M23_vec[locus]:.5f}\t{M32_vec[locus]:.5f}\t\
+                                {M14_vec[locus]:.5f}\t{M41_vec[locus]:.5f}\t\
+                                {M34_vec[locus]:.5f}\t{M43_vec[locus]:.5f}\t\
+                                {Tsc_23[sim]:.5f}\t{Tsc_23[sim]:.5f}\t\
+                                {Tsc_13[sim]:.5f}\t{Tsc_13[sim]:.5f}\t\
+                                {Tsc_34[sim]:.5f}\t{Tsc_34[sim]:.5f}\t\
+                                {Tsc_24[sim]:.5f}\t{Tsc_24[sim]:.5f}\t\
+                                {Tsc_12[sim]:.5f}\t{Tsc_12[sim]:.5f}\t\
+                                {Tsc_14[sim]:.5f}\t{Tsc_14[sim]:.5f}\t\
+                                {Tsplit_23[sim]:.5f}\t{Tsplit_23[sim]:.5f}\t{Na_23_vec[locus]:.5f}\t\
+                                {Tsplit_24[sim]:.5f}\t{Tsplit_24[sim]:.5f}\t{Na_24_vec[locus]:.5f}\t\
+                                {Tsplit[sim]:.5f}\t{Tsplit[sim]:.5f}\t{Na_vec[locus]}".replace("  ",""))
             with gzip.open(f"{simulationpath}/priorfile.txt.gz", "wt" ) as outfile:
                 outfile.write(priorfile)
                 outfile.close()
@@ -1912,11 +1920,12 @@ if topology == "topo1":
         # param monolocus: values that will be read by ms
             priorfile = "N1\tN2\tN3\tN4\tNa_23\tNa_24\tNa\tshape_N_a\tshape_N_b\tTsplit_23\tTsplit_24\tTsplit\tTsc_23\tTsc_24\tTsc_14\tTsc_12\tTsc_13\tTsc_34\tM13\tM31\tM24\tM42\tM12\tM21\tM23\tM32\tM14\tM41\tM34\t\tM43\n"
             for sim in range(nMultilocus):
-                priorfile += f"{N1[sim]:.5f}\t{N2[sim]:.5f}\t{N3[sim]:.5f}\t{N4[sim]:.5f}\t{Na_23[sim]:.5f}\t{Na_24[sim]:.5f}\t{Na[sim]:.5f}\t{shape_N_a[sim]:.5f}\t{shape_N_b[sim]:.5f}\t\
-                               {Tsplit_23[sim]:.5f}\t{Tsplit_24[sim]:.5f}\t{Tsplit[sim]:.5f}\t\
-                               {Tsc_23[sim]:.5f}\t{Tsc_24[sim]:.5f}\t{Tsc_14[sim]:.5f}\t{Tsc_12[sim]:.5f}\t{Tsc_13[sim]:.5f}\t{Tsc_34[sim]:.5f}\t\
-                               {M13[sim]:.5f}\t{M31[sim]:.5f}\t{M24[sim]:.5f}\t{M42[sim]:.5f}\t{M12[sim]:.5f}\t{M21[sim]:.5f}\t\
-                               {M23[sim]:.5f}\t{M32[sim]:.5f}\t{M14[sim]:.5f}\t{M41[sim]:.5f}\t{M34[sim]:.5f}\t{M43[sim]:.5f}\n"
+                priorfile += f"{N1[sim]:.5f}\t{N2[sim]:.5f}\t{N3[sim]:.5f}\t{N4[sim]:.5f}\t{Na_23[sim]:.5f}\t{Na_24[sim]:.5f}\t{Na[sim]:.5f}\t\
+                    {shape_N_a[sim]:.5f}\t{shape_N_b[sim]:.5f}\t\
+                    {Tsplit_23[sim]:.5f}\t{Tsplit_24[sim]:.5f}\t{Tsplit[sim]:.5f}\t\
+                    {Tsc_23[sim]:.5f}\t{Tsc_24[sim]:.5f}\t{Tsc_14[sim]:.5f}\t{Tsc_12[sim]:.5f}\t{Tsc_13[sim]:.5f}\t{Tsc_34[sim]:.5f}\t\
+                    {M13[sim]:.5f}\t{M31[sim]:.5f}\t{M24[sim]:.5f}\t{M42[sim]:.5f}\t{M12[sim]:.5f}\t{M21[sim]:.5f}\t\
+                    {M23[sim]:.5f}\t{M32[sim]:.5f}\t{M14[sim]:.5f}\t{M41[sim]:.5f}\t{M34[sim]:.5f}\t{M43[sim]:.5f}\n"
                 priorfile = priorfile.replace(" ","")
 
                 # vectors of size 'nLoci' containing parameters
@@ -1935,17 +1944,39 @@ if topology == "topo1":
                     if mutation=='mu': # if mutations are conditionned on mu
                         print(f"{nsam_tot[locus]}\t{theta[locus]}\t{rho[locus]:.5f}\t{L[locus]:.5f}\t{nsamA[locus]:.5f}\t{nsamB[locus]:.5f}\t{nsamC[locus]:.5f}\t{nsamD[locus]:.5f}\t\
                                 {N1_vec[locus]:.5f}\t{N2_vec[locus]:.5f}\t{N3_vec[locus]:.5f}\t{N4_vec[locus]:.5f}\t\
-                                {M13[sim]:.5f}\t{M31[sim]:.5f}\t{M24[sim]:.5f}\t{M42[sim]:.5f}\t{M12[sim]:.5f}\t{M21[sim]:.5f}\t\
-                                {M23[sim]:.5f}\t{M32[sim]:.5f}\t{M14[sim]:.5f}\t{M41[sim]:.5f}\t{M34[sim]:.5f}\t{M43[sim]:.5f}\t\
-                                {Tsc_23[sim]:.5f}\t{Tsc_13[sim]:.5f}\t{Tsc_34[sim]:.5f}\t{Tsc_24[sim]:.5f}\t{Tsc_12[sim]:.5f}\t{Tsc_14[sim]:.5f}\t{Tsplit_23[sim]:.5f}\t\
-                                {Na_23_vec[locus]:.5f}\t{Tsplit_24[sim]:.5f}\t{Na_24_vec[locus]:.5f}\t{Tsplit[sim]:.5f}\t{Na_vec[locus]}".replace("  ",""))
+                                {M13[sim]:.5f}\t{M31[sim]:.5f}\t\
+                                {M24[sim]:.5f}\t{M42[sim]:.5f}\t\
+                                {M12[sim]:.5f}\t{M21[sim]:.5f}\t\
+                                {M23[sim]:.5f}\t{M32[sim]:.5f}\t\
+                                {M14[sim]:.5f}\t{M41[sim]:.5f}\t\
+                                {M34[sim]:.5f}\t{M43[sim]:.5f}\t\
+                                {Tsc_23[sim]:.5f}\t{Tsc_23[sim]:.5f}\t\
+                                {Tsc_13[sim]:.5f}\t{Tsc_13[sim]:.5f}\t\
+                                {Tsc_34[sim]:.5f}\t{Tsc_34[sim]:.5f}\t\
+                                {Tsc_24[sim]:.5f}\t{Tsc_24[sim]:.5f}\t\
+                                {Tsc_12[sim]:.5f}\t{Tsc_12[sim]:.5f}\t\
+                                {Tsc_14[sim]:.5f}\t{Tsc_14[sim]:.5f}\t\
+                                {Tsplit_23[sim]:.5f}\t{Tsplit_23[sim]:.5f}\t{Na_23_vec[locus]:.5f}\t\
+                                {Tsplit_24[sim]:.5f}\t{Tsplit_24[sim]:.5f}\t{Na_24_vec[locus]:.5f}\t\
+                                {Tsplit[sim]:.5f}\t{Tsplit[sim]:.5f}\t{Na_vec[locus]}".replace("  ",""))
                     else: # if mutation are conditionned on the number of SNPs
                         print(f"{nsam_tot[locus]}\t{int(nSNPs[locus])}\t{rho[locus]}\t{L[locus]}\t{nsamA[locus]}\t{nsamB[locus]}\t{nsamC[locus]}\t{nsamD[locus]}\t\
                                 {N1_vec[locus]:.5f}\t{N2_vec[locus]:.5f}\t{N3_vec[locus]:.5f}\t{N4_vec[locus]:.5f}\t\
-                                {M13[sim]:.5f}\t{M31[sim]:.5f}\t{M24[sim]:.5f}\t{M42[sim]:.5f}\t{M12[sim]:.5f}\t{M21[sim]:.5f}\t\
-                                {M23[sim]:.5f}\t{M32[sim]:.5f}\t{M14[sim]:.5f}\t{M41[sim]:.5f}\t{M34[sim]:.5f}\t{M43_vec[locus]:.5f}\t\
-                                {Tsc_23[sim]:.5f}\t{Tsc_13[sim]:.5f}\t{Tsc_34[sim]:.5f}\t{Tsc_24[sim]:.5f}\t{Tsc_12[sim]:.5f}\t{Tsc_14[sim]:.5f}\t{Tsplit_23[sim]:.5f}\t\
-                                {Na_23_vec[locus]:.5f}\t{Tsplit_24[sim]:.5f}\t{Na_24_vec[locus]:.5f}\t{Tsplit[sim]:.5f}\t{Na_vec[locus]}".replace("  ",""))
+                                {M13[sim]:.5f}\t{M31[sim]:.5f}\t\
+                                {M24[sim]:.5f}\t{M42[sim]:.5f}\t\
+                                {M12[sim]:.5f}\t{M21[sim]:.5f}\t\
+                                {M23[sim]:.5f}\t{M32[sim]:.5f}\t\
+                                {M14[sim]:.5f}\t{M41[sim]:.5f}\t\
+                                {M34[sim]:.5f}\t{M43[sim]:.5f}\t\
+                                {Tsc_23[sim]:.5f}\t{Tsc_23[sim]:.5f}\t\
+                                {Tsc_13[sim]:.5f}\t{Tsc_13[sim]:.5f}\t\
+                                {Tsc_34[sim]:.5f}\t{Tsc_34[sim]:.5f}\t\
+                                {Tsc_24[sim]:.5f}\t{Tsc_24[sim]:.5f}\t\
+                                {Tsc_12[sim]:.5f}\t{Tsc_12[sim]:.5f}\t\
+                                {Tsc_14[sim]:.5f}\t{Tsc_14[sim]:.5f}\t\
+                                {Tsplit_23[sim]:.5f}\t{Tsplit_23[sim]:.5f}\t{Na_23_vec[locus]:.5f}\t\
+                                {Tsplit_24[sim]:.5f}\t{Tsplit_24[sim]:.5f}\t{Na_24_vec[locus]:.5f}\t\
+                                {Tsplit[sim]:.5f}\t{Tsplit[sim]:.5f}\t{Na_vec[locus]}".replace("  ",""))
 
             with gzip.open(f"{simulationpath}/priorfile.txt.gz", "wt" ) as outfile:
                 outfile.write(priorfile)
@@ -1959,7 +1990,8 @@ if topology == "topo1":
             M23\tshape_M23_a\tshape_M23_b\tM32\tshape_M32_a\tshape_M32_b\tM14\tshape_M14_a\tshape_M14_b\tM41\tshape_M41_a\tshape_M41_b\tM34\tshape_M34_a\tshape_M34_b\tM43\tshape_M43_a\tshape_M43_b\n"
             for sim in range(nMultilocus):
                 priorfile += f"{N1[sim]:.5f}\t{N2[sim]:.5f}\t{N3[sim]:.5f}\t{N4[sim]:.5f}\t{Na_23[sim]:.5f}\t{Na_24[sim]:.5f}\t{Na[sim]:.5f}\t\
-                               {Tsplit_23[sim]:.5f}\t{Tsplit_24[sim]:.5f}\t{Tsplit[sim]:.5f}\t{Tsc_23[sim]:.5f}\t{Tsc_24[sim]:.5f}\t{Tsc_14[sim]:.5f}\t{Tsc_12[sim]:.5f}\t{Tsc_13[sim]:.5f}\t{Tsc_34[sim]:.5f}\t\
+                               {Tsplit_23[sim]:.5f}\t{Tsplit_24[sim]:.5f}\t{Tsplit[sim]:.5f}\t\
+                               {Tsc_23[sim]:.5f}\t{Tsc_24[sim]:.5f}\t{Tsc_14[sim]:.5f}\t{Tsc_12[sim]:.5f}\t{Tsc_13[sim]:.5f}\t{Tsc_34[sim]:.5f}\t\
                                {M13[sim]:.5f}\t{shape_M13_a[sim]:.5f}\t{shape_M13_b[sim]:.5f}\t{M31[sim]:.5f}\t{shape_M31_a[sim]:.5f}\t{shape_M31_b[sim]:.5f}\t\
                                {M24[sim]:.5f}\t{shape_M24_a[sim]:.5f}\t{shape_M24_b[sim]:.5f}\t{M42[sim]:.5f}\t{shape_M42_a[sim]:.5f}\t{shape_M42_b[sim]:.5f}\t\
                                {M12[sim]:.5f}\t{shape_M12_a[sim]:.5f}\t{shape_M12_b[sim]:.5f}\t{M21[sim]:.5f}\t{shape_M21_a[sim]:.5f}\t{shape_M21_b[sim]:.5f}\t\
@@ -2096,17 +2128,40 @@ if topology == "topo1":
                     if mutation=='mu': # if mutations are conditionned on mu
                         print(f"{nsam_tot[locus]}\t{theta[locus]}\t{rho[locus]:.5f}\t{L[locus]:.5f}\t{nsamA[locus]:.5f}\t{nsamB[locus]:.5f}\t{nsamC[locus]:.5f}\t{nsamD[locus]:.5f}\t\
                                 {N1[sim]:.5f}\t{N2[sim]:.5f}\t{N3[sim]:.5f}\t{N4[sim]:.5f}\t\
-                                {M13_vec[locus]:.5f}\t{M31_vec[locus]:.5f}\t{M24_vec[locus]:.5f}\t{M42_vec[locus]:.5f}\t{M12_vec[locus]:.5f}\t{M21_vec[locus]:.5f}\t\
-                                {M23_vec[locus]:.5f}\t{M32_vec[locus]:.5f}\t{M14_vec[locus]:.5f}\t{M41_vec[locus]:.5f}\t{M34_vec[locus]:.5f}\t{M43_vec[locus]:.5f}\t\
-                                {Tsc_23[sim]:.5f}\t{Tsc_13[sim]:.5f}\t{Tsc_34[sim]:.5f}\t{Tsc_24[sim]:.5f}\t{Tsc_12[sim]:.5f}\t{Tsc_14[sim]:.5f}\t\
-                                {Tsplit_23[sim]:.5f}\t{Na_23[sim]:.5f}\t{Tsplit_24[sim]:.5f}\t{Na_24[sim]:.5f}\t{Tsplit[sim]:.5f}\t{Na[sim]}".replace("  ",""))
+                                {M13_vec[locus]:.5f}\t{M31_vec[locus]:.5f}\t\
+                                {M24_vec[locus]:.5f}\t{M42_vec[locus]:.5f}\t\
+                                {M12_vec[locus]:.5f}\t{M21_vec[locus]:.5f}\t\
+                                {M23_vec[locus]:.5f}\t{M32_vec[locus]:.5f}\t\
+                                {M14_vec[locus]:.5f}\t{M41_vec[locus]:.5f}\t\
+                                {M34_vec[locus]:.5f}\t{M43_vec[locus]:.5f}\t\
+                                {Tsc_23[sim]:.5f}\t{Tsc_23[sim]:.5f}\t\
+                                {Tsc_13[sim]:.5f}\t{Tsc_13[sim]:.5f}\t\
+                                {Tsc_34[sim]:.5f}\t{Tsc_34[sim]:.5f}\t\
+                                {Tsc_24[sim]:.5f}\t{Tsc_24[sim]:.5f}\t\
+                                {Tsc_12[sim]:.5f}\t{Tsc_12[sim]:.5f}\t\
+                                {Tsc_14[sim]:.5f}\t{Tsc_14[sim]:.5f}\t\
+                                {Tsplit_23[sim]:.5f}\t{Tsplit_23[sim]:.5f}\t{Na_23[sim]:.5f}\t\
+                                {Tsplit_24[sim]:.5f}\t{Tsplit_24[sim]:.5f}\t{Na_24[sim]:.5f}\t\
+                                {Tsplit[sim]:.5f}\t{Tsplit[sim]:.5f}\t{Na[sim]}".replace("  ",""))
                     else: # if mutation are conditionned on the number of SNPs
                         print(f"{nsam_tot[locus]}\t{int(nSNPs[locus])}\t{rho[locus]}\t{L[locus]}\t{nsamA[locus]}\t{nsamB[locus]}\t{nsamC[locus]}\t{nsamD[locus]}\t\
                                 {N1[sim]:.5f}\t{N2[sim]:.5f}\t{N3[sim]:.5f}\t{N4[sim]:.5f}\t\
-                                {M13_vec[locus]:.5f}\t{M31_vec[locus]:.5f}\t{M24_vec[locus]:.5f}\t{M42_vec[locus]:.5f}\t{M12_vec[locus]:.5f}\t{M21_vec[locus]:.5f}\t\
-                                {M23_vec[locus]:.5f}\t{M32_vec[locus]:.5f}\t{M14_vec[locus]:.5f}\t{M41_vec[locus]:.5f}\t{M34_vec[locus]:.5f}\t{M43_vec[locus]:.5f}\t\
-                                {Tsc_23[sim]:.5f}\t{Tsc_13[sim]:.5f}\t{Tsc_34[sim]:.5f}\t{Tsc_24[sim]:.5f}\t{Tsc_12[sim]:.5f}\t{Tsc_14[sim]:.5f}\t\
-                                {Tsplit_23[sim]:.5f}\t{Na_23[sim]:.5f}\t{Tsplit_24[sim]:.5f}\t{Na_24[sim]:.5f}\t{Tsplit[sim]:.5f}\t{Na[sim]}".replace("  ",""))
+                                {M13_vec[locus]:.5f}\t{M31_vec[locus]:.5f}\t\
+                                {M24_vec[locus]:.5f}\t{M42_vec[locus]:.5f}\t\
+                                {M12_vec[locus]:.5f}\t{M21_vec[locus]:.5f}\t\
+                                {M23_vec[locus]:.5f}\t{M32_vec[locus]:.5f}\t\
+                                {M14_vec[locus]:.5f}\t{M41_vec[locus]:.5f}\t\
+                                {M34_vec[locus]:.5f}\t{M43_vec[locus]:.5f}\t\
+                                {Tsc_23[sim]:.5f}\t{Tsc_23[sim]:.5f}\t\
+                                {Tsc_13[sim]:.5f}\t{Tsc_13[sim]:.5f}\t\
+                                {Tsc_34[sim]:.5f}\t{Tsc_34[sim]:.5f}\t\
+                                {Tsc_24[sim]:.5f}\t{Tsc_24[sim]:.5f}\t\
+                                {Tsc_12[sim]:.5f}\t{Tsc_12[sim]:.5f}\t\
+                                {Tsc_14[sim]:.5f}\t{Tsc_14[sim]:.5f}\t\
+                                {Tsplit_23[sim]:.5f}\t{Tsplit_23[sim]:.5f}\t{Na_23[sim]:.5f}\t\
+                                {Tsplit_24[sim]:.5f}\t{Tsplit_24[sim]:.5f}\t{Na_24[sim]:.5f}\t\
+                                {Tsplit[sim]:.5f}\t{Tsplit[sim]:.5f}\t{Na[sim]}".replace("  ",""))
+
 
             with gzip.open(f"{simulationpath}/priorfile.txt.gz", "wt" ) as outfile:
                 outfile.write(priorfile)
@@ -2116,26 +2171,51 @@ if topology == "topo1":
             priorfile = "N1\tN2\tN3\tN4\tNa_23\tNa_24\tNa\tTsplit_23\tTsplit_24\tTsplit\tTsc_23\tTsc_24\tTsc_14\tTsc_12\tTsc_13\tTsc_34\tM13\tM31\tM24\tM42\tM12\tM21\tM23\tM32\tM14\tM41\tM34\t\tM43\n"
             for sim in range(nMultilocus):
                 priorfile += f"{N1[sim]:.5f}\t{N2[sim]:.5f}\t{N3[sim]:.5f}\t{N4[sim]:.5f}\t{Na_23[sim]:.5f}\t{Na_24[sim]:.5f}\t{Na[sim]:.5f}\t\
-                               {Tsplit_23[sim]:.5f}\t{Tsplit_24[sim]:.5f}\t{Tsplit[sim]:.5f}\t{Tsc_23[sim]:.5f}\t{Tsc_24[sim]:.5f}\t{Tsc_14[sim]:.5f}\t{Tsc_12[sim]:.5f}\t{Tsc_13[sim]:.5f}\t{Tsc_34[sim]:.5f}\t\
+                               {Tsplit_23[sim]:.5f}\t{Tsplit_24[sim]:.5f}\t{Tsplit[sim]:.5f}\t\
+                               {Tsc_23[sim]:.5f}\t{Tsc_24[sim]:.5f}\t{Tsc_14[sim]:.5f}\t{Tsc_12[sim]:.5f}\t{Tsc_13[sim]:.5f}\t{Tsc_34[sim]:.5f}\t\
                                {M13[sim]:.5f}\t{M31[sim]:.5f}\t{M24[sim]:.5f}\t{M42[sim]:.5f}\t{M12[sim]:.5f}\t{M21[sim]:.5f}\t\
                                {M23[sim]:.5f}\t{M32[sim]:.5f}\t{M14[sim]:.5f}\t{M41[sim]:.5f}\t{M34[sim]:.5f}\t{M43[sim]:.5f}\n"
                 priorfile = priorfile.replace(" ","")
 
                 for locus in range(nLoci):
                     if mutation=='mu': # if mutations are conditionned on mu
-                        print(f"{nsam_tot[locus]}\t{theta[locus]}\t{rho[locus]:.5f}\t{L[locus]:.5f}\t{nsamA[locus]:.5f}\t{nsamB[locus]:.5f}\t{nsamC[locus]:.5f}\t{nsamD[locus]:.5f}\t\
+                        print(f"{nsam_tot[locus]}\t{theta[locus]}\t{rho[locus]:.5f}\t{L[locus]:.5f}\t\
+                                {nsamA[locus]:.5f}\t{nsamB[locus]:.5f}\t{nsamC[locus]:.5f}\t{nsamD[locus]:.5f}\t\
                                 {N1[sim]:.5f}\t{N2[sim]:.5f}\t{N3[sim]:.5f}\t{N4[sim]:.5f}\t\
-                                {M13[sim]:.5f}\t{M31[sim]:.5f}\t{M24[sim]:.5f}\t{M42[sim]:.5f}\t{M12[sim]:.5f}\t{M21[sim]:.5f}\t\
-                                {M23[sim]:.5f}\t{M32[sim]:.5f}\t{M14[sim]:.5f}\t{M41[sim]:.5f}\t{M34[sim]:.5f}\t{M43[sim]:.5f}\t\
-                                {Tsc_23[sim]:.5f}\t{Tsc_13[sim]:.5f}\t{Tsc_34[sim]:.5f}\t{Tsc_24[sim]:.5f}\t{Tsc_12[sim]:.5f}\t{Tsc_14[sim]:.5f}\t\
-                                {Tsplit_23[sim]:.5f}\t{Na_23[sim]:.5f}\t{Tsplit_24[sim]:.5f}\t{Na_24[sim]:.5f}\t{Tsplit[sim]:.5f}\t{Na[sim]}".replace("  ",""))
+                                {M13[sim]:.5f}\t{M31[sim]:.5f}\t\
+                                {M24[sim]:.5f}\t{M42[sim]:.5f}\t\
+                                {M12[sim]:.5f}\t{M21[sim]:.5f}\t\
+                                {M23[sim]:.5f}\t{M32[sim]:.5f}\t\
+                                {M14[sim]:.5f}\t{M41[sim]:.5f}\t\
+                                {M34[sim]:.5f}\t{M43[sim]:.5f}\t\
+                                {Tsc_23[sim]:.5f}\t{Tsc_23[sim]:.5f}\t\
+                                {Tsc_13[sim]:.5f}\t{Tsc_13[sim]:.5f}\t\
+                                {Tsc_34[sim]:.5f}\t{Tsc_34[sim]:.5f}\t\
+                                {Tsc_24[sim]:.5f}\t{Tsc_24[sim]:.5f}\t\
+                                {Tsc_12[sim]:.5f}\t{Tsc_12[sim]:.5f}\t\
+                                {Tsc_14[sim]:.5f}\t{Tsc_14[sim]:.5f}\t\
+                                {Tsplit_23[sim]:.5f}\t{Tsplit_23[sim]:.5f}\t{Na_23[sim]:.5f}\t\
+                                {Tsplit_24[sim]:.5f}\t{Tsplit_24[sim]:.5f}\t{Na_24[sim]:.5f}\t\
+                                {Tsplit[sim]:.5f}\t{Tsplit[sim]:.5f}\t{Na[sim]}".replace("  ",""))
                     else: # if mutation are conditionned on the number of SNPs
-                        print(f"{nsam_tot[locus]}\t{int(nSNPs[locus])}\t{rho[locus]}\t{L[locus]}\t{nsamA[locus]}\t{nsamB[locus]}\t{nsamC[locus]}\t{nsamD[locus]}\t\
+                        print(f"{nsam_tot[locus]}\t{int(nSNPs[locus])}\t{rho[locus]}\t{L[locus]}\t\
+                                {nsamA[locus]}\t{nsamB[locus]}\t{nsamC[locus]}\t{nsamD[locus]}\t\
                                 {N1[sim]:.5f}\t{N2[sim]:.5f}\t{N3[sim]:.5f}\t{N4[sim]:.5f}\t\
-                                {M13[sim]:.5f}\t{M31[sim]:.5f}\t{M24[sim]:.5f}\t{M42[sim]:.5f}\t{M12[sim]:.5f}\t{M21[sim]:.5f}\t\
-                                {M23[sim]:.5f}\t{M32[sim]:.5f}\t{M14[sim]:.5f}\t{M41[sim]:.5f}\t{M34[sim]:.5f}\t{M43[sim]:.5f}\t\
-                                {Tsc_23[sim]:.5f}\t{Tsc_13[sim]:.5f}\t{Tsc_34[sim]:.5f}\t{Tsc_24[sim]:.5f}\t{Tsc_12[sim]:.5f}\t{Tsc_14[sim]:.5f}\t\
-                                {Tsplit_23[sim]:.5f}\t{Na_23[sim]:.5f}\t{Tsplit_24[sim]:.5f}\t{Na_24[sim]:.5f}\t{Tsplit[sim]:.5f}\t{Na[sim]}".replace("  ",""))
+                                {M13[sim]:.5f}\t{M31[sim]:.5f}\t\
+                                {M24[sim]:.5f}\t{M42[sim]:.5f}\t\
+                                {M12[sim]:.5f}\t{M21[sim]:.5f}\t\
+                                {M23[sim]:.5f}\t{M32[sim]:.5f}\t\
+                                {M14[sim]:.5f}\t{M41[sim]:.5f}\t\
+                                {M34[sim]:.5f}\t{M43[sim]:.5f}\t\
+                                {Tsc_23[sim]:.5f}\t{Tsc_23[sim]:.5f}\t\
+                                {Tsc_13[sim]:.5f}\t{Tsc_13[sim]:.5f}\t\
+                                {Tsc_34[sim]:.5f}\t{Tsc_34[sim]:.5f}\t\
+                                {Tsc_24[sim]:.5f}\t{Tsc_24[sim]:.5f}\t\
+                                {Tsc_12[sim]:.5f}\t{Tsc_12[sim]:.5f}\t\
+                                {Tsc_14[sim]:.5f}\t{Tsc_14[sim]:.5f}\t\
+                                {Tsplit_23[sim]:.5f}\t{Tsplit_23[sim]:.5f}\t{Na_23[sim]:.5f}\t\
+                                {Tsplit_24[sim]:.5f}\t{Tsplit_24[sim]:.5f}\t{Na_24[sim]:.5f}\t\
+                                {Tsplit[sim]:.5f}\t{Tsplit[sim]:.5f}\t{Na[sim]}".replace("  ",""))
 
             with gzip.open(f"{simulationpath}/priorfile.txt.gz", "wt" ) as outfile:
                 outfile.write(priorfile)
@@ -2302,29 +2382,31 @@ if topology == "topo1":
 
                 for locus in range(nLoci):
                     if mutation=='mu': # if mutations are conditionned on mu
-                        print(f"{nsam_tot[locus]}\t{theta[locus]}\t{rho[locus]:.5f}\t{L[locus]:.5f}\t{nsamA[locus]:.5f}\t{nsamB[locus]:.5f}\t{nsamC[locus]:.5f}\t{nsamD[locus]:.5f}\t\
+                        print(f"{nsam_tot[locus]}\t{theta[locus]}\t{rho[locus]:.5f}\t{L[locus]:.5f}\t\
+                                {nsamA[locus]:.5f}\t{nsamB[locus]:.5f}\t{nsamC[locus]:.5f}\t{nsamD[locus]:.5f}\t\
                                 {N1_vec[locus]:.5f}\t{N2_vec[locus]:.5f}\t{N3_vec[locus]:.5f}\t{N4_vec[locus]:.5f}\t\
-                                {Tam_13[sim]:.5f}\t{M13_vec[locus]:.5f}\t{M31_vec[locus]:.5f}\t\
-                                {Tam_24[sim]:.5f}\t{M24_vec[locus]:.5f}\t{M42_vec[locus]:.5f}\t\
-                                {Tam_12[sim]:.5f}\t{M12_vec[locus]:.5f}\t{M21_vec[locus]:.5f}\t\
-                                {Tam_23[sim]:.5f}\t{M23_vec[locus]:.5f}\t{M32_vec[locus]:.5f}\t\
-                                {Tam_14[sim]:.5f}\t{M14_vec[locus]:.5f}\t{M41_vec[locus]:.5f}\t\
-                                {Tam_34[sim]:.5f}\t{M34_vec[locus]:.5f}\t{M43_vec[locus]:.5f}\t\
-                                {Tsplit_23[sim]:.5f}\t{Na_23_vec[locus]:.5f}\t\
-                                {Tsplit_24[sim]:.5f}\t{Na_24_vec[locus]:.5f}\t\
-                                {Tsplit[sim]:.5f}\t{Na_vec[locus]}".replace("  ",""))
+                                {Tam_13[sim]:.5f}\t{M13_vec[locus]:.5f}\t{Tam_13[sim]:.5f}\t{M31_vec[locus]:.5f}\t\
+                                {Tam_24[sim]:.5f}\t{M24_vec[locus]:.5f}\t{Tam_24[sim]:.5f}\t{M42_vec[locus]:.5f}\t\
+                                {Tam_12[sim]:.5f}\t{M12_vec[locus]:.5f}\t{Tam_12[sim]:.5f}\t{M21_vec[locus]:.5f}\t\
+                                {Tam_23[sim]:.5f}\t{M23_vec[locus]:.5f}\t{Tam_23[sim]:.5f}\t{M32_vec[locus]:.5f}\t\
+                                {Tam_14[sim]:.5f}\t{M14_vec[locus]:.5f}\t{Tam_14[sim]:.5f}\t{M41_vec[locus]:.5f}\t\
+                                {Tam_34[sim]:.5f}\t{M34_vec[locus]:.5f}\t{Tam_34[sim]:.5f}\t{M43_vec[locus]:.5f}\t\
+                                {Tsplit_23[sim]:.5f}\t{Tsplit_23[sim]:.5f}\t{Na_23_vec[locus]:.5f}\t\
+                                {Tsplit_24[sim]:.5f}\t{Tsplit_24[sim]:.5f}\t{Na_24_vec[locus]:.5f}\t\
+                                {Tsplit[sim]:.5f}\t{Tsplit[sim]:.5f}\t{Na_vec[locus]}".replace("  ",""))
                     else: # if mutation are conditionned on the number of SNPs
-                        print(f"{nsam_tot[locus]}\t{int(nSNPs[locus])}\t{rho[locus]}\t{L[locus]}\t{nsamA[locus]}\t{nsamB[locus]}\t{nsamC[locus]}\t{nsamD[locus]}\t\
+                        print(f"{nsam_tot[locus]}\t{int(nSNPs[locus])}\t{rho[locus]}\t{L[locus]}\t\
+                                {nsamA[locus]}\t{nsamB[locus]}\t{nsamC[locus]}\t{nsamD[locus]}\t\
                                 {N1_vec[locus]:.5f}\t{N2_vec[locus]:.5f}\t{N3_vec[locus]:.5f}\t{N4_vec[locus]:.5f}\t\
-                                {Tam_13[sim]:.5f}\t{M13_vec[locus]:.5f}\t{M31_vec[locus]:.5f}\t\
-                                {Tam_24[sim]:.5f}\t{M24_vec[locus]:.5f}\t{M42_vec[locus]:.5f}\t\
-                                {Tam_12[sim]:.5f}\t{M12_vec[locus]:.5f}\t{M21_vec[locus]:.5f}\t\
-                                {Tam_23[sim]:.5f}\t{M23_vec[locus]:.5f}\t{M32_vec[locus]:.5f}\t\
-                                {Tam_14[sim]:.5f}\t{M14_vec[locus]:.5f}\t{M41_vec[locus]:.5f}\t\
-                                {Tam_34[sim]:.5f}\t{M34_vec[locus]:.5f}\t{M43_vec[locus]:.5f}\t\
-                                {Tsplit_23[sim]:.5f}\t{Na_23_vec[locus]:.5f}\t\
-                                {Tsplit_24[sim]:.5f}\t{Na_24_vec[locus]:.5f}\t\
-                                {Tsplit[sim]:.5f}\t{Na_vec[locus]}".replace("  ",""))
+                                {Tam_13[sim]:.5f}\t{M13_vec[locus]:.5f}\t{Tam_13[sim]:.5f}\t{M31_vec[locus]:.5f}\t\
+                                {Tam_24[sim]:.5f}\t{M24_vec[locus]:.5f}\t{Tam_24[sim]:.5f}\t{M42_vec[locus]:.5f}\t\
+                                {Tam_12[sim]:.5f}\t{M12_vec[locus]:.5f}\t{Tam_12[sim]:.5f}\t{M21_vec[locus]:.5f}\t\
+                                {Tam_23[sim]:.5f}\t{M23_vec[locus]:.5f}\t{Tam_23[sim]:.5f}\t{M32_vec[locus]:.5f}\t\
+                                {Tam_14[sim]:.5f}\t{M14_vec[locus]:.5f}\t{Tam_14[sim]:.5f}\t{M41_vec[locus]:.5f}\t\
+                                {Tam_34[sim]:.5f}\t{M34_vec[locus]:.5f}\t{Tam_34[sim]:.5f}\t{M43_vec[locus]:.5f}\t\
+                                {Tsplit_23[sim]:.5f}\t{Tsplit_23[sim]:.5f}\t{Na_23_vec[locus]:.5f}\t\
+                                {Tsplit_24[sim]:.5f}\t{Tsplit_24[sim]:.5f}\t{Na_24_vec[locus]:.5f}\t\
+                                {Tsplit[sim]:.5f}\t{Tsplit[sim]:.5f}\t{Na_vec[locus]}".replace("  ",""))
 
             with gzip.open(f"{simulationpath}/priorfile.txt.gz", "wt" ) as outfile:
                 outfile.write(priorfile)
@@ -2356,29 +2438,31 @@ if topology == "topo1":
 
                 for locus in range(nLoci):
                     if mutation=='mu': # if mutations are conditionned on mu
-                        print(f"{nsam_tot[locus]}\t{theta[locus]}\t{rho[locus]:.5f}\t{L[locus]:.5f}\t{nsamA[locus]:.5f}\t{nsamB[locus]:.5f}\t{nsamC[locus]:.5f}\t{nsamD[locus]:.5f}\t\
+                        print(f"{nsam_tot[locus]}\t{theta[locus]}\t{rho[locus]:.5f}\t{L[locus]:.5f}\t\
+                                {nsamA[locus]:.5f}\t{nsamB[locus]:.5f}\t{nsamC[locus]:.5f}\t{nsamD[locus]:.5f}\t\
                                 {N1_vec[locus]:.5f}\t{N2_vec[locus]:.5f}\t{N3_vec[locus]:.5f}\t{N4_vec[locus]:.5f}\t\
-                                {Tam_13[sim]:.5f}\t{M13[sim]:.5f}\t{M31[sim]:.5f}\t\
-                                {Tam_24[sim]:.5f}\t{M24[sim]:.5f}\t{M42[sim]:.5f}\t\
-                                {Tam_12[sim]:.5f}\t{M12[sim]:.5f}\t{M21[sim]:.5f}\t\
-                                {Tam_23[sim]:.5f}\t{M23[sim]:.5f}\t{M32[sim]:.5f}\t\
-                                {Tam_14[sim]:.5f}\t{M14[sim]:.5f}\t{M41[sim]:.5f}\t\
-                                {Tam_34[sim]:.5f}\t{M34[sim]:.5f}\t{M43[sim]:.5f}\t\
-                                {Tsplit_23[sim]:.5f}\t{Na_23_vec[locus]:.5f}\t\
-                                {Tsplit_24[sim]:.5f}\t{Na_24_vec[locus]:.5f}\t\
-                                {Tsplit[sim]:.5f}\t{Na_vec[locus]}".replace("  ",""))
+                                {Tam_13[sim]:.5f}\t{M13[sim]:.5f}\t{Tam_13[sim]:.5f}\t{M31[sim]:.5f}\t\
+                                {Tam_24[sim]:.5f}\t{M24[sim]:.5f}\t{Tam_24[sim]:.5f}\t{M42[sim]:.5f}\t\
+                                {Tam_12[sim]:.5f}\t{M12[sim]:.5f}\t{Tam_12[sim]:.5f}\t{M21[sim]:.5f}\t\
+                                {Tam_23[sim]:.5f}\t{M23[sim]:.5f}\t{Tam_23[sim]:.5f}\t{M32[sim]:.5f}\t\
+                                {Tam_14[sim]:.5f}\t{M14[sim]:.5f}\t{Tam_14[sim]:.5f}\t{M41[sim]:.5f}\t\
+                                {Tam_34[sim]:.5f}\t{M34[sim]:.5f}\t{Tam_34[sim]:.5f}\t{M43[sim]:.5f}\t\
+                                {Tsplit_23[sim]:.5f}\t{Tsplit_23[sim]:.5f}\t{Na_23_vec[locus]:.5f}\t\
+                                {Tsplit_24[sim]:.5f}\t{Tsplit_24[sim]:.5f}\t{Na_24_vec[locus]:.5f}\t\
+                                {Tsplit[sim]:.5f}\t{Tsplit[sim]:.5f}\t{Na_vec[locus]}".replace("  ",""))
                     else: # if mutation are conditionned on the number of SNPs
-                        print(f"{nsam_tot[locus]}\t{int(nSNPs[locus])}\t{rho[locus]}\t{L[locus]}\t{nsamA[locus]}\t{nsamB[locus]}\t{nsamC[locus]}\t{nsamD[locus]}\t\
+                        print(f"{nsam_tot[locus]}\t{int(nSNPs[locus])}\t{rho[locus]}\t{L[locus]}\t\
+                                {nsamA[locus]}\t{nsamB[locus]}\t{nsamC[locus]}\t{nsamD[locus]}\t\
                                 {N1_vec[locus]:.5f}\t{N2_vec[locus]:.5f}\t{N3_vec[locus]:.5f}\t{N4_vec[locus]:.5f}\t\
-                                {Tam_13[sim]:.5f}\t{M13[sim]:.5f}\t{M31[sim]:.5f}\t\
-                                {Tam_24[sim]:.5f}\t{M24[sim]:.5f}\t{M42[sim]:.5f}\t\
-                                {Tam_12[sim]:.5f}\t{M12[sim]:.5f}\t{M21[sim]:.5f}\t\
-                                {Tam_23[sim]:.5f}\t{M23[sim]:.5f}\t{M32[sim]:.5f}\t\
-                                {Tam_14[sim]:.5f}\t{M14[sim]:.5f}\t{M41[sim]:.5f}\t\
-                                {Tam_34[sim]:.5f}\t{M34[sim]:.5f}\t{M43[sim]:.5f}\t\
-                                {Tsplit_23[sim]:.5f}\t{Na_23_vec[locus]:.5f}\t\
-                                {Tsplit_24[sim]:.5f}\t{Na_24_vec[locus]:.5f}\t\
-                                {Tsplit[sim]:.5f}\t{Na_vec[locus]}".replace("  ",""))
+                                {Tam_13[sim]:.5f}\t{M13[sim]:.5f}\t{Tam_13[sim]:.5f}\t{M31[sim]:.5f}\t\
+                                {Tam_24[sim]:.5f}\t{M24[sim]:.5f}\t{Tam_24[sim]:.5f}\t{M42[sim]:.5f}\t\
+                                {Tam_12[sim]:.5f}\t{M12[sim]:.5f}\t{Tam_12[sim]:.5f}\t{M21[sim]:.5f}\t\
+                                {Tam_23[sim]:.5f}\t{M23[sim]:.5f}\t{Tam_23[sim]:.5f}\t{M32[sim]:.5f}\t\
+                                {Tam_14[sim]:.5f}\t{M14[sim]:.5f}\t{Tam_14[sim]:.5f}\t{M41[sim]:.5f}\t\
+                                {Tam_34[sim]:.5f}\t{M34[sim]:.5f}\t{Tam_34[sim]:.5f}\t{M43[sim]:.5f}\t\
+                                {Tsplit_23[sim]:.5f}\t{Tsplit_23[sim]:.5f}\t{Na_23_vec[locus]:.5f}\t\
+                                {Tsplit_24[sim]:.5f}\t{Tsplit_24[sim]:.5f}\t{Na_24_vec[locus]:.5f}\t\
+                                {Tsplit[sim]:.5f}\t{Tsplit[sim]:.5f}\t{Na_vec[locus]}".replace("  ",""))
 
             with gzip.open(f"{simulationpath}/priorfile.txt.gz", "wt" ) as outfile:
                 outfile.write(priorfile)
@@ -2528,29 +2612,32 @@ if topology == "topo1":
 
                 for locus in range(nLoci):
                     if mutation=='mu': # if mutations are conditionned on mu
-                        print(f"{nsam_tot[locus]}\t{theta[locus]}\t{rho[locus]:.5f}\t{L[locus]:.5f}\t{nsamA[locus]:.5f}\t{nsamB[locus]:.5f}\t{nsamC[locus]:.5f}\t{nsamD[locus]:.5f}\t\
+                        print(f"{nsam_tot[locus]}\t{theta[locus]}\t{rho[locus]:.5f}\t{L[locus]:.5f}\t\
+                                {nsamA[locus]:.5f}\t{nsamB[locus]:.5f}\t{nsamC[locus]:.5f}\t{nsamD[locus]:.5f}\t\
                                 {N1[sim]:.5f}\t{N2[sim]:.5f}\t{N3[sim]:.5f}\t{N4[sim]:.5f}\t\
-                                {Tam_13[sim]:.5f}\t{M13_vec[locus]:.5f}\t{M31_vec[locus]:.5f}\t\
-                                {Tam_24[sim]:.5f}\t{M24_vec[locus]:.5f}\t{M42_vec[locus]:.5f}\t\
-                                {Tam_12[sim]:.5f}\t{M12_vec[locus]:.5f}\t{M21_vec[locus]:.5f}\t\
-                                {Tam_23[sim]:.5f}\t{M23_vec[locus]:.5f}\t{M32_vec[locus]:.5f}\t\
-                                {Tam_14[sim]:.5f}\t{M14_vec[locus]:.5f}\t{M41_vec[locus]:.5f}\t\
-                                {Tam_34[sim]:.5f}\t{M34_vec[locus]:.5f}\t{M43_vec[locus]:.5f}\t\
-                                {Tsplit_23[sim]:.5f}\t{Na_23[sim]:.5f}\t\
-                                {Tsplit_24[sim]:.5f}\t{Na_24[sim]:.5f}\t\
-                                {Tsplit[sim]:.5f}\t{Na[sim]}".replace("  ",""))
+                                {Tam_13[sim]:.5f}\t{M13_vec[locus]:.5f}\t{Tam_13[sim]:.5f}\t{M31_vec[locus]:.5f}\t\
+                                {Tam_24[sim]:.5f}\t{M24_vec[locus]:.5f}\t{Tam_24[sim]:.5f}\t{M42_vec[locus]:.5f}\t\
+                                {Tam_12[sim]:.5f}\t{M12_vec[locus]:.5f}\t{Tam_12[sim]:.5f}\t{M21_vec[locus]:.5f}\t\
+                                {Tam_23[sim]:.5f}\t{M23_vec[locus]:.5f}\t{Tam_23[sim]:.5f}\t{M32_vec[locus]:.5f}\t\
+                                {Tam_14[sim]:.5f}\t{M14_vec[locus]:.5f}\t{Tam_14[sim]:.5f}\t{M41_vec[locus]:.5f}\t\
+                                {Tam_34[sim]:.5f}\t{M34_vec[locus]:.5f}\t{Tam_34[sim]:.5f}\t{M43_vec[locus]:.5f}\t\
+                                {Tsplit_23[sim]:.5f}\t{Tsplit_23[sim]:.5f}\t{Na_23[sim]:.5f}\t\
+                                {Tsplit_24[sim]:.5f}\t{Tsplit_24[sim]:.5f}\t{Na_24[sim]:.5f}\t\
+                                {Tsplit[sim]:.5f}\t{Tsplit[sim]:.5f}\t{Na[sim]}".replace("  ",""))
                     else: # if mutation are conditionned on the number of SNPs
-                        print(f"{nsam_tot[locus]}\t{int(nSNPs[locus])}\t{rho[locus]}\t{L[locus]}\t{nsamA[locus]}\t{nsamB[locus]}\t{nsamC[locus]}\t{nsamD[locus]}\t\
+                        print(f"{nsam_tot[locus]}\t{int(nSNPs[locus])}\t{rho[locus]}\t{L[locus]}\t\
+                                {nsamA[locus]}\t{nsamB[locus]}\t{nsamC[locus]}\t{nsamD[locus]}\t\
                                 {N1[sim]:.5f}\t{N2[sim]:.5f}\t{N3[sim]:.5f}\t{N4[sim]:.5f}\t\
-                                {Tam_13[sim]:.5f}\t{M13_vec[locus]:.5f}\t{M31_vec[locus]:.5f}\t\
-                                {Tam_24[sim]:.5f}\t{M24_vec[locus]:.5f}\t{M42_vec[locus]:.5f}\t\
-                                {Tam_12[sim]:.5f}\t{M12_vec[locus]:.5f}\t{M21_vec[locus]:.5f}\t\
-                                {Tam_23[sim]:.5f}\t{M23_vec[locus]:.5f}\t{M32_vec[locus]:.5f}\t\
-                                {Tam_14[sim]:.5f}\t{M14_vec[locus]:.5f}\t{M41_vec[locus]:.5f}\t\
-                                {Tam_34[sim]:.5f}\t{M34_vec[locus]:.5f}\t{M43_vec[locus]:.5f}\t\
-                                {Tsplit_23[sim]:.5f}\t{Na_23[sim]:.5f}\t\
-                                {Tsplit_24[sim]:.5f}\t{Na_24[sim]:.5f}\t\
-                                {Tsplit[sim]:.5f}\t{Na[sim]}".replace("  ",""))
+                                {Tam_13[sim]:.5f}\t{M13_vec[locus]:.5f}\t{Tam_13[sim]:.5f}\t{M31_vec[locus]:.5f}\t\
+                                {Tam_24[sim]:.5f}\t{M24_vec[locus]:.5f}\t{Tam_24[sim]:.5f}\t{M42_vec[locus]:.5f}\t\
+                                {Tam_12[sim]:.5f}\t{M12_vec[locus]:.5f}\t{Tam_12[sim]:.5f}\t{M21_vec[locus]:.5f}\t\
+                                {Tam_23[sim]:.5f}\t{M23_vec[locus]:.5f}\t{Tam_23[sim]:.5f}\t{M32_vec[locus]:.5f}\t\
+                                {Tam_14[sim]:.5f}\t{M14_vec[locus]:.5f}\t{Tam_14[sim]:.5f}\t{M41_vec[locus]:.5f}\t\
+                                {Tam_34[sim]:.5f}\t{M34_vec[locus]:.5f}\t{Tam_34[sim]:.5f}\t{M43_vec[locus]:.5f}\t\
+                                {Tsplit_23[sim]:.5f}\t{Tsplit_23[sim]:.5f}\t{Na_23[sim]:.5f}\t\
+                                {Tsplit_24[sim]:.5f}\t{Tsplit_24[sim]:.5f}\t{Na_24[sim]:.5f}\t\
+                                {Tsplit[sim]:.5f}\t{Tsplit[sim]:.5f}\t{Na[sim]}".replace("  ",""))
+
 
             with gzip.open(f"{simulationpath}/priorfile.txt.gz", "wt" ) as outfile:
                 outfile.write(priorfile)
@@ -2570,27 +2657,28 @@ if topology == "topo1":
                     if mutation=='mu': # if mutations are conditionned on mu
                         print(f"{nsam_tot[locus]}\t{theta[locus]}\t{rho[locus]:.5f}\t{L[locus]:.5f}\t{nsamA[locus]:.5f}\t{nsamB[locus]:.5f}\t{nsamC[locus]:.5f}\t{nsamD[locus]:.5f}\t\
                                 {N1[sim]:.5f}\t{N2[sim]:.5f}\t{N3[sim]:.5f}\t{N4[sim]:.5f}\t\
-                                {Tam_13[sim]:.5f}\t{M13[sim]:.5f}\t{M31[sim]:.5f}\t\
-                                {Tam_24[sim]:.5f}\t{M24[sim]:.5f}\t{M42[sim]:.5f}\t\
-                                {Tam_12[sim]:.5f}\t{M12[sim]:.5f}\t{M21[sim]:.5f}\t\
-                                {Tam_23[sim]:.5f}\t{M23[sim]:.5f}\t{M32[sim]:.5f}\t\
-                                {Tam_14[sim]:.5f}\t{M14[sim]:.5f}\t{M41[sim]:.5f}\t\
-                                {Tam_34[sim]:.5f}\t{M34[sim]:.5f}\t{M43[sim]:.5f}\t\
-                                {Tsplit_23[sim]:.5f}\t{Na_23[sim]:.5f}\t\
-                                {Tsplit_24[sim]:.5f}\t{Na_24[sim]:.5f}\t\
-                                {Tsplit[sim]:.5f}\t{Na[sim]}".replace("  ",""))
+                                {Tam_13[sim]:.5f}\t{M13[sim]:.5f}\t{Tam_13[sim]:.5f}\t{M31[sim]:.5f}\t\
+                                {Tam_24[sim]:.5f}\t{M24[sim]:.5f}\t{Tam_24[sim]:.5f}\t{M42[sim]:.5f}\t\
+                                {Tam_12[sim]:.5f}\t{M12[sim]:.5f}\t{Tam_12[sim]:.5f}\t{M21[sim]:.5f}\t\
+                                {Tam_23[sim]:.5f}\t{M23[sim]:.5f}\t{Tam_23[sim]:.5f}\t{M32[sim]:.5f}\t\
+                                {Tam_14[sim]:.5f}\t{M14[sim]:.5f}\t{Tam_14[sim]:.5f}\t{M41[sim]:.5f}\t\
+                                {Tam_34[sim]:.5f}\t{M34[sim]:.5f}\t{Tam_34[sim]:.5f}\t{M43[sim]:.5f}\t\
+                                {Tsplit_23[sim]:.5f}\t{Tsplit_23[sim]:.5f}\t{Na_23[sim]:.5f}\t\
+                                {Tsplit_24[sim]:.5f}\t{Tsplit_24[sim]:.5f}\t{Na_24[sim]:.5f}\t\
+                                {Tsplit[sim]:.5f}\t{Tsplit[sim]:.5f}\t{Na[sim]}".replace("  ",""))
+
                     else: # if mutation are conditionned on the number of SNPs
                         print(f"{nsam_tot[locus]}\t{int(nSNPs[locus])}\t{rho[locus]}\t{L[locus]}\t{nsamA[locus]}\t{nsamB[locus]}\t{nsamC[locus]}\t{nsamD[locus]}\t\
                                 {N1[sim]:.5f}\t{N2[sim]:.5f}\t{N3[sim]:.5f}\t{N4[sim]:.5f}\t\
-                                {Tam_13[sim]:.5f}\t{M13[sim]:.5f}\t{M31[sim]:.5f}\t\
-                                {Tam_24[sim]:.5f}\t{M24[sim]:.5f}\t{M42[sim]:.5f}\t\
-                                {Tam_12[sim]:.5f}\t{M12[sim]:.5f}\t{M21[sim]:.5f}\t\
-                                {Tam_23[sim]:.5f}\t{M23[sim]:.5f}\t{M32[sim]:.5f}\t\
-                                {Tam_14[sim]:.5f}\t{M14[sim]:.5f}\t{M41[sim]:.5f}\t\
-                                {Tam_34[sim]:.5f}\t{M34[sim]:.5f}\t{M43[sim]:.5f}\t\
-                                {Tsplit_23[sim]:.5f}\t{Na_23[sim]:.5f}\t\
-                                {Tsplit_24[sim]:.5f}\t{Na_24[sim]:.5f}\t\
-                                {Tsplit[sim]:.5f}\t{Na[sim]}".replace("  ",""))
+                                {Tam_13[sim]:.5f}\t{M13[sim]:.5f}\t{Tam_13[sim]:.5f}\t{M31[sim]:.5f}\t\
+                                {Tam_24[sim]:.5f}\t{M24[sim]:.5f}\t{Tam_24[sim]:.5f}\t{M42[sim]:.5f}\t\
+                                {Tam_12[sim]:.5f}\t{M12[sim]:.5f}\t{Tam_12[sim]:.5f}\t{M21[sim]:.5f}\t\
+                                {Tam_23[sim]:.5f}\t{M23[sim]:.5f}\t{Tam_23[sim]:.5f}\t{M32[sim]:.5f}\t\
+                                {Tam_14[sim]:.5f}\t{M14[sim]:.5f}\t{Tam_14[sim]:.5f}\t{M41[sim]:.5f}\t\
+                                {Tam_34[sim]:.5f}\t{M34[sim]:.5f}\t{Tam_34[sim]:.5f}\t{M43[sim]:.5f}\t\
+                                {Tsplit_23[sim]:.5f}\t{Tsplit_23[sim]:.5f}\t{Na_23[sim]:.5f}\t\
+                                {Tsplit_24[sim]:.5f}\t{Tsplit_24[sim]:.5f}\t{Na_24[sim]:.5f}\t\
+                                {Tsplit[sim]:.5f}\t{Tsplit[sim]:.5f}\t{Na[sim]}".replace("  ",""))
 
             with gzip.open(f"{simulationpath}/priorfile.txt.gz", "wt" ) as outfile:
                 outfile.write(priorfile)
@@ -2755,15 +2843,27 @@ if topology == "topo1":
                     if mutation=='mu': # if mutations are conditionned on mu
                         print(f"{nsam_tot[locus]}\t{theta[locus]}\t{rho[locus]:.5f}\t{L[locus]:.5f}\t{nsamA[locus]:.5f}\t{nsamB[locus]:.5f}\t{nsamC[locus]:.5f}\t{nsamD[locus]:.5f}\t\
                                 {N1_vec[locus]:.5f}\t{N2_vec[locus]:.5f}\t{N3_vec[locus]:.5f}\t{N4_vec[locus]:.5f}\t\
-                                {M13_vec[locus]:.5f}\t{M31_vec[locus]:.5f}\t{M24_vec[locus]:.5f}\t{M42_vec[locus]:.5f}\t{M12_vec[locus]:.5f}\t{M21_vec[locus]:.5f}\t\
-                                {M23_vec[locus]:.5f}\t{M32_vec[locus]:.5f}\t{M14_vec[locus]:.5f}\t{M41_vec[locus]:.5f}\t{M34_vec[locus]:.5f}\t{M43_vec[locus]:.5f}\t\
-                                {Tsplit_23[sim]:.5f}\t{Na_23_vec[locus]:.5f}\t{Tsplit_24[sim]:.5f}\t{Na_24_vec[locus]:.5f}\t{Tsplit[sim]:.5f}\t{Na_vec[locus]}".replace("  ",""))
+                                {M13_vec[locus]:.5f}\t{M31_vec[locus]:.5f}\t\
+                                {M24_vec[locus]:.5f}\t{M42_vec[locus]:.5f}\t\
+                                {M12_vec[locus]:.5f}\t{M21_vec[locus]:.5f}\t\
+                                {M23_vec[locus]:.5f}\t{M32_vec[locus]:.5f}\t\
+                                {M14_vec[locus]:.5f}\t{M41_vec[locus]:.5f}\t\
+                                {M34_vec[locus]:.5f}\t{M43_vec[locus]:.5f}\t\
+                                {Tsplit_23[sim]:.5f}\t{Tsplit_23[sim]:.5f}\t{Na_23_vec[locus]:.5f}\t\
+                                {Tsplit_24[sim]:.5f}\t{Tsplit_24[sim]:.5f}\t{Na_24_vec[locus]:.5f}\t\
+                                {Tsplit[sim]:.5f}\t{Tsplit[sim]:.5f}\t{Na_vec[locus]}".replace("  ",""))
                     else: # if mutation are conditionned on the number of SNPs
                         print(f"{nsam_tot[locus]}\t{int(nSNPs[locus])}\t{rho[locus]}\t{L[locus]:.5f}\t{nsamA[locus]:.5f}\t{nsamB[locus]:.5f}\t{nsamC[locus]:.5f}\t{nsamD[locus]:.5f}\t\
                                 {N1_vec[locus]:.5f}\t{N2_vec[locus]:.5f}\t{N3_vec[locus]:.5f}\t{N4_vec[locus]:.5f}\t\
-                                {M13_vec[locus]:.5f}\t{M31_vec[locus]:.5f}\t{M24_vec[locus]:.5f}\t{M42_vec[locus]:.5f}\t{M12_vec[locus]:.5f}\t{M21_vec[locus]:.5f}\t\
-                                {M23_vec[locus]:.5f}\t{M32_vec[locus]:.5f}\t{M14_vec[locus]:.5f}\t{M41_vec[locus]:.5f}\t{M34_vec[locus]:.5f}\t{M43_vec[locus]:.5f}\t\
-                                {Tsplit_23[sim]:.5f}\t{Na_23_vec[locus]:.5f}\t{Tsplit_24[sim]:.5f}\t{Na_24_vec[locus]:.5f}\t{Tsplit[sim]:.5f}\t{Na_vec[locus]}".replace("  ",""))
+                                {M13_vec[locus]:.5f}\t{M31_vec[locus]:.5f}\t\
+                                {M24_vec[locus]:.5f}\t{M42_vec[locus]:.5f}\t\
+                                {M12_vec[locus]:.5f}\t{M21_vec[locus]:.5f}\t\
+                                {M23_vec[locus]:.5f}\t{M32_vec[locus]:.5f}\t\
+                                {M14_vec[locus]:.5f}\t{M41_vec[locus]:.5f}\t\
+                                {M34_vec[locus]:.5f}\t{M43_vec[locus]:.5f}\t\
+                                {Tsplit_23[sim]:.5f}\t{Tsplit_23[sim]:.5f}\t{Na_23_vec[locus]:.5f}\t\
+                                {Tsplit_24[sim]:.5f}\t{Tsplit_24[sim]:.5f}\t{Na_24_vec[locus]:.5f}\t\
+                                {Tsplit[sim]:.5f}\t{Tsplit[sim]:.5f}\t{Na_vec[locus]}".replace("  ",""))
 
             with gzip.open(f"{simulationpath}/priorfile.txt.gz", "wt" ) as outfile:
                 outfile.write(priorfile)
@@ -2796,16 +2896,27 @@ if topology == "topo1":
                     if mutation=='mu': # if mutations are conditionned on mu
                         print(f"{nsam_tot[locus]}\t{theta[locus]}\t{rho[locus]:.5f}\t{L[locus]:.5f}\t{nsamA[locus]:.5f}\t{nsamB[locus]:.5f}\t{nsamC[locus]:.5f}\t{nsamD[locus]:.5f}\t\
                                 {N1_vec[locus]:.5f}\t{N2_vec[locus]:.5f}\t{N3_vec[locus]:.5f}\t{N4_vec[locus]:.5f}\t\
-                                {M13[sim]:.5f}\t{M31[sim]:.5f}\t{M24[sim]:.5f}\t{M42[sim]:.5f}\t{M12[sim]:.5f}\t{M21[sim]:.5f}\t\
-                                {M23[sim]:.5f}\t{M32[sim]:.5f}\t{M14[sim]:.5f}\t{M41[sim]:.5f}\t{M34[sim]:.5f}\t{M43[sim]:.5f}\t\
-                                {Tsplit_23[sim]:.5f}\t{Na_23_vec[locus]:.5f}\t{Tsplit_24[sim]:.5f}\t{Na_24_vec[locus]:.5f}\t{Tsplit[sim]:.5f}\t{Na_vec[locus]}".replace("  ",""))
+                                {M13[sim]:.5f}\t{M31[sim]:.5f}\t\
+                                {M24[sim]:.5f}\t{M42[sim]:.5f}\t\
+                                {M12[sim]:.5f}\t{M21[sim]:.5f}\t\
+                                {M23[sim]:.5f}\t{M32[sim]:.5f}\t\
+                                {M14[sim]:.5f}\t{M41[sim]:.5f}\t\
+                                {M34[sim]:.5f}\t{M43[sim]:.5f}\t\
+                                {Tsplit_23[sim]:.5f}\t{Tsplit_23[sim]:.5f}\t{Na_23_vec[locus]:.5f}\t\
+                                {Tsplit_24[sim]:.5f}\t{Tsplit_24[sim]:.5f}\t{Na_24_vec[locus]:.5f}\t\
+                                {Tsplit[sim]:.5f}\t{Tsplit[sim]:.5f}\t{Na_vec[locus]}".replace("  ",""))
                     else: # if mutation are conditionned on the number of SNPs
                         print(f"{nsam_tot[locus]}\t{int(nSNPs[locus])}\t{rho[locus]}\t{L[locus]:.5f}\t{nsamA[locus]:.5f}\t{nsamB[locus]:.5f}\t{nsamC[locus]:.5f}\t{nsamD[locus]:.5f}\t\
                                 {N1_vec[locus]:.5f}\t{N2_vec[locus]:.5f}\t{N3_vec[locus]:.5f}\t{N4_vec[locus]:.5f}\t\
-                                {M13[sim]:.5f}\t{M31[sim]:.5f}\t{M24[sim]:.5f}\t{M42[sim]:.5f}\t{M12[sim]:.5f}\t{M21[sim]:.5f}\t\
-                                {M23[sim]:.5f}\t{M32[sim]:.5f}\t{M14[sim]:.5f}\t{M41[sim]:.5f}\t{M34[sim]:.5f}\t{M43[sim]:.5f}\t\
-                                {Tsplit_23[sim]:.5f}\t{Na_23_vec[locus]:.5f}\t{Tsplit_24[sim]:.5f}\t{Na_24_vec[locus]:.5f}\t{Tsplit[sim]:.5f}\t{Na_vec[locus]}".replace("  ",""))
-
+                                {M13[sim]:.5f}\t{M31[sim]:.5f}\t\
+                                {M24[sim]:.5f}\t{M42[sim]:.5f}\t\
+                                {M12[sim]:.5f}\t{M21[sim]:.5f}\t\
+                                {M23[sim]:.5f}\t{M32[sim]:.5f}\t\
+                                {M14[sim]:.5f}\t{M41[sim]:.5f}\t\
+                                {M34[sim]:.5f}\t{M43[sim]:.5f}\t\
+                                {Tsplit_23[sim]:.5f}\t{Tsplit_23[sim]:.5f}\t{Na_23_vec[locus]:.5f}\t\
+                                {Tsplit_24[sim]:.5f}\t{Tsplit_24[sim]:.5f}\t{Na_24_vec[locus]:.5f}\t\
+                                {Tsplit[sim]:.5f}\t{Tsplit[sim]:.5f}\t{Na_vec[locus]}".replace("  ",""))
             with gzip.open(f"{simulationpath}/priorfile.txt.gz", "wt" ) as outfile:
                 outfile.write(priorfile)
                 outfile.close()
@@ -2953,15 +3064,27 @@ if topology == "topo1":
                     if mutation=='mu': # if mutations are conditionned on mu
                         print(f"{nsam_tot[locus]}\t{theta[locus]}\t{rho[locus]:.5f}\t{L[locus]:.5f}\t{nsamA[locus]:.5f}\t{nsamB[locus]:.5f}\t{nsamC[locus]:.5f}\t{nsamD[locus]:.5f}\t\
                                 {N1[sim]:.5f}\t{N2[sim]:.5f}\t{N3[sim]:.5f}\t{N4[sim]:.5f}\t\
-                                {M13_vec[locus]:.5f}\t{M31_vec[locus]:.5f}\t{M24_vec[locus]:.5f}\t{M42_vec[locus]:.5f}\t{M12_vec[locus]:.5f}\t{M21_vec[locus]:.5f}\t\
-                                {M23_vec[locus]:.5f}\t{M32_vec[locus]:.5f}\t{M14_vec[locus]:.5f}\t{M41_vec[locus]:.5f}\t{M34_vec[locus]:.5f}\t{M43_vec[locus]:.5f}\t\
-                                {Tsplit_23[sim]:.5f}\t{Na_23[sim]:.5f}\t{Tsplit_24[sim]:.5f}\t{Na_24[sim]:.5f}\t{Tsplit[sim]:.5f}\t{Na[sim]}".replace("  ",""))
+                                {M13_vec[locus]:.5f}\t{M31_vec[locus]:.5f}\t\
+                                {M24_vec[locus]:.5f}\t{M42_vec[locus]:.5f}\t\
+                                {M12_vec[locus]:.5f}\t{M21_vec[locus]:.5f}\t\
+                                {M23_vec[locus]:.5f}\t{M32_vec[locus]:.5f}\t\
+                                {M14_vec[locus]:.5f}\t{M41_vec[locus]:.5f}\t\
+                                {M34_vec[locus]:.5f}\t{M43_vec[locus]:.5f}\t\
+                                {Tsplit_23[sim]:.5f}\t{Tsplit_23[sim]:.5f}\t{Na_23[sim]:.5f}\t\
+                                {Tsplit_24[sim]:.5f}\t{Tsplit_24[sim]:.5f}\t{Na_24[sim]:.5f}\t\
+                                {Tsplit[sim]:.5f}\t{Tsplit[sim]:.5f}\t{Na[sim]}".replace("  ",""))
                     else: # if mutation are conditionned on the number of SNPs
                         print(f"{nsam_tot[locus]}\t{int(nSNPs[locus])}\t{rho[locus]}\t{L[locus]}\t{nsamA[locus]}\t{nsamB[locus]}\t{nsamC[locus]}\t{nsamD[locus]}\t\
                                 {N1[sim]:.5f}\t{N2[sim]:.5f}\t{N3[sim]:.5f}\t{N4[sim]:.5f}\t\
-                                {M13_vec[locus]:.5f}\t{M31_vec[locus]:.5f}\t{M24_vec[locus]:.5f}\t{M42_vec[locus]:.5f}\t{M12_vec[locus]:.5f}\t{M21_vec[locus]:.5f}\t\
-                                {M23_vec[locus]:.5f}\t{M32_vec[locus]:.5f}\t{M14_vec[locus]:.5f}\t{M41_vec[locus]:.5f}\t{M34_vec[locus]:.5f}\t{M43_vec[locus]:.5f}\t\
-                                {Tsplit_23[sim]:.5f}\t{Na_23[sim]:.5f}\t{Tsplit_24[sim]:.5f}\t{Na_24[sim]:.5f}\t{Tsplit[sim]:.5f}\t{Na[sim]}".replace("  ",""))
+                                {M13_vec[locus]:.5f}\t{M31_vec[locus]:.5f}\t\
+                                {M24_vec[locus]:.5f}\t{M42_vec[locus]:.5f}\t\
+                                {M12_vec[locus]:.5f}\t{M21_vec[locus]:.5f}\t\
+                                {M23_vec[locus]:.5f}\t{M32_vec[locus]:.5f}\t\
+                                {M14_vec[locus]:.5f}\t{M41_vec[locus]:.5f}\t\
+                                {M34_vec[locus]:.5f}\t{M43_vec[locus]:.5f}\t\
+                                {Tsplit_23[sim]:.5f}\t{Tsplit_23[sim]:.5f}\t{Na_23[sim]:.5f}\t\
+                                {Tsplit_24[sim]:.5f}\t{Tsplit_24[sim]:.5f}\t{Na_24[sim]:.5f}\t\
+                                {Tsplit[sim]:.5f}\t{Tsplit[sim]:.5f}\t{Na[sim]}".replace("  ",""))
 
             with gzip.open(f"{simulationpath}/priorfile.txt.gz", "wt" ) as outfile:
                 outfile.write(priorfile)
@@ -2980,20 +3103,30 @@ if topology == "topo1":
 
                 for locus in range(nLoci):
                     if mutation=='mu': # if mutations are conditionned on mu
-                        print(f"{nsam_tot[locus]}\t{theta[locus]}\t{rho[locus]:.5f}\t{L[locus]:.5f}\t{nsamA[locus]:.5f}\t{nsamB[locus]:.5f}\t{nsamC[locus]:.5f}\t{nsamD[locus]:.5f}\t\
+                        print(f"{nsam_tot[locus]}\t{theta[locus]}\t{rho[locus]:.5f}\t{L[locus]:.5f}\t\
+                        {nsamA[locus]:.5f}\t{nsamB[locus]:.5f}\t{nsamC[locus]:.5f}\t{nsamD[locus]:.5f}\t\
                                 {N1[sim]:.5f}\t{N2[sim]:.5f}\t{N3[sim]:.5f}\t{N4[sim]:.5f}\t\
-                                {M13[sim]:.5f}\t{M31[sim]:.5f}\t{M24[sim]:.5f}\t{M42[sim]:.5f}\t{M12[sim]:.5f}\t{M21[sim]:.5f}\t\
-                                {M23[sim]:.5f}\t{M32[sim]:.5f}\t{M14[sim]:.5f}\t{M41[sim]:.5f}\t{M34[sim]:.5f}\t{M43[sim]:.5f}\t\
+                                {M13[sim]:.5f}\t{M31[sim]:.5f}\t\
+                                {M24[sim]:.5f}\t{M42[sim]:.5f}\t\
+                                {M12[sim]:.5f}\t{M21[sim]:.5f}\t\
+                                {M23[sim]:.5f}\t{M32[sim]:.5f}\t\
+                                {M14[sim]:.5f}\t{M41[sim]:.5f}\t\
+                                {M34[sim]:.5f}\t{M43[sim]:.5f}\t\
                                 {Tsplit_23[sim]:.5f}\t{Tsplit_23[sim]:5f}\t{Na_23[sim]:.5f}\t\
                                 {Tsplit_24[sim]:.5f}\t{Tsplit_24[sim]:5f}\t{Na_24[sim]:.5f}\t\
                                 {Tsplit[sim]:.5f}\t{Tsplit[sim]:.5f}\t{Na[sim]}".replace("  ",""))
                     else: # if mutation are conditionned on the number of SNPs
-                        print(f"{nsam_tot[locus]}\t{int(nSNPs[locus])}\t{rho[locus]}\t{L[locus]}\t{nsamA[locus]}\t{nsamB[locus]}\t{nsamC[locus]}\t{nsamD[locus]}\t\
+                        print(f"{nsam_tot[locus]}\t{int(nSNPs[locus])}\t{rho[locus]}\t{L[locus]}\t\
+                        {nsamA[locus]}\t{nsamB[locus]}\t{nsamC[locus]}\t{nsamD[locus]}\t\
                                 {N1[sim]:.5f}\t{N2[sim]:.5f}\t{N3[sim]:.5f}\t{N4[sim]:.5f}\t\
-                                {M13[sim]:.5f}\t{M31[sim]:.5f}\t{M24[sim]:.5f}\t{M42[sim]:.5f}\t{M12[sim]:.5f}\t{M21[sim]:.5f}\t\
-                                {M23[sim]:.5f}\t{M32[sim]:.5f}\t{M14[sim]:.5f}\t{M41[sim]:.5f}\t{M34[sim]:.5f}\t{M43[sim]:.5f}\t\
+                                {M13[sim]:.5f}\t{M31[sim]:.5f}\t\
+                                {M24[sim]:.5f}\t{M42[sim]:.5f}\t\
+                                {M12[sim]:.5f}\t{M21[sim]:.5f}\t\
+                                {M23[sim]:.5f}\t{M32[sim]:.5f}\t\
+                                {M14[sim]:.5f}\t{M41[sim]:.5f}\t\
+                                {M34[sim]:.5f}\t{M43[sim]:.5f}\t\
                                 {Tsplit_23[sim]:.5f}\t{Tsplit_23[sim]:5f}\t{Na_23[sim]:.5f}\t\
-                                {Tsplit_24[sim]:.5f}{Tsplit_24[sim]:5f}\t\t{Na_24[sim]:.5f}\t\
+                                {Tsplit_24[sim]:.5f}\t{Tsplit_24[sim]:5f}\t{Na_24[sim]:.5f}\t\
                                 {Tsplit[sim]:.5f}\t{Tsplit[sim]:.5f}\t{Na[sim]}".replace("  ",""))
 
             with gzip.open(f"{simulationpath}/priorfile.txt.gz", "wt" ) as outfile:
@@ -3168,30 +3301,48 @@ if topology == "topo1":
                     if mutation=='mu': # if mutations are conditionned on mu
                         print(f"{nsam_tot[locus]}\t{theta[locus]}\t{rho[locus]:.5f}\t{L[locus]:.5f}\t{nsamA[locus]:.5f}\t{nsamB[locus]:.5f}\t{nsamC[locus]:.5f}\t{nsamD[locus]:.5f}\t\
                                 {N1_vec[locus]:.5f}\t{N2_vec[locus]:.5f}\t{N3_vec[locus]:.5f}\t{N4_vec[locus]:.5f}\t\
-                                {M13_vec[locus]:.5f}\t{M31_vec[locus]:.5f}\t{M24_vec[locus]:.5f}\t{M42_vec[locus]:.5f}\t{M12_vec[locus]:.5f}\t{M21_vec[locus]:.5f}\t\
-                                {M23_vec[locus]:.5f}\t{M32_vec[locus]:.5f}\t{M14_vec[locus]:.5f}\t{M41_vec[locus]:.5f}\t{M34_vec[locus]:.5f}\t{M43_vec[locus]:.5f}\t\
+                                {M13_vec[locus]:.5f}\t{M31_vec[locus]:.5f}\t\
+                                {M24_vec[locus]:.5f}\t{M42_vec[locus]:.5f}\t\
+                                {M12_vec[locus]:.5f}\t{M21_vec[locus]:.5f}\t\
+                                {M23_vec[locus]:.5f}\t{M32_vec[locus]:.5f}\t\
+                                {M14_vec[locus]:.5f}\t{M41_vec[locus]:.5f}\t\
+                                {M34_vec[locus]:.5f}\t{M43_vec[locus]:.5f}\t\
                                 {Tbott_1[sim]:.5f}\t{N1_bott_vec[locus]:.5f}\t\
                                 {Tbott_2[sim]:.5f}\t{N2_bott_vec[locus]:.5f}\t\
                                 {Tbott_3[sim]:.5f}\t{N3_bott_vec[locus]:.5f}\t\
                                 {Tbott_4[sim]:.5f}\t{N4_bott_vec[locus]:.5f}\t\
-                                {Tsc_23[sim]:.5f}\t{Tsc_13[sim]:.5f}\t{Tsc_34[sim]:.5f}\t{Tsc_24[sim]:.5f}\t{Tsc_12[sim]:.5f}\t{Tsc_14[sim]:.5f}\t\
-                                {Tsplit_23[sim]:.5f}\t{Na_23_vec[locus]:.5f}\t\
-                                {Tsplit_24[sim]:.5f}\t{Na_24_vec[locus]:.5f}\t\
-                                {Tsplit[sim]:.5f}\t{Na_vec[locus]}".replace("  ",""))
+                                {Tsc_23[sim]:.5f}\t{Tsc_23[sim]:.5f}\t\
+                                {Tsc_13[sim]:.5f}\t{Tsc_13[sim]:.5f}\t\
+                                {Tsc_34[sim]:.5f}\t{Tsc_34[sim]:.5f}\t\
+                                {Tsc_24[sim]:.5f}\t{Tsc_24[sim]:.5f}\t\
+                                {Tsc_12[sim]:.5f}\t{Tsc_12[sim]:.5f}\t\
+                                {Tsc_14[sim]:.5f}\t{Tsc_14[sim]:.5f}\t\
+                                {Tsplit_23[sim]:.5f}\t{Tsplit_23[sim]:.5f}\t{Na_23_vec[locus]:.5f}\t\
+                                {Tsplit_24[sim]:.5f}\t{Tsplit_24[sim]:.5f}\t{Na_24_vec[locus]:.5f}\t\
+                                {Tsplit[sim]:.5f}\t{Tsplit[sim]:.5f}\t{Na_vec[locus]}".replace("  ",""))
                     else: # if mutation are conditionned on the number of SNPs
                         print(f"{nsam_tot[locus]}\t{int(nSNPs[locus])}\t{rho[locus]}\t{L[locus]}\t{nsamA[locus]}\t{nsamB[locus]}\t{nsamC[locus]}\t{nsamD[locus]}\t\
                                 {N1_vec[locus]:.5f}\t{N2_vec[locus]:.5f}\t{N3_vec[locus]:.5f}\t{N4_vec[locus]:.5f}\t\
-                                {M13_vec[locus]:.5f}\t{M31_vec[locus]:.5f}\t{M24_vec[locus]:.5f}\t{M42_vec[locus]:.5f}\t{M12_vec[locus]:.5f}\t{M21_vec[locus]:.5f}\t\
-                                {M23_vec[locus]:.5f}\t{M32_vec[locus]:.5f}\t{M14_vec[locus]:.5f}\t{M41_vec[locus]:.5f}\t{M34_vec[locus]:.5f}\t{M43_vec[locus]:.5f}\t\
+                                {M13_vec[locus]:.5f}\t{M31_vec[locus]:.5f}\t\
+                                {M24_vec[locus]:.5f}\t{M42_vec[locus]:.5f}\t\
+                                {M12_vec[locus]:.5f}\t{M21_vec[locus]:.5f}\t\
+                                {M23_vec[locus]:.5f}\t{M32_vec[locus]:.5f}\t\
+                                {M14_vec[locus]:.5f}\t{M41_vec[locus]:.5f}\t\
+                                {M34_vec[locus]:.5f}\t{M43_vec[locus]:.5f}\t\
                                 {Tbott_1[sim]:.5f}\t{N1_bott_vec[locus]:.5f}\t\
                                 {Tbott_2[sim]:.5f}\t{N2_bott_vec[locus]:.5f}\t\
                                 {Tbott_3[sim]:.5f}\t{N3_bott_vec[locus]:.5f}\t\
                                 {Tbott_4[sim]:.5f}\t{N4_bott_vec[locus]:.5f}\t\
-                                {Tsc_23[sim]:.5f}\t{Tsc_13[sim]:.5f}\t{Tsc_34[sim]:.5f}\t{Tsc_24[sim]:.5f}\t{Tsc_12[sim]:.5f}\t{Tsc_14[sim]:.5f}\t\
-                                {Tsplit_23[sim]:.5f}\t{Na_23_vec[locus]:.5f}\t\
-                                {Tsplit_24[sim]:.5f}\t{Na_24_vec[locus]:.5f}\t\
-                                {Tsplit[sim]:.5f}\t{Na_vec[locus]}".replace("  ",""))
-
+                                {Tsc_23[sim]:.5f}\t{Tsc_23[sim]:.5f}\t\
+                                {Tsc_13[sim]:.5f}\t{Tsc_13[sim]:.5f}\t\
+                                {Tsc_34[sim]:.5f}\t{Tsc_34[sim]:.5f}\t\
+                                {Tsc_24[sim]:.5f}\t{Tsc_24[sim]:.5f}\t\
+                                {Tsc_12[sim]:.5f}\t{Tsc_12[sim]:.5f}\t\
+                                {Tsc_14[sim]:.5f}\t{Tsc_14[sim]:.5f}\t\
+                                {Tsplit_23[sim]:.5f}\t{Tsplit_23[sim]:.5f}\t{Na_23_vec[locus]:.5f}\t\
+                                {Tsplit_24[sim]:.5f}\t{Tsplit_24[sim]:.5f}\t{Na_24_vec[locus]:.5f}\t\
+                                {Tsplit[sim]:.5f}\t{Tsplit[sim]:.5f}\t{Na_vec[locus]}".replace("  ",""))
+ 
             with gzip.open(f"{simulationpath}/priorfile.txt.gz", "wt" ) as outfile:
                 outfile.write(priorfile)
                 outfile.close()
@@ -3231,25 +3382,47 @@ if topology == "topo1":
                     if mutation=='mu': # if mutations are conditionned on mu
                         print(f"{nsam_tot[locus]}\t{theta[locus]}\t{rho[locus]:.5f}\t{L[locus]:.5f}\t{nsamA[locus]:.5f}\t{nsamB[locus]:.5f}\t{nsamC[locus]:.5f}\t{nsamD[locus]:.5f}\t\
                                 {N1_vec[locus]:.5f}\t{N2_vec[locus]:.5f}\t{N3_vec[locus]:.5f}\t{N4_vec[locus]:.5f}\t\
-                                {M13[sim]:.5f}\t{M31[sim]:.5f}\t{M24[sim]:.5f}\t{M42[sim]:.5f}\t{M12[sim]:.5f}\t{M21[sim]:.5f}\t\
-                                {M23[sim]:.5f}\t{M32[sim]:.5f}\t{M14[sim]:.5f}\t{M41[sim]:.5f}\t{M34[sim]:.5f}\t{M43[sim]:.5f}\t\
+                                {M13[sim]:.5f}\t{M31[sim]:.5f}\t\
+                                {M24[sim]:.5f}\t{M42[sim]:.5f}\t\
+                                {M12[sim]:.5f}\t{M21[sim]:.5f}\t\
+                                {M23[sim]:.5f}\t{M32[sim]:.5f}\t\
+                                {M14[sim]:.5f}\t{M41[sim]:.5f}\t\
+                                {M34[sim]:.5f}\t{M43[sim]:.5f}\t\
                                 {Tbott_1[sim]:.5f}\t{N1_bott_vec[locus]:.5f}\t\
                                 {Tbott_2[sim]:.5f}\t{N2_bott_vec[locus]:.5f}\t\
                                 {Tbott_3[sim]:.5f}\t{N3_bott_vec[locus]:.5f}\t\
                                 {Tbott_4[sim]:.5f}\t{N4_bott_vec[locus]:.5f}\t\
-                                {Tsc_23[sim]:.5f}\t{Tsc_13[sim]:.5f}\t{Tsc_34[sim]:.5f}\t{Tsc_24[sim]:.5f}\t{Tsc_12[sim]:.5f}\t{Tsc_14[sim]:.5f}\t\
-                                {Tsplit_23[sim]:.5f}\t{Na_23_vec[locus]:.5f}\t{Tsplit_24[sim]:.5f}\t{Na_24_vec[locus]:.5f}\t{Tsplit[sim]:.5f}\t{Na_vec[locus]}".replace("  ",""))
+                                {Tsc_23[sim]:.5f}\t{Tsc_23[sim]:.5f}\t\
+                                {Tsc_13[sim]:.5f}\t{Tsc_13[sim]:.5f}\t\
+                                {Tsc_34[sim]:.5f}\t{Tsc_34[sim]:.5f}\t\
+                                {Tsc_24[sim]:.5f}\t{Tsc_24[sim]:.5f}\t\
+                                {Tsc_12[sim]:.5f}\t{Tsc_12[sim]:.5f}\t\
+                                {Tsc_14[sim]:.5f}\t{Tsc_14[sim]:.5f}\t\
+                                {Tsplit_23[sim]:.5f}\t{Tsplit_23[sim]:.5f}\t{Na_23_vec[locus]:.5f}\t\
+                                {Tsplit_24[sim]:.5f}\t{Tsplit_24[sim]:.5f}\t{Na_24_vec[locus]:.5f}\t\
+                                {Tsplit[sim]:.5f}\t{Tsplit[sim]:.5f}\t{Na_vec[locus]}".replace("  ",""))
                     else: # if mutation are conditionned on the number of SNPs
                         print(f"{nsam_tot[locus]}\t{int(nSNPs[locus])}\t{rho[locus]}\t{L[locus]}\t{nsamA[locus]}\t{nsamB[locus]}\t{nsamC[locus]}\t{nsamD[locus]}\t\
                                 {N1_vec[locus]:.5f}\t{N2_vec[locus]:.5f}\t{N3_vec[locus]:.5f}\t{N4_vec[locus]:.5f}\t\
-                                {M13[sim]:.5f}\t{M31[sim]:.5f}\t{M24[sim]:.5f}\t{M42[sim]:.5f}\t{M12[sim]:.5f}\t{M21[sim]:.5f}\t\
-                                {M23[sim]:.5f}\t{M32[sim]:.5f}\t{M14[sim]:.5f}\t{M41[sim]:.5f}\t{M34[sim]:.5f}\t{M43_vec[locus]:.5f}\t\
+                                {M13[sim]:.5f}\t{M31[sim]:.5f}\t\
+                                {M24[sim]:.5f}\t{M42[sim]:.5f}\t\
+                                {M12[sim]:.5f}\t{M21[sim]:.5f}\t\
+                                {M23[sim]:.5f}\t{M32[sim]:.5f}\t\
+                                {M14[sim]:.5f}\t{M41[sim]:.5f}\t\
+                                {M34[sim]:.5f}\t{M43[sim]:.5f}\t\
                                 {Tbott_1[sim]:.5f}\t{N1_bott_vec[locus]:.5f}\t\
                                 {Tbott_2[sim]:.5f}\t{N2_bott_vec[locus]:.5f}\t\
                                 {Tbott_3[sim]:.5f}\t{N3_bott_vec[locus]:.5f}\t\
                                 {Tbott_4[sim]:.5f}\t{N4_bott_vec[locus]:.5f}\t\
-                                {Tsc_23[sim]:.5f}\t{Tsc_13[sim]:.5f}\t{Tsc_34[sim]:.5f}\t{Tsc_24[sim]:.5f}\t{Tsc_12[sim]:.5f}\t{Tsc_14[sim]:.5f}\t\
-                                {Tsplit_23[sim]:.5f}\t{Na_23_vec[locus]:.5f}\t{Tsplit_24[sim]:.5f}\t{Na_24_vec[locus]:.5f}\t{Tsplit[sim]:.5f}\t{Na_vec[locus]}".replace("  ",""))
+                                {Tsc_23[sim]:.5f}\t{Tsc_23[sim]:.5f}\t\
+                                {Tsc_13[sim]:.5f}\t{Tsc_13[sim]:.5f}\t\
+                                {Tsc_34[sim]:.5f}\t{Tsc_34[sim]:.5f}\t\
+                                {Tsc_24[sim]:.5f}\t{Tsc_24[sim]:.5f}\t\
+                                {Tsc_12[sim]:.5f}\t{Tsc_12[sim]:.5f}\t\
+                                {Tsc_14[sim]:.5f}\t{Tsc_14[sim]:.5f}\t\
+                                {Tsplit_23[sim]:.5f}\t{Tsplit_23[sim]:.5f}\t{Na_23_vec[locus]:.5f}\t\
+                                {Tsplit_24[sim]:.5f}\t{Tsplit_24[sim]:.5f}\t{Na_24_vec[locus]:.5f}\t\
+                                {Tsplit[sim]:.5f}\t{Tsplit[sim]:.5f}\t{Na_vec[locus]}".replace("  ",""))
 
             with gzip.open(f"{simulationpath}/priorfile.txt.gz", "wt" ) as outfile:
                 outfile.write(priorfile)
@@ -3400,25 +3573,47 @@ if topology == "topo1":
                     if mutation=='mu': # if mutations are conditionned on mu
                         print(f"{nsam_tot[locus]}\t{theta[locus]}\t{rho[locus]:.5f}\t{L[locus]:.5f}\t{nsamA[locus]:.5f}\t{nsamB[locus]:.5f}\t{nsamC[locus]:.5f}\t{nsamD[locus]:.5f}\t\
                                 {N1[sim]:.5f}\t{N2[sim]:.5f}\t{N3[sim]:.5f}\t{N4[sim]:.5f}\t\
-                                {M13_vec[locus]:.5f}\t{M31_vec[locus]:.5f}\t{M24_vec[locus]:.5f}\t{M42_vec[locus]:.5f}\t{M12_vec[locus]:.5f}\t{M21_vec[locus]:.5f}\t\
-                                {M23_vec[locus]:.5f}\t{M32_vec[locus]:.5f}\t{M14_vec[locus]:.5f}\t{M41_vec[locus]:.5f}\t{M34_vec[locus]:.5f}\t{M43_vec[locus]:.5f}\t\
+                                {M13_vec[locus]:.5f}\t{M31_vec[locus]:.5f}\t\
+                                {M24_vec[locus]:.5f}\t{M42_vec[locus]:.5f}\t\
+                                {M12_vec[locus]:.5f}\t{M21_vec[locus]:.5f}\t\
+                                {M23_vec[locus]:.5f}\t{M32_vec[locus]:.5f}\t\
+                                {M14_vec[locus]:.5f}\t{M41_vec[locus]:.5f}\t\
+                                {M34_vec[locus]:.5f}\t{M43_vec[locus]:.5f}\t\
                                 {Tbott_1[sim]:.5f}\t{N1_bott[sim]:.5f}\t\
                                 {Tbott_2[sim]:.5f}\t{N2_bott[sim]:.5f}\t\
                                 {Tbott_3[sim]:.5f}\t{N3_bott[sim]:.5f}\t\
                                 {Tbott_4[sim]:.5f}\t{N4_bott[sim]:.5f}\t\
-                                {Tsc_23[sim]:.5f}\t{Tsc_13[sim]:.5f}\t{Tsc_34[sim]:.5f}\t{Tsc_24[sim]:.5f}\t{Tsc_12[sim]:.5f}\t{Tsc_14[sim]:.5f}\t\
-                                {Tsplit_23[sim]:.5f}\t{Na_23[sim]:.5f}\t{Tsplit_24[sim]:.5f}\t{Na_24[sim]:.5f}\t{Tsplit[sim]:.5f}\t{Na[sim]}".replace("  ",""))
+                                {Tsc_23[sim]:.5f}\t{Tsc_23[sim]:.5f}\t\
+                                {Tsc_13[sim]:.5f}\t{Tsc_13[sim]:.5f}\t\
+                                {Tsc_34[sim]:.5f}\t{Tsc_34[sim]:.5f}\t\
+                                {Tsc_24[sim]:.5f}\t{Tsc_24[sim]:.5f}\t\
+                                {Tsc_12[sim]:.5f}\t{Tsc_12[sim]:.5f}\t\
+                                {Tsc_14[sim]:.5f}\t{Tsc_14[sim]:.5f}\t\
+                                {Tsplit_23[sim]:.5f}\t{Tsplit_23[sim]:.5f}\t{Na_23[sim]:.5f}\t\
+                                {Tsplit_24[sim]:.5f}\t{Tsplit_24[sim]:.5f}\t{Na_24[sim]:.5f}\t\
+                                {Tsplit[sim]:.5f}\t{Tsplit[sim]:.5f}\t{Na[sim]}".replace("  ",""))
                     else: # if mutation are conditionned on the number of SNPs
                         print(f"{nsam_tot[locus]}\t{int(nSNPs[locus])}\t{rho[locus]}\t{L[locus]}\t{nsamA[locus]}\t{nsamB[locus]}\t{nsamC[locus]}\t{nsamD[locus]}\t\
                                 {N1[sim]:.5f}\t{N2[sim]:.5f}\t{N3[sim]:.5f}\t{N4[sim]:.5f}\t\
-                                {M13_vec[locus]:.5f}\t{M31_vec[locus]:.5f}\t{M24_vec[locus]:.5f}\t{M42_vec[locus]:.5f}\t{M12_vec[locus]:.5f}\t{M21_vec[locus]:.5f}\t\
-                                {M23_vec[locus]:.5f}\t{M32_vec[locus]:.5f}\t{M14_vec[locus]:.5f}\t{M41_vec[locus]:.5f}\t{M34_vec[locus]:.5f}\t{M43_vec[locus]:.5f}\t\
+                                {M13_vec[locus]:.5f}\t{M31_vec[locus]:.5f}\t\
+                                {M24_vec[locus]:.5f}\t{M42_vec[locus]:.5f}\t\
+                                {M12_vec[locus]:.5f}\t{M21_vec[locus]:.5f}\t\
+                                {M23_vec[locus]:.5f}\t{M32_vec[locus]:.5f}\t\
+                                {M14_vec[locus]:.5f}\t{M41_vec[locus]:.5f}\t\
+                                {M34_vec[locus]:.5f}\t{M43_vec[locus]:.5f}\t\
                                 {Tbott_1[sim]:.5f}\t{N1_bott[sim]:.5f}\t\
                                 {Tbott_2[sim]:.5f}\t{N2_bott[sim]:.5f}\t\
                                 {Tbott_3[sim]:.5f}\t{N3_bott[sim]:.5f}\t\
                                 {Tbott_4[sim]:.5f}\t{N4_bott[sim]:.5f}\t\
-                                {Tsc_23[sim]:.5f}\t{Tsc_13[sim]:.5f}\t{Tsc_34[sim]:.5f}\t{Tsc_24[sim]:.5f}\t{Tsc_12[sim]:.5f}\t{Tsc_14[sim]:.5f}\t\
-                                {Tsplit_23[sim]:.5f}\t{Na_23[sim]:.5f}\t{Tsplit_24[sim]:.5f}\t{Na_24[sim]:.5f}\t{Tsplit[sim]:.5f}\t{Na[sim]}".replace("  ",""))
+                                {Tsc_23[sim]:.5f}\t{Tsc_23[sim]:.5f}\t\
+                                {Tsc_13[sim]:.5f}\t{Tsc_13[sim]:.5f}\t\
+                                {Tsc_34[sim]:.5f}\t{Tsc_34[sim]:.5f}\t\
+                                {Tsc_24[sim]:.5f}\t{Tsc_24[sim]:.5f}\t\
+                                {Tsc_12[sim]:.5f}\t{Tsc_12[sim]:.5f}\t\
+                                {Tsc_14[sim]:.5f}\t{Tsc_14[sim]:.5f}\t\
+                                {Tsplit_23[sim]:.5f}\t{Tsplit_23[sim]:.5f}\t{Na_23[sim]:.5f}\t\
+                                {Tsplit_24[sim]:.5f}\t{Tsplit_24[sim]:.5f}\t{Na_24[sim]:.5f}\t\
+                                {Tsplit[sim]:.5f}\t{Tsplit[sim]:.5f}\t{Na[sim]}".replace("  ",""))
 
             with gzip.open(f"{simulationpath}/priorfile.txt.gz", "wt" ) as outfile:
                 outfile.write(priorfile)
@@ -3439,25 +3634,47 @@ if topology == "topo1":
                     if mutation=='mu': # if mutations are conditionned on mu
                         print(f"{nsam_tot[locus]}\t{theta[locus]}\t{rho[locus]:.5f}\t{L[locus]:.5f}\t{nsamA[locus]:.5f}\t{nsamB[locus]:.5f}\t{nsamC[locus]:.5f}\t{nsamD[locus]:.5f}\t\
                                 {N1[sim]:.5f}\t{N2[sim]:.5f}\t{N3[sim]:.5f}\t{N4[sim]:.5f}\t\
-                                {M13[sim]:.5f}\t{M31[sim]:.5f}\t{M24[sim]:.5f}\t{M42[sim]:.5f}\t{M12[sim]:.5f}\t{M21[sim]:.5f}\t\
-                                {M23[sim]:.5f}\t{M32[sim]:.5f}\t{M14[sim]:.5f}\t{M41[sim]:.5f}\t{M34[sim]:.5f}\t{M43[sim]:.5f}\t\
+                                {M13[sim]:.5f}\t{M31[sim]:.5f}\t\
+                                {M24[sim]:.5f}\t{M42[sim]:.5f}\t\
+                                {M12[sim]:.5f}\t{M21[sim]:.5f}\t\
+                                {M23[sim]:.5f}\t{M32[sim]:.5f}\t\
+                                {M14[sim]:.5f}\t{M41[sim]:.5f}\t\
+                                {M34[sim]:.5f}\t{M43[sim]:.5f}\t\
                                 {Tbott_1[sim]:.5f}\t{N1_bott[sim]:.5f}\t\
                                 {Tbott_2[sim]:.5f}\t{N2_bott[sim]:.5f}\t\
                                 {Tbott_3[sim]:.5f}\t{N3_bott[sim]:.5f}\t\
                                 {Tbott_4[sim]:.5f}\t{N4_bott[sim]:.5f}\t\
-                                {Tsc_23[sim]:.5f}\t{Tsc_13[sim]:.5f}\t{Tsc_34[sim]:.5f}\t{Tsc_24[sim]:.5f}\t{Tsc_12[sim]:.5f}\t{Tsc_14[sim]:.5f}\t\
-                                {Tsplit_23[sim]:.5f}\t{Na_23[sim]:.5f}\t{Tsplit_24[sim]:.5f}\t{Na_24[sim]:.5f}\t{Tsplit[sim]:.5f}\t{Na[sim]}".replace("  ",""))
+                                {Tsc_23[sim]:.5f}\t{Tsc_23[sim]:.5f}\t\
+                                {Tsc_13[sim]:.5f}\t{Tsc_13[sim]:.5f}\t\
+                                {Tsc_34[sim]:.5f}\t{Tsc_34[sim]:.5f}\t\
+                                {Tsc_24[sim]:.5f}\t{Tsc_24[sim]:.5f}\t\
+                                {Tsc_12[sim]:.5f}\t{Tsc_12[sim]:.5f}\t\
+                                {Tsc_14[sim]:.5f}\t{Tsc_14[sim]:.5f}\t\
+                                {Tsplit_23[sim]:.5f}\t{Tsplit_23[sim]:.5f}\t{Na_23[sim]:.5f}\t\
+                                {Tsplit_24[sim]:.5f}\t{Tsplit_24[sim]:.5f}\t{Na_24[sim]:.5f}\t\
+                                {Tsplit[sim]:.5f}\t{Tsplit[sim]:.5f}\t{Na[sim]}".replace("  ",""))
                     else: # if mutation are conditionned on the number of SNPs
                         print(f"{nsam_tot[locus]}\t{int(nSNPs[locus])}\t{rho[locus]}\t{L[locus]}\t{nsamA[locus]}\t{nsamB[locus]}\t{nsamC[locus]}\t{nsamD[locus]}\t\
                                 {N1[sim]:.5f}\t{N2[sim]:.5f}\t{N3[sim]:.5f}\t{N4[sim]:.5f}\t\
-                                {M13[sim]:.5f}\t{M31[sim]:.5f}\t{M24[sim]:.5f}\t{M42[sim]:.5f}\t{M12[sim]:.5f}\t{M21[sim]:.5f}\t\
-                                {M23[sim]:.5f}\t{M32[sim]:.5f}\t{M14[sim]:.5f}\t{M41[sim]:.5f}\t{M34[sim]:.5f}\t{M43[sim]:.5f}\t\
+                                {M13[sim]:.5f}\t{M31[sim]:.5f}\t\
+                                {M24[sim]:.5f}\t{M42[sim]:.5f}\t\
+                                {M12[sim]:.5f}\t{M21[sim]:.5f}\t\
+                                {M23[sim]:.5f}\t{M32[sim]:.5f}\t\
+                                {M14[sim]:.5f}\t{M41[sim]:.5f}\t\
+                                {M34[sim]:.5f}\t{M43[sim]:.5f}\t\
                                 {Tbott_1[sim]:.5f}\t{N1_bott[sim]:.5f}\t\
                                 {Tbott_2[sim]:.5f}\t{N2_bott[sim]:.5f}\t\
                                 {Tbott_3[sim]:.5f}\t{N3_bott[sim]:.5f}\t\
                                 {Tbott_4[sim]:.5f}\t{N4_bott[sim]:.5f}\t\
-                                {Tsc_23[sim]:.5f}\t{Tsc_13[sim]:.5f}\t{Tsc_34[sim]:.5f}\t{Tsc_24[sim]:.5f}\t{Tsc_12[sim]:.5f}\t{Tsc_14[sim]:.5f}\t\
-                                {Tsplit_23[sim]:.5f}\t{Na_23[sim]:.5f}\t{Tsplit_24[sim]:.5f}\t{Na_24[sim]:.5f}\t{Tsplit[sim]:.5f}\t{Na[sim]}".replace("  ",""))
+                                {Tsc_23[sim]:.5f}\t{Tsc_23[sim]:.5f}\t\
+                                {Tsc_13[sim]:.5f}\t{Tsc_13[sim]:.5f}\t\
+                                {Tsc_34[sim]:.5f}\t{Tsc_34[sim]:.5f}\t\
+                                {Tsc_24[sim]:.5f}\t{Tsc_24[sim]:.5f}\t\
+                                {Tsc_12[sim]:.5f}\t{Tsc_12[sim]:.5f}\t\
+                                {Tsc_14[sim]:.5f}\t{Tsc_14[sim]:.5f}\t\
+                                {Tsplit_23[sim]:.5f}\t{Tsplit_23[sim]:.5f}\t{Na_23[sim]:.5f}\t\
+                                {Tsplit_24[sim]:.5f}\t{Tsplit_24[sim]:.5f}\t{Na_24[sim]:.5f}\t\
+                                {Tsplit[sim]:.5f}\t{Tsplit[sim]:.5f}\t{Na[sim]}".replace("  ",""))
 
             with gzip.open(f"{simulationpath}/priorfile.txt.gz", "wt" ) as outfile:
                 outfile.write(priorfile)
@@ -3635,15 +3852,15 @@ if topology == "topo1":
                                 {Tbott_2[sim]:.5f}\t{N2_bott_vec[locus]:.5f}\t\
                                 {Tbott_3[sim]:.5f}\t{N3_bott_vec[locus]:.5f}\t\
                                 {Tbott_4[sim]:.5f}\t{N4_bott_vec[locus]:.5f}\t\
-                                {Tam_13[sim]:.5f}\t{M13_vec[locus]:.5f}\t{M31_vec[locus]:.5f}\t\
-                                {Tam_24[sim]:.5f}\t{M24_vec[locus]:.5f}\t{M42_vec[locus]:.5f}\t\
-                                {Tam_12[sim]:.5f}\t{M12_vec[locus]:.5f}\t{M21_vec[locus]:.5f}\t\
-                                {Tam_23[sim]:.5f}\t{M23_vec[locus]:.5f}\t{M32_vec[locus]:.5f}\t\
-                                {Tam_14[sim]:.5f}\t{M14_vec[locus]:.5f}\t{M41_vec[locus]:.5f}\t\
-                                {Tam_34[sim]:.5f}\t{M34_vec[locus]:.5f}\t{M43_vec[locus]:.5f}\t\
-                                {Tsplit_23[sim]:.5f}\t{Na_23_vec[locus]:.5f}\t\
-                                {Tsplit_24[sim]:.5f}\t{Na_24_vec[locus]:.5f}\t\
-                                {Tsplit[sim]:.5f}\t{Na_vec[locus]}".replace("  ",""))
+                                {Tam_13[sim]:.5f}\t{M13_vec[locus]:.5f}\t{Tam_13[sim]:.5f}\t{M31_vec[locus]:.5f}\t\
+                                {Tam_24[sim]:.5f}\t{M24_vec[locus]:.5f}\t{Tam_24[sim]:.5f}\t{M42_vec[locus]:.5f}\t\
+                                {Tam_12[sim]:.5f}\t{M12_vec[locus]:.5f}\t{Tam_12[sim]:.5f}\t{M21_vec[locus]:.5f}\t\
+                                {Tam_23[sim]:.5f}\t{M23_vec[locus]:.5f}\t{Tam_23[sim]:.5f}\t{M32_vec[locus]:.5f}\t\
+                                {Tam_14[sim]:.5f}\t{M14_vec[locus]:.5f}\t{Tam_14[sim]:.5f}\t{M41_vec[locus]:.5f}\t\
+                                {Tam_34[sim]:.5f}\t{M34_vec[locus]:.5f}\t{Tam_34[sim]:.5f}\t{M43_vec[locus]:.5f}\t\
+                                {Tsplit_23[sim]:.5f}\t{Tsplit_23[sim]:.5f}\t{Na_23_vec[locus]:.5f}\t\
+                                {Tsplit_24[sim]:.5f}\t{Tsplit_24[sim]:.5f}\t{Na_24_vec[locus]:.5f}\t\
+                                {Tsplit[sim]:.5f}\t{Tsplit[sim]:.5f}\t{Na_vec[locus]}".replace("  ",""))
                     else: # if mutation are conditionned on the number of SNPs
                         print(f"{nsam_tot[locus]}\t{int(nSNPs[locus])}\t{rho[locus]}\t{L[locus]}\t{nsamA[locus]}\t{nsamB[locus]}\t{nsamC[locus]}\t{nsamD[locus]}\t\
                                 {N1_vec[locus]:.5f}\t{N2_vec[locus]:.5f}\t{N3_vec[locus]:.5f}\t{N4_vec[locus]:.5f}\t\
@@ -3651,15 +3868,15 @@ if topology == "topo1":
                                 {Tbott_2[sim]:.5f}\t{N2_bott_vec[locus]:.5f}\t\
                                 {Tbott_3[sim]:.5f}\t{N3_bott_vec[locus]:.5f}\t\
                                 {Tbott_4[sim]:.5f}\t{N4_bott_vec[locus]:.5f}\t\
-                                {Tam_13[sim]:.5f}\t{M13_vec[locus]:.5f}\t{M31_vec[locus]:.5f}\t\
-                                {Tam_24[sim]:.5f}\t{M24_vec[locus]:.5f}\t{M42_vec[locus]:.5f}\t\
-                                {Tam_12[sim]:.5f}\t{M12_vec[locus]:.5f}\t{M21_vec[locus]:.5f}\t\
-                                {Tam_23[sim]:.5f}\t{M23_vec[locus]:.5f}\t{M32_vec[locus]:.5f}\t\
-                                {Tam_14[sim]:.5f}\t{M14_vec[locus]:.5f}\t{M41_vec[locus]:.5f}\t\
-                                {Tam_34[sim]:.5f}\t{M34_vec[locus]:.5f}\t{M43_vec[locus]:.5f}\t\
-                                {Tsplit_23[sim]:.5f}\t{Na_23_vec[locus]:.5f}\t\
-                                {Tsplit_24[sim]:.5f}\t{Na_24_vec[locus]:.5f}\t\
-                                {Tsplit[sim]:.5f}\t{Na_vec[locus]}".replace("  ",""))
+                                {Tam_13[sim]:.5f}\t{M13_vec[locus]:.5f}\t{Tam_13[sim]:.5f}\t{M31_vec[locus]:.5f}\t\
+                                {Tam_24[sim]:.5f}\t{M24_vec[locus]:.5f}\t{Tam_24[sim]:.5f}\t{M42_vec[locus]:.5f}\t\
+                                {Tam_12[sim]:.5f}\t{M12_vec[locus]:.5f}\t{Tam_12[sim]:.5f}\t{M21_vec[locus]:.5f}\t\
+                                {Tam_23[sim]:.5f}\t{M23_vec[locus]:.5f}\t{Tam_23[sim]:.5f}\t{M32_vec[locus]:.5f}\t\
+                                {Tam_14[sim]:.5f}\t{M14_vec[locus]:.5f}\t{Tam_14[sim]:.5f}\t{M41_vec[locus]:.5f}\t\
+                                {Tam_34[sim]:.5f}\t{M34_vec[locus]:.5f}\t{Tam_34[sim]:.5f}\t{M43_vec[locus]:.5f}\t\
+                                {Tsplit_23[sim]:.5f}\t{Tsplit_23[sim]:.5f}\t{Na_23_vec[locus]:.5f}\t\
+                                {Tsplit_24[sim]:.5f}\t{Tsplit_24[sim]:.5f}\t{Na_24_vec[locus]:.5f}\t\
+                                {Tsplit[sim]:.5f}\t{Tsplit[sim]:.5f}\t{Na_vec[locus]}".replace("  ",""))
 
             with gzip.open(f"{simulationpath}/priorfile.txt.gz", "wt" ) as outfile:
                 outfile.write(priorfile)
@@ -3701,15 +3918,15 @@ if topology == "topo1":
                                 {Tbott_2[sim]:.5f}\t{N2_bott_vec[locus]:.5f}\t\
                                 {Tbott_3[sim]:.5f}\t{N3_bott_vec[locus]:.5f}\t\
                                 {Tbott_4[sim]:.5f}\t{N4_bott_vec[locus]:.5f}\t\
-                                {Tam_13[sim]:.5f}\t{M13[sim]:.5f}\t{M31[sim]:.5f}\t\
-                                {Tam_24[sim]:.5f}\t{M24[sim]:.5f}\t{M42[sim]:.5f}\t\
-                                {Tam_12[sim]:.5f}\t{M12[sim]:.5f}\t{M21[sim]:.5f}\t\
-                                {Tam_23[sim]:.5f}\t{M23[sim]:.5f}\t{M32[sim]:.5f}\t\
-                                {Tam_14[sim]:.5f}\t{M14[sim]:.5f}\t{M41[sim]:.5f}\t\
-                                {Tam_34[sim]:.5f}\t{M34[sim]:.5f}\t{M43[sim]:.5f}\t\
-                                {Tsplit_23[sim]:.5f}\t{Na_23_vec[locus]:.5f}\t\
-                                {Tsplit_24[sim]:.5f}\t{Na_24_vec[locus]:.5f}\t\
-                                {Tsplit[sim]:.5f}\t{Na_vec[locus]}".replace("  ",""))
+                                {Tam_13[sim]:.5f}\t{M13[sim]:.5f}\t{Tam_13[sim]:.5f}\t{M31[sim]:.5f}\t\
+                                {Tam_24[sim]:.5f}\t{M24[sim]:.5f}\t{Tam_24[sim]:.5f}\t{M42[sim]:.5f}\t\
+                                {Tam_12[sim]:.5f}\t{M12[sim]:.5f}\t{Tam_12[sim]:.5f}\t{M21[sim]:.5f}\t\
+                                {Tam_23[sim]:.5f}\t{M23[sim]:.5f}\t{Tam_23[sim]:.5f}\t{M32[sim]:.5f}\t\
+                                {Tam_14[sim]:.5f}\t{M14[sim]:.5f}\t{Tam_14[sim]:.5f}\t{M41[sim]:.5f}\t\
+                                {Tam_34[sim]:.5f}\t{M34[sim]:.5f}\t{Tam_34[sim]:.5f}\t{M43[sim]:.5f}\t\
+                                {Tsplit_23[sim]:.5f}\t{Tsplit_23[sim]:.5f}\t{Na_23_vec[locus]:.5f}\t\
+                                {Tsplit_24[sim]:.5f}\t{Tsplit_24[sim]:.5f}\t{Na_24_vec[locus]:.5f}\t\
+                                {Tsplit[sim]:.5f}\t{Tsplit[sim]:.5f}\t{Na_vec[locus]}".replace("  ",""))
                     else: # if mutation are conditionned on the number of SNPs
                         print(f"{nsam_tot[locus]}\t{int(nSNPs[locus])}\t{rho[locus]}\t{L[locus]}\t{nsamA[locus]}\t{nsamB[locus]}\t{nsamC[locus]}\t{nsamD[locus]}\t\
                                 {N1_vec[locus]:.5f}\t{N2_vec[locus]:.5f}\t{N3_vec[locus]:.5f}\t{N4_vec[locus]:.5f}\t\
@@ -3717,15 +3934,15 @@ if topology == "topo1":
                                 {Tbott_2[sim]:.5f}\t{N2_bott_vec[locus]:.5f}\t\
                                 {Tbott_3[sim]:.5f}\t{N3_bott_vec[locus]:.5f}\t\
                                 {Tbott_4[sim]:.5f}\t{N4_bott_vec[locus]:.5f}\t\
-                                {Tam_13[sim]:.5f}\t{M13[sim]:.5f}\t{M31[sim]:.5f}\t\
-                                {Tam_24[sim]:.5f}\t{M24[sim]:.5f}\t{M42[sim]:.5f}\t\
-                                {Tam_12[sim]:.5f}\t{M12[sim]:.5f}\t{M21[sim]:.5f}\t\
-                                {Tam_23[sim]:.5f}\t{M23[sim]:.5f}\t{M32[sim]:.5f}\t\
-                                {Tam_14[sim]:.5f}\t{M14[sim]:.5f}\t{M41[sim]:.5f}\t\
-                                {Tam_34[sim]:.5f}\t{M34[sim]:.5f}\t{M43[sim]:.5f}\t\
-                                {Tsplit_23[sim]:.5f}\t{Na_23_vec[locus]:.5f}\t\
-                                {Tsplit_24[sim]:.5f}\t{Na_24_vec[locus]:.5f}\t\
-                                {Tsplit[sim]:.5f}\t{Na_vec[locus]}".replace("  ",""))
+                                {Tam_13[sim]:.5f}\t{M13[sim]:.5f}\t{Tam_13[sim]:.5f}\t{M31[sim]:.5f}\t\
+                                {Tam_24[sim]:.5f}\t{M24[sim]:.5f}\t{Tam_24[sim]:.5f}\t{M42[sim]:.5f}\t\
+                                {Tam_12[sim]:.5f}\t{M12[sim]:.5f}\t{Tam_12[sim]:.5f}\t{M21[sim]:.5f}\t\
+                                {Tam_23[sim]:.5f}\t{M23[sim]:.5f}\t{Tam_23[sim]:.5f}\t{M32[sim]:.5f}\t\
+                                {Tam_14[sim]:.5f}\t{M14[sim]:.5f}\t{Tam_14[sim]:.5f}\t{M41[sim]:.5f}\t\
+                                {Tam_34[sim]:.5f}\t{M34[sim]:.5f}\t{Tam_34[sim]:.5f}\t{M43[sim]:.5f}\t\
+                                {Tsplit_23[sim]:.5f}\t{Tsplit_23[sim]:.5f}\t{Na_23_vec[locus]:.5f}\t\
+                                {Tsplit_24[sim]:.5f}\t{Tsplit_24[sim]:.5f}\t{Na_24_vec[locus]:.5f}\t\
+                                {Tsplit[sim]:.5f}\t{Tsplit[sim]:.5f}\t{Na_vec[locus]}".replace("  ",""))
 
             with gzip.open(f"{simulationpath}/priorfile.txt.gz", "wt" ) as outfile:
                 outfile.write(priorfile)
@@ -3882,15 +4099,15 @@ if topology == "topo1":
                                 {Tbott_2[sim]:.5f}\t{N2_bott[sim]:.5f}\t\
                                 {Tbott_3[sim]:.5f}\t{N3_bott[sim]:.5f}\t\
                                 {Tbott_4[sim]:.5f}\t{N4_bott[sim]:.5f}\t\
-                                {Tam_13[sim]:.5f}\t{M13_vec[locus]:.5f}\t{M31_vec[locus]:.5f}\t\
-                                {Tam_24[sim]:.5f}\t{M24_vec[locus]:.5f}\t{M42_vec[locus]:.5f}\t\
-                                {Tam_12[sim]:.5f}\t{M12_vec[locus]:.5f}\t{M21_vec[locus]:.5f}\t\
-                                {Tam_23[sim]:.5f}\t{M23_vec[locus]:.5f}\t{M32_vec[locus]:.5f}\t\
-                                {Tam_14[sim]:.5f}\t{M14_vec[locus]:.5f}\t{M41_vec[locus]:.5f}\t\
-                                {Tam_34[sim]:.5f}\t{M34_vec[locus]:.5f}\t{M43_vec[locus]:.5f}\t\
-                                {Tsplit_23[sim]:.5f}\t{Na_23_vec[locus]:.5f}\t\
-                                {Tsplit_24[sim]:.5f}\t{Na_24_vec[locus]:.5f}\t\
-                                {Tsplit[sim]:.5f}\t{Na_vec[locus]}".replace("  ",""))
+                                {Tam_13[sim]:.5f}\t{M13_vec[locus]:.5f}\t{Tam_13[sim]:.5f}\t{M31_vec[locus]:.5f}\t\
+                                {Tam_24[sim]:.5f}\t{M24_vec[locus]:.5f}\t{Tam_24[sim]:.5f}\t{M42_vec[locus]:.5f}\t\
+                                {Tam_12[sim]:.5f}\t{M12_vec[locus]:.5f}\t{Tam_12[sim]:.5f}\t{M21_vec[locus]:.5f}\t\
+                                {Tam_23[sim]:.5f}\t{M23_vec[locus]:.5f}\t{Tam_23[sim]:.5f}\t{M32_vec[locus]:.5f}\t\
+                                {Tam_14[sim]:.5f}\t{M14_vec[locus]:.5f}\t{Tam_14[sim]:.5f}\t{M41_vec[locus]:.5f}\t\
+                                {Tam_34[sim]:.5f}\t{M34_vec[locus]:.5f}\t{Tam_34[sim]:.5f}\t{M43_vec[locus]:.5f}\t\
+                                {Tsplit_23[sim]:.5f}\t{Tsplit_23[sim]:.5f}\t{Na_23[sim]:.5f}\t\
+                                {Tsplit_24[sim]:.5f}\t{Tsplit_24[sim]:.5f}\t{Na_24[sim]:.5f}\t\
+                                {Tsplit[sim]:.5f}\t{Tsplit[sim]:.5f}\t{Na[sim]}".replace("  ",""))
                     else: # if mutation are conditionned on the number of SNPs
                         print(f"{nsam_tot[locus]}\t{int(nSNPs[locus])}\t{rho[locus]}\t{L[locus]}\t{nsamA[locus]}\t{nsamB[locus]}\t{nsamC[locus]}\t{nsamD[locus]}\t\
                                 {N1[sim]:.5f}\t{N2[sim]:.5f}\t{N3[sim]:.5f}\t{N4[sim]:.5f}\t\
@@ -3898,15 +4115,15 @@ if topology == "topo1":
                                 {Tbott_2[sim]:.5f}\t{N2_bott[sim]:.5f}\t\
                                 {Tbott_3[sim]:.5f}\t{N3_bott[sim]:.5f}\t\
                                 {Tbott_4[sim]:.5f}\t{N4_bott[sim]:.5f}\t\
-                                {Tam_13[sim]:.5f}\t{M13_vec[locus]:.5f}\t{M31_vec[locus]:.5f}\t\
-                                {Tam_24[sim]:.5f}\t{M24_vec[locus]:.5f}\t{M42_vec[locus]:.5f}\t\
-                                {Tam_12[sim]:.5f}\t{M12_vec[locus]:.5f}\t{M21_vec[locus]:.5f}\t\
-                                {Tam_23[sim]:.5f}\t{M23_vec[locus]:.5f}\t{M32_vec[locus]:.5f}\t\
-                                {Tam_14[sim]:.5f}\t{M14_vec[locus]:.5f}\t{M41_vec[locus]:.5f}\t\
-                                {Tam_34[sim]:.5f}\t{M34_vec[locus]:.5f}\t{M43_vec[locus]:.5f}\t\
-                                {Tsplit_23[sim]:.5f}\t{Na_23_vec[locus]:.5f}\t\
-                                {Tsplit_24[sim]:.5f}\t{Na_24_vec[locus]:.5f}\t\
-                                {Tsplit[sim]:.5f}\t{Na_vec[locus]}".replace("  ",""))
+                                {Tam_13[sim]:.5f}\t{M13_vec[locus]:.5f}\t{Tam_13[sim]:.5f}\t{M31_vec[locus]:.5f}\t\
+                                {Tam_24[sim]:.5f}\t{M24_vec[locus]:.5f}\t{Tam_24[sim]:.5f}\t{M42_vec[locus]:.5f}\t\
+                                {Tam_12[sim]:.5f}\t{M12_vec[locus]:.5f}\t{Tam_12[sim]:.5f}\t{M21_vec[locus]:.5f}\t\
+                                {Tam_23[sim]:.5f}\t{M23_vec[locus]:.5f}\t{Tam_23[sim]:.5f}\t{M32_vec[locus]:.5f}\t\
+                                {Tam_14[sim]:.5f}\t{M14_vec[locus]:.5f}\t{Tam_14[sim]:.5f}\t{M41_vec[locus]:.5f}\t\
+                                {Tam_34[sim]:.5f}\t{M34_vec[locus]:.5f}\t{Tam_34[sim]:.5f}\t{M43_vec[locus]:.5f}\t\
+                                {Tsplit_23[sim]:.5f}\t{Tsplit_23[sim]:.5f}\t{Na_23[sim]:.5f}\t\
+                                {Tsplit_24[sim]:.5f}\t{Tsplit_24[sim]:.5f}\t{Na_24[sim]:.5f}\t\
+                                {Tsplit[sim]:.5f}\t{Tsplit[sim]:.5f}\t{Na[sim]}".replace("  ",""))
 
             with gzip.open(f"{simulationpath}/priorfile.txt.gz", "wt" ) as outfile:
                 outfile.write(priorfile)
@@ -3931,15 +4148,15 @@ if topology == "topo1":
                                 {Tbott_2[sim]:.5f}\t{N2_bott[sim]:.5f}\t\
                                 {Tbott_3[sim]:.5f}\t{N3_bott[sim]:.5f}\t\
                                 {Tbott_4[sim]:.5f}\t{N4_bott[sim]:.5f}\t\
-                                {Tam_13[sim]:.5f}\t{M13[sim]:.5f}\t{M31[sim]:.5f}\t\
-                                {Tam_24[sim]:.5f}\t{M24[sim]:.5f}\t{M42[sim]:.5f}\t\
-                                {Tam_12[sim]:.5f}\t{M12[sim]:.5f}\t{M21[sim]:.5f}\t\
-                                {Tam_23[sim]:.5f}\t{M23[sim]:.5f}\t{M32[sim]:.5f}\t\
-                                {Tam_14[sim]:.5f}\t{M14[sim]:.5f}\t{M41[sim]:.5f}\t\
-                                {Tam_34[sim]:.5f}\t{M34[sim]:.5f}\t{M43[sim]:.5f}\t\
-                                {Tsplit_23[sim]:.5f}\t{Na_23[sim]:.5f}\t\
-                                {Tsplit_24[sim]:.5f}\t{Na_24[sim]:.5f}\t\
-                                {Tsplit[sim]:.5f}\t{Na[sim]}".replace("  ",""))
+                                {Tam_13[sim]:.5f}\t{M13[sim]:.5f}\t{Tam_13[sim]:.5f}\t{M31[sim]:.5f}\t\
+                                {Tam_24[sim]:.5f}\t{M24[sim]:.5f}\t{Tam_24[sim]:.5f}\t{M42[sim]:.5f}\t\
+                                {Tam_12[sim]:.5f}\t{M12[sim]:.5f}\t{Tam_12[sim]:.5f}\t{M21[sim]:.5f}\t\
+                                {Tam_23[sim]:.5f}\t{M23[sim]:.5f}\t{Tam_23[sim]:.5f}\t{M32[sim]:.5f}\t\
+                                {Tam_14[sim]:.5f}\t{M14[sim]:.5f}\t{Tam_14[sim]:.5f}\t{M41[sim]:.5f}\t\
+                                {Tam_34[sim]:.5f}\t{M34[sim]:.5f}\t{Tam_34[sim]:.5f}\t{M43[sim]:.5f}\t\
+                                {Tsplit_23[sim]:.5f}\t{Tsplit_23[sim]:.5f}\t{Na_23[sim]:.5f}\t\
+                                {Tsplit_24[sim]:.5f}\t{Tsplit_24[sim]:.5f}\t{Na_24[sim]:.5f}\t\
+                                {Tsplit[sim]:.5f}\t{Tsplit[sim]:.5f}\t{Na[sim]}".replace("  ",""))
                     else: # if mutation are conditionned on the number of SNPs
                         print(f"{nsam_tot[locus]}\t{int(nSNPs[locus])}\t{rho[locus]}\t{L[locus]}\t{nsamA[locus]}\t{nsamB[locus]}\t{nsamC[locus]}\t{nsamD[locus]}\t\
                                 {N1[sim]:.5f}\t{N2[sim]:.5f}\t{N3[sim]:.5f}\t{N4[sim]:.5f}\t\
@@ -3947,15 +4164,15 @@ if topology == "topo1":
                                 {Tbott_2[sim]:.5f}\t{N2_bott[sim]:.5f}\t\
                                 {Tbott_3[sim]:.5f}\t{N3_bott[sim]:.5f}\t\
                                 {Tbott_4[sim]:.5f}\t{N4_bott[sim]:.5f}\t\
-                                {Tam_13[sim]:.5f}\t{M13[sim]:.5f}\t{M31[sim]:.5f}\t\
-                                {Tam_24[sim]:.5f}\t{M24[sim]:.5f}\t{M42[sim]:.5f}\t\
-                                {Tam_12[sim]:.5f}\t{M12[sim]:.5f}\t{M21[sim]:.5f}\t\
-                                {Tam_23[sim]:.5f}\t{M23[sim]:.5f}\t{M32[sim]:.5f}\t\
-                                {Tam_14[sim]:.5f}\t{M14[sim]:.5f}\t{M41[sim]:.5f}\t\
-                                {Tam_34[sim]:.5f}\t{M34[sim]:.5f}\t{M43[sim]:.5f}\t\
-                                {Tsplit_23[sim]:.5f}\t{Na_23[sim]:.5f}\t\
-                                {Tsplit_24[sim]:.5f}\t{Na_24[sim]:.5f}\t\
-                                {Tsplit[sim]:.5f}\t{Na[sim]}".replace("  ",""))
+                                {Tam_13[sim]:.5f}\t{M13[sim]:.5f}\t{Tam_13[sim]:.5f}\t{M31[sim]:.5f}\t\
+                                {Tam_24[sim]:.5f}\t{M24[sim]:.5f}\t{Tam_24[sim]:.5f}\t{M42[sim]:.5f}\t\
+                                {Tam_12[sim]:.5f}\t{M12[sim]:.5f}\t{Tam_12[sim]:.5f}\t{M21[sim]:.5f}\t\
+                                {Tam_23[sim]:.5f}\t{M23[sim]:.5f}\t{Tam_23[sim]:.5f}\t{M32[sim]:.5f}\t\
+                                {Tam_14[sim]:.5f}\t{M14[sim]:.5f}\t{Tam_14[sim]:.5f}\t{M41[sim]:.5f}\t\
+                                {Tam_34[sim]:.5f}\t{M34[sim]:.5f}\t{Tam_34[sim]:.5f}\t{M43[sim]:.5f}\t\
+                                {Tsplit_23[sim]:.5f}\t{Tsplit_23[sim]:.5f}\t{Na_23[sim]:.5f}\t\
+                                {Tsplit_24[sim]:.5f}\t{Tsplit_24[sim]:.5f}\t{Na_24[sim]:.5f}\t\
+                                {Tsplit[sim]:.5f}\t{Tsplit[sim]:.5f}\t{Na[sim]}".replace("  ",""))
 
             with gzip.open(f"{simulationpath}/priorfile.txt.gz", "wt" ) as outfile:
                 outfile.write(priorfile)
@@ -4133,9 +4350,9 @@ if topology == "topo1":
                             {Tbott_2[sim]:.5f}\t{N2_bott_vec[locus]:.5f}\t\
                             {Tbott_3[sim]:.5f}\t{N3_bott_vec[locus]:.5f}\t\
                             {Tbott_4[sim]:.5f}\t{N4_bott_vec[locus]:.5f}\t\
-                            {Tsplit_23[sim]:.5f}\t{Na_23_vec[locus]:.5f}\t\
-                            {Tsplit_24[sim]:.5f}\t{Na_24_vec[locus]:.5f}\t\
-                            {Tsplit[sim]:.5f}\t{Na_vec[locus]}".replace("  ",""))
+                            {Tsplit_23[sim]:.5f}\t{Tsplit_23[sim]:.5f}\t{Na_23_vec[locus]:.5f}\t\
+                            {Tsplit_24[sim]:.5f}\t{Tsplit_24[sim]:.5f}\t{Na_24_vec[locus]:.5f}\t\
+                            {Tsplit[sim]:.5f}\t{Tsplit[sim]:.5f}\t{Na_vec[locus]}".replace("  ",""))
                     else: # if mutation are conditionned on the number of SNPs
                         print(f"{nsam_tot[locus]}\t{int(nSNPs[locus])}\t{rho[locus]}\t{L[locus]}\t{nsamA[locus]}\t{nsamB[locus]}\t{nsamC[locus]}\t{nsamD[locus]}\t\
                             {N1_vec[locus]:.5f}\t{N2_vec[locus]:.5f}\t{N3_vec[locus]:.5f}\t{N4_vec[locus]:.5f}\t\
@@ -4145,9 +4362,9 @@ if topology == "topo1":
                             {Tbott_2[sim]:.5f}\t{N2_bott_vec[locus]:.5f}\t\
                             {Tbott_3[sim]:.5f}\t{N3_bott_vec[locus]:.5f}\t\
                             {Tbott_4[sim]:.5f}\t{N4_bott_vec[locus]:.5f}\t\
-                            {Tsplit_23[sim]:.5f}\t{Na_23_vec[locus]:.5f}\t\
-                            {Tsplit_24[sim]:.5f}\t{Na_24_vec[locus]:.5f}\t\
-                            {Tsplit[sim]:.5f}\t{Na_vec[locus]}]".replace("  ",""))
+                            {Tsplit_23[sim]:.5f}\t{Tsplit_23[sim]:.5f}\t{Na_23_vec[locus]:.5f}\t\
+                            {Tsplit_24[sim]:.5f}\t{Tsplit_24[sim]:.5f}\t{Na_24_vec[locus]:.5f}\t\
+                            {Tsplit[sim]:.5f}\t{Tsplit[sim]:.5f}\t{Na_vec[locus]}".replace("  ",""))
 
             with gzip.open(f"{simulationpath}/priorfile.txt.gz", "wt" ) as outfile:
                 outfile.write(priorfile)
@@ -4191,9 +4408,9 @@ if topology == "topo1":
                                 {Tbott_2[sim]:.5f}\t{N2_bott_vec[locus]:.5f}\t\
                                 {Tbott_3[sim]:.5f}\t{N3_bott_vec[locus]:.5f}\t\
                                 {Tbott_4[sim]:.5f}\t{N4_bott_vec[locus]:.5f}\t\
-                                {Tsplit_23[sim]:.5f}\t{Na_23_vec[locus]:.5f}\t\
-                                {Tsplit_24[sim]:.5f}\t{Na_24_vec[locus]:.5f}\t\
-                                {Tsplit[sim]:.5f}\t{Na_vec[locus]}".replace("  ",""))
+                                {Tsplit_23[sim]:.5f}\t{Tsplit_23[sim]:.5f}\t{Na_23_vec[locus]:.5f}\t\
+                                {Tsplit_24[sim]:.5f}\t{Tsplit_24[sim]:.5f}\t{Na_24_vec[locus]:.5f}\t\
+                                {Tsplit[sim]:.5f}\t{Tsplit[sim]:.5f}\t{Na_vec[locus]}".replace("  ",""))
                     else: # if mutation are conditionned on the number of SNPs
                         print(f"{nsam_tot[locus]}\t{int(nSNPs[locus])}\t{rho[locus]}\t{L[locus]}\t{nsamA[locus]}\t{nsamB[locus]}\t{nsamC[locus]}\t{nsamD[locus]}\t\
                                 {N1_vec[locus]:.5f}\t{N2_vec[locus]:.5f}\t{N3_vec[locus]:.5f}\t{N4_vec[locus]:.5f}\t\
@@ -4203,9 +4420,9 @@ if topology == "topo1":
                                 {Tbott_2[sim]:.5f}\t{N2_bott_vec[locus]:.5f}\t\
                                 {Tbott_3[sim]:.5f}\t{N3_bott_vec[locus]:.5f}\t\
                                 {Tbott_4[sim]:.5f}\t{N4_bott_vec[locus]:.5f}\t\
-                                {Tsplit_23[sim]:.5f}\t{Na_23_vec[locus]:.5f}\t\
-                                {Tsplit_24[sim]:.5f}\t{Na_24_vec[locus]:.5f}\t\
-                                {Tsplit[sim]:.5f}\t{Na_vec[locus]}".replace("  ",""))
+                                {Tsplit_23[sim]:.5f}\t{Tsplit_23[sim]:.5f}\t{Na_23_vec[locus]:.5f}\t\
+                                {Tsplit_24[sim]:.5f}\t{Tsplit_24[sim]:.5f}\t{Na_24_vec[locus]:.5f}\t\
+                                {Tsplit[sim]:.5f}\t{Tsplit[sim]:.5f}\t{Na_vec[locus]}".replace("  ",""))
 
             with gzip.open(f"{simulationpath}/priorfile.txt.gz", "wt" ) as outfile:
                 outfile.write(priorfile)
@@ -4355,27 +4572,35 @@ if topology == "topo1":
                     if mutation=='mu': # if mutations are conditionned on mu
                         print(f"{nsam_tot[locus]}\t{theta[locus]}\t{rho[locus]:.5f}\t{L[locus]:.5f}\t{nsamA[locus]:.5f}\t{nsamB[locus]:.5f}\t{nsamC[locus]:.5f}\t{nsamD[locus]:.5f}\t\
                                 {N1[sim]:.5f}\t{N2[sim]:.5f}\t{N3[sim]:.5f}\t{N4[sim]:.5f}\t\
-                                {M13_vec[locus]:.5f}\t{M31_vec[locus]:.5f}\t{M24_vec[locus]:.5f}\t{M42_vec[locus]:.5f}\t{M12_vec[locus]:.5f}\t{M21_vec[locus]:.5f}\t\
-                                {M23_vec[locus]:.5f}\t{M32_vec[locus]:.5f}\t{M14_vec[locus]:.5f}\t{M41_vec[locus]:.5f}\t{M34_vec[locus]:.5f}\t{M43_vec[locus]:.5f}\t\
+                                {M13_vec[locus]:.5f}\t{M31_vec[locus]:.5f}\t\
+                                {M24_vec[locus]:.5f}\t{M42_vec[locus]:.5f}\t\
+                                {M12_vec[locus]:.5f}\t{M21_vec[locus]:.5f}\t\
+                                {M23_vec[locus]:.5f}\t{M32_vec[locus]:.5f}\t\
+                                {M14_vec[locus]:.5f}\t{M41_vec[locus]:.5f}\t\
+                                {M34_vec[locus]:.5f}\t{M43_vec[locus]:.5f}\t\
                                 {Tbott_1[sim]:.5f}\t{N1_bott[sim]:.5f}\t\
                                 {Tbott_2[sim]:.5f}\t{N2_bott[sim]:.5f}\t\
                                 {Tbott_3[sim]:.5f}\t{N3_bott[sim]:.5f}\t\
                                 {Tbott_4[sim]:.5f}\t{N4_bott[sim]:.5f}\t\
-                                {Tsplit_23[sim]:.5f}\t{Na_23[sim]:.5f}\t\
-                                {Tsplit_24[sim]:.5f}\t{Na_24[sim]:.5f}\t\
-                                {Tsplit[sim]:.5f}\t{Na[sim]}".replace("  ",""))
+                                {Tsplit_23[sim]:.5f}\t{Tsplit_23[sim]:.5f}\t{Na_23[sim]:.5f}\t\
+                                {Tsplit_24[sim]:.5f}\t{Tsplit_24[sim]:.5f}\t{Na_24[sim]:.5f}\t\
+                                {Tsplit[sim]:.5f}\t{Tsplit[sim]:.5f}\t{Na[sim]}".replace("  ",""))
                     else: # if mutation are conditionned on the number of SNPs
                         print(f"{nsam_tot[locus]}\t{int(nSNPs[locus])}\t{rho[locus]}\t{L[locus]}\t{nsamA[locus]}\t{nsamB[locus]}\t{nsamC[locus]}\t{nsamD[locus]}\t\
                                 {N1[sim]:.5f}\t{N2[sim]:.5f}\t{N3[sim]:.5f}\t{N4[sim]:.5f}\t\
-                                {M13_vec[locus]:.5f}\t{M31_vec[locus]:.5f}\t{M24_vec[locus]:.5f}\t{M42_vec[locus]:.5f}\t{M12_vec[locus]:.5f}\t{M21_vec[locus]:.5f}\t\
-                                {M23_vec[locus]:.5f}\t{M32_vec[locus]:.5f}\t{M14_vec[locus]:.5f}\t{M41_vec[locus]:.5f}\t{M34_vec[locus]:.5f}\t{M43_vec[locus]:.5f}\t\
+                                {M13_vec[locus]:.5f}\t{M31_vec[locus]:.5f}\t\
+                                {M24_vec[locus]:.5f}\t{M42_vec[locus]:.5f}\t\
+                                {M12_vec[locus]:.5f}\t{M21_vec[locus]:.5f}\t\
+                                {M23_vec[locus]:.5f}\t{M32_vec[locus]:.5f}\t\
+                                {M14_vec[locus]:.5f}\t{M41_vec[locus]:.5f}\t\
+                                {M34_vec[locus]:.5f}\t{M43_vec[locus]:.5f}\t\
                                 {Tbott_1[sim]:.5f}\t{N1_bott[sim]:.5f}\t\
                                 {Tbott_2[sim]:.5f}\t{N2_bott[sim]:.5f}\t\
                                 {Tbott_3[sim]:.5f}\t{N3_bott[sim]:.5f}\t\
                                 {Tbott_4[sim]:.5f}\t{N4_bott[sim]:.5f}\t\
-                                {Tsplit_23[sim]:.5f}\t{Na_23[sim]:.5f}\t\
-                                {Tsplit_24[sim]:.5f}\t{Na_24[sim]:.5f}\t\
-                                {Tsplit[sim]:.5f}\t{Na[sim]}".replace("  ",""))
+                                {Tsplit_23[sim]:.5f}\t{Tsplit_23[sim]:.5f}\t{Na_23[sim]:.5f}\t\
+                                {Tsplit_24[sim]:.5f}\t{Tsplit_24[sim]:.5f}\t{Na_24[sim]:.5f}\t\
+                                {Tsplit[sim]:.5f}\t{Tsplit[sim]:.5f}\t{Na[sim]}".replace("  ",""))
 
             with gzip.open(f"{simulationpath}/priorfile.txt.gz", "wt" ) as outfile:
                 outfile.write(priorfile)
@@ -4396,34 +4621,51 @@ if topology == "topo1":
                     if mutation=='mu': # if mutations are conditionned on mu
                         print(f"{nsam_tot[locus]}\t{theta[locus]}\t{rho[locus]:.5f}\t{L[locus]:.5f}\t{nsamA[locus]:.5f}\t{nsamB[locus]:.5f}\t{nsamC[locus]:.5f}\t{nsamD[locus]:.5f}\t\
                                 {N1[sim]:.5f}\t{N2[sim]:.5f}\t{N3[sim]:.5f}\t{N4[sim]:.5f}\t\
-                                {M13[sim]:.5f}\t{M31[sim]:.5f}\t{M24[sim]:.5f}\t{M42[sim]:.5f}\t{M12[sim]:.5f}\t{M21[sim]:.5f}\t\
-                                {M23[sim]:.5f}\t{M32[sim]:.5f}\t{M14[sim]:.5f}\t{M41[sim]:.5f}\t{M34[sim]:.5f}\t{M43[sim]:.5f}\t\
+                                {M13[sim]:.5f}\t{M31[sim]:.5f}\t\
+                                {M24[sim]:.5f}\t{M42[sim]:.5f}\t\
+                                {M12[sim]:.5f}\t{M21[sim]:.5f}\t\
+                                {M23[sim]:.5f}\t{M32[sim]:.5f}\t\
+                                {M14[sim]:.5f}\t{M41[sim]:.5f}\t\
+                                {M34[sim]:.5f}\t{M43[sim]:.5f}\t\
                                 {Tbott_1[sim]:.5f}\t{N1_bott[sim]:.5f}\t\
                                 {Tbott_2[sim]:.5f}\t{N2_bott[sim]:.5f}\t\
                                 {Tbott_3[sim]:.5f}\t{N3_bott[sim]:.5f}\t\
                                 {Tbott_4[sim]:.5f}\t{N4_bott[sim]:.5f}\t\
-                                {Tsplit_23[sim]:.5f}\t{Na_23[sim]:.5f}\t\
-                                {Tsplit_24[sim]:.5f}\t{Na_24[sim]:.5f}\t\
-                                {Tsplit[sim]:.5f}\t{Na[sim]}".replace("  ",""))
+                                {Tsplit_23[sim]:.5f}\t{Tsplit_23[sim]:.5f}\t{Na_23[sim]:.5f}\t\
+                                {Tsplit_24[sim]:.5f}\t{Tsplit_24[sim]:.5f}\t{Na_24[sim]:.5f}\t\
+                                {Tsplit[sim]:.5f}\t{Tsplit[sim]:.5f}\t{Na[sim]}".replace("  ",""))
                     else: # if mutation are conditionned on the number of SNPs
                         print(f"{nsam_tot[locus]}\t{int(nSNPs[locus])}\t{rho[locus]}\t{L[locus]}\t{nsamA[locus]}\t{nsamB[locus]}\t{nsamC[locus]}\t{nsamD[locus]}\t\
                                 {N1[sim]:.5f}\t{N2[sim]:.5f}\t{N3[sim]:.5f}\t{N4[sim]:.5f}\t\
-                                {M13[sim]:.5f}\t{M31[sim]:.5f}\t{M24[sim]:.5f}\t{M42[sim]:.5f}\t{M12[sim]:.5f}\t{M21[sim]:.5f}\t\
-                                {M23[sim]:.5f}\t{M32[sim]:.5f}\t{M14[sim]:.5f}\t{M41[sim]:.5f}\t{M34[sim]:.5f}\t{M43[sim]:.5f}\t\
+                                {M13[sim]:.5f}\t{M31[sim]:.5f}\t\
+                                {M24[sim]:.5f}\t{M42[sim]:.5f}\t\
+                                {M12[sim]:.5f}\t{M21[sim]:.5f}\t\
+                                {M23[sim]:.5f}\t{M32[sim]:.5f}\t\
+                                {M14[sim]:.5f}\t{M41[sim]:.5f}\t\
+                                {M34[sim]:.5f}\t{M43[sim]:.5f}\t\
                                 {Tbott_1[sim]:.5f}\t{N1_bott[sim]:.5f}\t\
                                 {Tbott_2[sim]:.5f}\t{N2_bott[sim]:.5f}\t\
                                 {Tbott_3[sim]:.5f}\t{N3_bott[sim]:.5f}\t\
                                 {Tbott_4[sim]:.5f}\t{N4_bott[sim]:.5f}\t\
-                                {Tsplit_23[sim]:.5f}\t{Na_23[sim]:.5f}\t\
-                                {Tsplit_24[sim]:.5f}\t{Na_24[sim]:.5f}\t\
-                                {Tsplit[sim]:.5f}\t{Na[sim]}".replace("  ",""))
+                                {Tsplit_23[sim]:.5f}\t{Tsplit_23[sim]:.5f}\t{Na_23[sim]:.5f}\t\
+                                {Tsplit_24[sim]:.5f}\t{Tsplit_24[sim]:.5f}\t{Na_24[sim]:.5f}\t\
+                                {Tsplit[sim]:.5f}\t{Tsplit[sim]:.5f}\t{Na[sim]}".replace("  ",""))
 
             with gzip.open(f"{simulationpath}/priorfile.txt.gz", "wt" ) as outfile:
                 outfile.write(priorfile)
                 outfile.close()
 
+#------------------------------------------------------------------------------
+################################################################################
+################################################################################
+#
+#                   TOPO2 NOW
+#
+################################################################################
+################################################################################
+#------------------------------------------------------------------------------
 
-if model == "topo2":
+if topology == "topo2":
     if bott == 'N' and (model in ('SI' 'SC')):
         if Ne == '2N' and MigType == '2M':
 
@@ -4588,10 +4830,15 @@ if model == "topo2":
                                 {M23_vec[locus]:.5f}\t{M32_vec[locus]:.5f}\t\
                                 {M14_vec[locus]:.5f}\t{M41_vec[locus]:.5f}\t\
                                 {M34_vec[locus]:.5f}\t{M43_vec[locus]:.5f}\t\
-                                {Tsc_34[sim]:.5f}\t{Tsc_23[sim]:.5f}\t{Tsc_13[sim]:.5f}\t{Tsc_24[sim]:.5f}\t{Tsc_12[sim]:.5f}\t{Tsc_14[sim]:.5f}\t\
-                                {Tsplit_34[sim]:.5f}\t{Na_34_vec[locus]:.5f}\t\
-                                {Tsplit_24[sim]:.5f}\t{Na_24_vec[locus]:.5f}\t\
-                                {Tsplit[sim]:.5f}\t{Na_vec[locus]}".replace(" ",""))
+                                {Tsc_34[sim]:.5f}\t{Tsc_34[sim]:.5f}\t\
+                                {Tsc_23[sim]:.5f}\t{Tsc_23[sim]:.5f}\t\
+                                {Tsc_13[sim]:.5f}\t{Tsc_13[sim]:.5f}\t\
+                                {Tsc_24[sim]:.5f}\t{Tsc_24[sim]:.5f}\t\
+                                {Tsc_12[sim]:.5f}\t{Tsc_12[sim]:.5f}\t\
+                                {Tsc_14[sim]:.5f}\t{Tsc_14[sim]:.5f}\t\
+                                {Tsplit_34[sim]:.5f}\t{Tsplit_34[sim]:.5f}\t{Na_34_vec[locus]:.5f}\t\
+                                {Tsplit_24[sim]:.5f}\t{Tsplit_24[sim]:.5f}\t{Na_24_vec[locus]:.5f}\t\
+                                {Tsplit[sim]:.5f}\t{Tsplit[sim]:.5f}\t{Na_vec[locus]}".replace(" ",""))
                     else:
                         print(f"{nsam_tot[locus]:.5f}\t{int(nSNPs[locus]):.5f}\t{rho[locus]:.5f}\t{L[locus]:.5f}\t{nsamA[locus]:.5f}\t{nsamB[locus]:.5f}\t{nsamC[locus]:.5f}\t{nsamD[locus]:.5f}\t\
                                 {N1_vec[locus]:.5f}\t{N2_vec[locus]:.5f}\t{N3_vec[locus]:.5f}\t{N4_vec[locus]:.5f}\t\
@@ -4601,10 +4848,15 @@ if model == "topo2":
                                 {M23_vec[locus]:.5f}\t{M32_vec[locus]:.5f}\t\
                                 {M14_vec[locus]:.5f}\t{M41_vec[locus]:.5f}\t\
                                 {M34_vec[locus]:.5f}\t{M43_vec[locus]:.5f}\t\
-                                {Tsc_34[sim]:.5f}\t{Tsc_23[sim]:.5f}\t{Tsc_13[sim]:.5f}\t{Tsc_24[sim]:.5f}\t{Tsc_12[sim]:.5f}\t{Tsc_14[sim]:.5f}\t\
-                                {Tsplit_34[sim]:.5f}\t{Na_34_vec[locus]:.5f}\t\
-                                {Tsplit_24[sim]:.5f}\t{Na_24_vec[locus]:.5f}\t\
-                                {Tsplit[sim]:.5f}\t{Na_vec[locus]}".replace(" ",""))
+                                {Tsc_34[sim]:.5f}\t{Tsc_34[sim]:.5f}\t\
+                                {Tsc_23[sim]:.5f}\t{Tsc_23[sim]:.5f}\t\
+                                {Tsc_13[sim]:.5f}\t{Tsc_13[sim]:.5f}\t\
+                                {Tsc_24[sim]:.5f}\t{Tsc_24[sim]:.5f}\t\
+                                {Tsc_12[sim]:.5f}\t{Tsc_12[sim]:.5f}\t\
+                                {Tsc_14[sim]:.5f}\t{Tsc_14[sim]:.5f}\t\
+                                {Tsplit_34[sim]:.5f}\t{Tsplit_34[sim]:.5f}\t{Na_34_vec[locus]:.5f}\t\
+                                {Tsplit_24[sim]:.5f}\t{Tsplit_24[sim]:.5f}\t{Na_24_vec[locus]:.5f}\t\
+                                {Tsplit[sim]:.5f}\t{Tsplit[sim]:.5f}\t{Na_vec[locus]}".replace(" ",""))
             with gzip.open(f"{simulationpath}/priorfile.txt.gz", "wt" ) as outfile:
                 outfile.write(priorfile)
                 outfile.close()
@@ -4636,21 +4888,39 @@ if model == "topo2":
                     if mutation=='mu': # if mutations are conditionned on mu
                         print(f"{nsam_tot[locus]:.5f}\t{theta[locus]:.5f}\t{rho[locus]:.5f}\t{L[locus]:.5f}\t{nsamA[locus]:.5f}\t{nsamB[locus]:.5f}\t{nsamC[locus]:.5f}\t{nsamD[locus]:.5f}\t\
                                 {N1_vec[locus]:.5f}\t{N2_vec[locus]:.5f}\t{N3_vec[locus]:.5f}\t{N4_vec[locus]:.5f}\t\
-                                {M13[sim]:.5f}\t{M31[sim]:.5f}\t{M24[sim]:.5f}\t{M42[sim]:.5f}\t{M12[sim]:.5f}\t{M21[sim]:.5f}\t\
-                                {M23[sim]:.5f}\t{M32[sim]:.5f}\t{M14[sim]:.5f}\t{M41[sim]:.5f}\t{M34[sim]:.5f}\t{M43[sim]:.5f}\t\
-                                {Tsc_34[sim]:.5f}\t{Tsc_23[sim]:.5f}\t{Tsc_13[sim]:.5f}\t{Tsc_24[sim]:.5f}\t{Tsc_12[sim]:.5f}\t{Tsc_14[sim]:.5f}\t\
-                                {Tsplit_34[sim]:.5f}\t{Na_34_vec[locus]:.5f}\t\
-                                {Tsplit_24[sim]:.5f}\t{Na_24_vec[locus]:.5f}\t\
-                                {Tsplit[sim]:.5f}\t{Na_vec[locus]}".replace(" ",""))
+                                {M13[sim]:.5f}\t{M31[sim]:.5f}\t\
+                                {M24[sim]:.5f}\t{M42[sim]:.5f}\t\
+                                {M12[sim]:.5f}\t{M21[sim]:.5f}\t\
+                                {M23[sim]:.5f}\t{M32[sim]:.5f}\t\
+                                {M14[sim]:.5f}\t{M41[sim]:.5f}\t\
+                                {M34[sim]:.5f}\t{M43[sim]:.5f}\t\
+                                {Tsc_34[sim]:.5f}\t{Tsc_34[sim]:.5f}\t\
+                                {Tsc_23[sim]:.5f}\t{Tsc_23[sim]:.5f}\t\
+                                {Tsc_13[sim]:.5f}\t{Tsc_13[sim]:.5f}\t\
+                                {Tsc_24[sim]:.5f}\t{Tsc_24[sim]:.5f}\t\
+                                {Tsc_12[sim]:.5f}\t{Tsc_12[sim]:.5f}\t\
+                                {Tsc_14[sim]:.5f}\t{Tsc_14[sim]:.5f}\t\
+                                {Tsplit_34[sim]:.5f}\t{Tsplit_34[sim]:.5f}\t{Na_34_vec[locus]:.5f}\t\
+                                {Tsplit_24[sim]:.5f}\t{Tsplit_24[sim]:.5f}\t{Na_24_vec[locus]:.5f}\t\
+                                {Tsplit[sim]:.5f}\t{Tsplit[sim]:.5f}\t{Na_vec[locus]}".replace(" ",""))
                     else:
                         print(f"{nsam_tot[locus]:.5f}\t{int(nSNPs[locus]):.5f}\t{rho[locus]:.5f}\t{L[locus]:.5f}\t{nsamA[locus]:.5f}\t{nsamB[locus]:.5f}\t{nsamC[locus]:.5f}\t{nsamD[locus]:.5f}\t\
                                 {N1_vec[locus]:.5f}\t{N2_vec[locus]:.5f}\t{N3_vec[locus]:.5f}\t{N4_vec[locus]:.5f}\t\
-                                {M13[sim]:.5f}\t{M31[sim]:.5f}\t{M24[sim]:.5f}\t{M42[sim]:.5f}\t{M12[sim]:.5f}\t{M21[sim]:.5f}\t\
-                                {M23[sim]:.5f}\t{M32[sim]:.5f}\t{M14[sim]:.5f}\t{M41[sim]:.5f}\t{M34[sim]:.5f}\t{M43[sim]:.5f}\t\
-                                {Tsc_34[sim]:.5f}\t{Tsc_23[sim]:.5f}\t{Tsc_13[sim]:.5f}\t{Tsc_24[sim]:.5f}\t{Tsc_12[sim]:.5f}\t{Tsc_14[sim]:.5f}\t\
-                                {Tsplit_34[sim]:.5f}\t{Na_34_vec[locus]:.5f}\t\
-                                {Tsplit_24[sim]:.5f}\t{Na_24_vec[locus]:.5f}\t\
-                                {Tsplit[sim]:.5f}\t{Na_vec[locus]}".replace(" ",""))
+                                {M13[sim]:.5f}\t{M31[sim]:.5f}\t\
+                                {M24[sim]:.5f}\t{M42[sim]:.5f}\t\
+                                {M12[sim]:.5f}\t{M21[sim]:.5f}\t\
+                                {M23[sim]:.5f}\t{M32[sim]:.5f}\t\
+                                {M14[sim]:.5f}\t{M41[sim]:.5f}\t\
+                                {M34[sim]:.5f}\t{M43[sim]:.5f}\t\
+                                {Tsc_34[sim]:.5f}\t{Tsc_34[sim]:.5f}\t\
+                                {Tsc_23[sim]:.5f}\t{Tsc_23[sim]:.5f}\t\
+                                {Tsc_13[sim]:.5f}\t{Tsc_13[sim]:.5f}\t\
+                                {Tsc_24[sim]:.5f}\t{Tsc_24[sim]:.5f}\t\
+                                {Tsc_12[sim]:.5f}\t{Tsc_12[sim]:.5f}\t\
+                                {Tsc_14[sim]:.5f}\t{Tsc_14[sim]:.5f}\t\
+                                {Tsplit_34[sim]:.5f}\t{Tsplit_34[sim]:.5f}\t{Na_34_vec[locus]:.5f}\t\
+                                {Tsplit_24[sim]:.5f}\t{Tsplit_24[sim]:.5f}\t{Na_24_vec[locus]:.5f}\t\
+                                {Tsplit[sim]:.5f}\t{Tsplit[sim]:.5f}\t{Na_vec[locus]}".replace(" ",""))
             with gzip.open(f"{simulationpath}/priorfile.txt.gz", "wt" ) as outfile:
                 outfile.write(priorfile)
                 outfile.close()
@@ -4802,21 +5072,39 @@ if model == "topo2":
                     if mutation=='mu': # if mutations are conditionned on mu
                         print(f"{nsam_tot[locus]:.5f}\t{theta[locus]:.5f}\t{rho[locus]:.5f}\t{L[locus]:.5f}\t{nsamA[locus]:.5f}\t{nsamB[locus]:.5f}\t{nsamC[locus]:.5f}\t{nsamD[locus]:.5f}\t\
                                 {N1[sim]:.5f}\t{N2[sim]:.5f}\t{N3[sim]:.5f}\t{N4[sim]:.5f}\t\
-                                {M13_vec[locus]:.5f}\t{M31_vec[locus]:.5f}\t{M24_vec[locus]:.5f}\t{M42_vec[locus]:.5f}\t{M12_vec[locus]:.5f}\t{M21_vec[locus]:.5f}\t\
-                                {M23_vec[locus]:.5f}\t{M32_vec[locus]:.5f}\t{M14_vec[locus]:.5f}\t{M41_vec[locus]:.5f}\t{M34_vec[locus]:.5f}\t{M43_vec[locus]:.5f}\t\
-                                {Tsc_34[sim]:.5f}\t{Tsc_23[sim]:.5f}\t{Tsc_13[sim]:.5f}\t{Tsc_24[sim]:.5f}\t{Tsc_12[sim]:.5f}\t{Tsc_14[sim]:.5f}\t\
-                                {Tsplit_34[sim]:.5f}\t{Na_34[sim]:.5f}\t\
-                                {Tsplit_24[sim]:.5f}\t{Na_24[sim]:.5f}\t\
-                                {Tsplit[sim]:.5f}\t{Na[sim]}".replace(" ",""))
+                                {M13_vec[locus]:.5f}\t{M31_vec[locus]:.5f}\t\
+                                {M24_vec[locus]:.5f}\t{M42_vec[locus]:.5f}\t\
+                                {M12_vec[locus]:.5f}\t{M21_vec[locus]:.5f}\t\
+                                {M23_vec[locus]:.5f}\t{M32_vec[locus]:.5f}\t\
+                                {M14_vec[locus]:.5f}\t{M41_vec[locus]:.5f}\t\
+                                {M34_vec[locus]:.5f}\t{M43_vec[locus]:.5f}\t\
+                                {Tsc_34[sim]:.5f}\t{Tsc_34[sim]:.5f}\t\
+                                {Tsc_23[sim]:.5f}\t{Tsc_23[sim]:.5f}\t\
+                                {Tsc_13[sim]:.5f}\t{Tsc_13[sim]:.5f}\t\
+                                {Tsc_24[sim]:.5f}\t{Tsc_24[sim]:.5f}\t\
+                                {Tsc_12[sim]:.5f}\t{Tsc_12[sim]:.5f}\t\
+                                {Tsc_14[sim]:.5f}\t{Tsc_14[sim]:.5f}\t\
+                                {Tsplit_34[sim]:.5f}\t{Tsplit_34[sim]:.5f}\t{Na_34[sim]:.5f}\t\
+                                {Tsplit_24[sim]:.5f}\t{Tsplit_24[sim]:.5f}\t{Na_24[sim]:.5f}\t\
+                                {Tsplit[sim]:.5f}\t{Tsplit[sim]:.5f}\t{Na[sim]}".replace(" ",""))
                     else:
                         print(f"{nsam_tot[locus]:.5f}\t{int(nSNPs[locus]):.5f}\t{rho[locus]:.5f}\t{L[locus]:.5f}\t{nsamA[locus]:.5f}\t{nsamB[locus]:.5f}\t{nsamC[locus]:.5f}\t{nsamD[locus]:.5f}\t\
                                 {N1[sim]:.5f}\t{N2[sim]:.5f}\t{N3[sim]:.5f}\t{N4[sim]:.5f}\t\
-                                {M13_vec[locus]:.5f}\t{M31_vec[locus]:.5f}\t{M24_vec[locus]:.5f}\t{M42_vec[locus]:.5f}\t{M12_vec[locus]:.5f}\t{M21_vec[locus]:.5f}\t\
-                                {M23_vec[locus]:.5f}\t{M32_vec[locus]:.5f}\t{M14_vec[locus]:.5f}\t{M41_vec[locus]:.5f}\t{M34_vec[locus]:.5f}\t{M43_vec[locus]:.5f}\t\
-                                {Tsc_34[sim]:.5f}\t{Tsc_23[sim]:.5f}\t{Tsc_13[sim]:.5f}\t{Tsc_24[sim]:.5f}\t{Tsc_12[sim]:.5f}\t{Tsc_14[sim]:.5f}\t\
-                                {Tsplit_34[sim]:.5f}\t{Na_34[sim]:.5f}\t\
-                                {Tsplit_24[sim]:.5f}\t{Na_24[sim]:.5f}\t\
-                                {Tsplit[sim]:.5f}\t{Na[sim]}".replace(" ",""))
+                                {M13_vec[locus]:.5f}\t{M31_vec[locus]:.5f}\t\
+                                {M24_vec[locus]:.5f}\t{M42_vec[locus]:.5f}\t\
+                                {M12_vec[locus]:.5f}\t{M21_vec[locus]:.5f}\t\
+                                {M23_vec[locus]:.5f}\t{M32_vec[locus]:.5f}\t\
+                                {M14_vec[locus]:.5f}\t{M41_vec[locus]:.5f}\t\
+                                {M34_vec[locus]:.5f}\t{M43_vec[locus]:.5f}\t\
+                                {Tsc_34[sim]:.5f}\t{Tsc_34[sim]:.5f}\t\
+                                {Tsc_23[sim]:.5f}\t{Tsc_23[sim]:.5f}\t\
+                                {Tsc_13[sim]:.5f}\t{Tsc_13[sim]:.5f}\t\
+                                {Tsc_24[sim]:.5f}\t{Tsc_24[sim]:.5f}\t\
+                                {Tsc_12[sim]:.5f}\t{Tsc_12[sim]:.5f}\t\
+                                {Tsc_14[sim]:.5f}\t{Tsc_14[sim]:.5f}\t\
+                                {Tsplit_34[sim]:.5f}\t{Tsplit_34[sim]:.5f}\t{Na_34[sim]:.5f}\t\
+                                {Tsplit_24[sim]:.5f}\t{Tsplit_24[sim]:.5f}\t{Na_24[sim]:.5f}\t\
+                                {Tsplit[sim]:.5f}\t{Tsplit[sim]:.5f}\t{Na[sim]}".replace(" ",""))
             with gzip.open(f"{simulationpath}/priorfile.txt.gz", "wt" ) as outfile:
                 outfile.write(priorfile)
                 outfile.close()
@@ -4836,21 +5124,39 @@ if model == "topo2":
                     if mutation=='mu': # if mutations are conditionned on mu
                         print(f"{nsam_tot[locus]:.5f}\t{theta[locus]:.5f}\t{rho[locus]:.5f}\t{L[locus]:.5f}\t{nsamA[locus]:.5f}\t{nsamB[locus]:.5f}\t{nsamC[locus]:.5f}\t{nsamD[locus]:.5f}\t\
                                 {N1[sim]:.5f}\t{N2[sim]:.5f}\t{N3[sim]:.5f}\t{N4[sim]:.5f}\t\
-                                {M13[sim]:.5f}\t{M31[sim]:.5f}\t{M24[sim]:.5f}\t{M42[sim]:.5f}\t{M12[sim]:.5f}\t{M21[sim]:.5f}\t\
-                                {M23[sim]:.5f}\t{M32[sim]:.5f}\t{M14[sim]:.5f}\t{M41[sim]:.5f}\t{M34[sim]:.5f}\t{M43[sim]:.5f}\t\
-                                {Tsc_34[sim]:.5f}\t{Tsc_23[sim]:.5f}\t{Tsc_13[sim]:.5f}\t{Tsc_24[sim]:.5f}\t{Tsc_12[sim]:.5f}\t{Tsc_14[sim]:.5f}\t\
-                                {Tsplit_34[sim]:.5f}\t{Na_34[sim]:.5f}\t\
-                                {Tsplit_24[sim]:.5f}\t{Na_24[sim]:.5f}\t\
-                                {Tsplit[sim]:.5f}\t{Na[sim]}".replace(" ",""))
+                                {M13[sim]:.5f}\t{M31[sim]:.5f}\t\
+                                {M24[sim]:.5f}\t{M42[sim]:.5f}\t\
+                                {M12[sim]:.5f}\t{M21[sim]:.5f}\t\
+                                {M23[sim]:.5f}\t{M32[sim]:.5f}\t\
+                                {M14[sim]:.5f}\t{M41[sim]:.5f}\t\
+                                {M34[sim]:.5f}\t{M43[sim]:.5f}\t\
+                                {Tsc_34[sim]:.5f}\t{Tsc_34[sim]:.5f}\t\
+                                {Tsc_23[sim]:.5f}\t{Tsc_23[sim]:.5f}\t\
+                                {Tsc_13[sim]:.5f}\t{Tsc_13[sim]:.5f}\t\
+                                {Tsc_24[sim]:.5f}\t{Tsc_24[sim]:.5f}\t\
+                                {Tsc_12[sim]:.5f}\t{Tsc_12[sim]:.5f}\t\
+                                {Tsc_14[sim]:.5f}\t{Tsc_14[sim]:.5f}\t\
+                                {Tsplit_34[sim]:.5f}\t{Tsplit_34[sim]:.5f}\t{Na_34[sim]:.5f}\t\
+                                {Tsplit_24[sim]:.5f}\t{Tsplit_24[sim]:.5f}\t{Na_24[sim]:.5f}\t\
+                                {Tsplit[sim]:.5f}\t{Tsplit[sim]:.5f}\t{Na[sim]}".replace(" ",""))
                     else:
                         print(f"{nsam_tot[locus]:.5f}\t{int(nSNPs[locus]):.5f}\t{rho[locus]:.5f}\t{L[locus]:.5f}\t{nsamA[locus]:.5f}\t{nsamB[locus]:.5f}\t{nsamC[locus]:.5f}\t{nsamD[locus]:.5f}\t\
                                 {N1[sim]:.5f}\t{N2[sim]:.5f}\t{N3[sim]:.5f}\t{N4[sim]:.5f}\t\
-                                {M13[sim]:.5f}\t{M31[sim]:.5f}\t{M24[sim]:.5f}\t{M42[sim]:.5f}\t{M12[sim]:.5f}\t{M21[sim]:.5f}\t\
-                                {M23[sim]:.5f}\t{M32[sim]:.5f}\t{M14[sim]:.5f}\t{M41[sim]:.5f}\t{M34[sim]:.5f}\t{M43[sim]:.5f}\t\
-                                {Tsc_34[sim]:.5f}\t{Tsc_23[sim]:.5f}\t{Tsc_13[sim]:.5f}\t{Tsc_24[sim]:.5f}\t{Tsc_12[sim]:.5f}\t{Tsc_14[sim]:.5f}\t\
-                                {Tsplit_34[sim]:.5f}\t{Na_34[sim]:.5f}\t\
-                                {Tsplit_24[sim]:.5f}\t{Na_24[sim]:.5f}\t\
-                                {Tsplit[sim]:.5f}\t{Na[sim]}".replace(" ",""))
+                                {M13[sim]:.5f}\t{M31[sim]:.5f}\t\
+                                {M24[sim]:.5f}\t{M42[sim]:.5f}\t\
+                                {M12[sim]:.5f}\t{M21[sim]:.5f}\t\
+                                {M23[sim]:.5f}\t{M32[sim]:.5f}\t\
+                                {M14[sim]:.5f}\t{M41[sim]:.5f}\t\
+                                {M34[sim]:.5f}\t{M43[sim]:.5f}\t\
+                                {Tsc_34[sim]:.5f}\t{Tsc_34[sim]:.5f}\t\
+                                {Tsc_23[sim]:.5f}\t{Tsc_23[sim]:.5f}\t\
+                                {Tsc_13[sim]:.5f}\t{Tsc_13[sim]:.5f}\t\
+                                {Tsc_24[sim]:.5f}\t{Tsc_24[sim]:.5f}\t\
+                                {Tsc_12[sim]:.5f}\t{Tsc_12[sim]:.5f}\t\
+                                {Tsc_14[sim]:.5f}\t{Tsc_14[sim]:.5f}\t\
+                                {Tsplit_34[sim]:.5f}\t{Tsplit_34[sim]:.5f}\t{Na_34[sim]:.5f}\t\
+                                {Tsplit_24[sim]:.5f}\t{Tsplit_24[sim]:.5f}\t{Na_24[sim]:.5f}\t\
+                                {Tsplit[sim]:.5f}\t{Tsplit[sim]:.5f}\t{Na[sim]}".replace(" ",""))
 
             with gzip.open(f"{simulationpath}/priorfile.txt.gz", "wt" ) as outfile:
                 outfile.write(priorfile)
@@ -5021,29 +5327,48 @@ if model == "topo2":
                     if mutation=='mu': # if mutations are conditionned on mu
                         print(f"{nsam_tot[locus]:.5f}\t{theta[locus]:.5f}\t{rho[locus]:.5f}\t{L[locus]:.5f}\t{nsamA[locus]:.5f}\t{nsamB[locus]:.5f}\t{nsamC[locus]:.5f}\t{nsamD[locus]:.5f}\t\
                                 {N1_vec[locus]:.5f}\t{N2_vec[locus]:.5f}\t{N3_vec[locus]:.5f}\t{N4_vec[locus]:.5f}\t\
-                                {M13_vec[locus]:.5f}\t{M31_vec[locus]:.5f}\t{M24_vec[locus]:.5f}\t{M42_vec[locus]:.5f}\t{M12_vec[locus]:.5f}\t{M21_vec[locus]:.5f}\t\
-                                {M23_vec[locus]:.5f}\t{M32_vec[locus]:.5f}\t{M14_vec[locus]:.5f}\t{M41_vec[locus]:.5f}\t{M34_vec[locus]:.5f}\t{M43_vec[locus]:.5f}\t\
+                                {M13_vec[locus]:.5f}\t{M31_vec[locus]:.5f}\t\
+                                {M24_vec[locus]:.5f}\t{M42_vec[locus]:.5f}\t\
+                                {M12_vec[locus]:.5f}\t{M21_vec[locus]:.5f}\t\
+                                {M23_vec[locus]:.5f}\t{M32_vec[locus]:.5f}\t\
+                                {M14_vec[locus]:.5f}\t{M41_vec[locus]:.5f}\t\
+                                {M34_vec[locus]:.5f}\t{M43_vec[locus]:.5f}\t\
                                 {Tbott_1[sim]:.5f}\t{N1_bott_vec[locus]:.5f}\t\
                                 {Tbott_2[sim]:.5f}\t{N2_bott_vec[locus]:.5f}\t\
                                 {Tbott_3[sim]:.5f}\t{N3_bott_vec[locus]:.5f}\t\
                                 {Tbott_4[sim]:.5f}\t{N4_bott_vec[locus]:.5f}\t\
-                                {Tsc_34[sim]:.5f}\t{Tsc_23[sim]:.5f}\t{Tsc_13[sim]:.5f}\t{Tsc_24[sim]:.5f}\t{Tsc_12[sim]:.5f}\t{Tsc_14[sim]:.5f}\t\
-                                {Tsplit_34[sim]:.5f}\t{Na_34_vec[locus]:.5f}\t\
-                                {Tsplit_24[sim]:.5f}\t{Na_24_vec[locus]:.5f}\t\
-                                {Tsplit[sim]:.5f}\t{Na_vec[locus]}".replace(" ",""))
+                                {Tsc_34[sim]:.5f}\t{Tsc_34[sim]:.5f}\t\
+                                {Tsc_23[sim]:.5f}\t{Tsc_23[sim]:.5f}\t\
+                                {Tsc_13[sim]:.5f}\t{Tsc_13[sim]:.5f}\t\
+                                {Tsc_24[sim]:.5f}\t{Tsc_24[sim]:.5f}\t\
+                                {Tsc_12[sim]:.5f}\t{Tsc_12[sim]:.5f}\t\
+                                {Tsc_14[sim]:.5f}\t{Tsc_14[sim]:.5f}\t\
+                                {Tsplit_34[sim]:.5f}\t{Tsplit_34[sim]:.5f}\t{Na_34_vec[locus]:.5f}\t\
+                                {Tsplit_24[sim]:.5f}\t{Tsplit_24[sim]:.5f}\t{Na_24_vec[locus]:.5f}\t\
+                                {Tsplit[sim]:.5f}\t{Tsplit[sim]:.5f}\t{Na_vec[locus]}".replace(" ",""))
                     else:
                         print(f"{nsam_tot[locus]:.5f}\t{int(nSNPs[locus]):.5f}\t{rho[locus]:.5f}\t{L[locus]:.5f}\t{nsamA[locus]:.5f}\t{nsamB[locus]:.5f}\t{nsamC[locus]:.5f}\t{nsamD[locus]:.5f}\t\
                                 {N1_vec[locus]:.5f}\t{N2_vec[locus]:.5f}\t{N3_vec[locus]:.5f}\t{N4_vec[locus]:.5f}\t\
-                                {M13_vec[locus]:.5f}\t{M31_vec[locus]:.5f}\t{M24_vec[locus]:.5f}\t{M42_vec[locus]:.5f}\t{M12_vec[locus]:.5f}\t{M21_vec[locus]:.5f}\t\
-                                {M23_vec[locus]:.5f}\t{M32_vec[locus]:.5f}\t{M14_vec[locus]:.5f}\t{M41_vec[locus]:.5f}\t{M34_vec[locus]:.5f}\t{M43_vec[locus]:.5f}\t\
+                                {M13_vec[locus]:.5f}\t{M31_vec[locus]:.5f}\t\
+                                {M24_vec[locus]:.5f}\t{M42_vec[locus]:.5f}\t\
+                                {M12_vec[locus]:.5f}\t{M21_vec[locus]:.5f}\t\
+                                {M23_vec[locus]:.5f}\t{M32_vec[locus]:.5f}\t\
+                                {M14_vec[locus]:.5f}\t{M41_vec[locus]:.5f}\t\
+                                {M34_vec[locus]:.5f}\t{M43_vec[locus]:.5f}\t\
                                 {Tbott_1[sim]:.5f}\t{N1_bott_vec[locus]:.5f}\t\
                                 {Tbott_2[sim]:.5f}\t{N2_bott_vec[locus]:.5f}\t\
                                 {Tbott_3[sim]:.5f}\t{N3_bott_vec[locus]:.5f}\t\
                                 {Tbott_4[sim]:.5f}\t{N4_bott_vec[locus]:.5f}\t\
-                                {Tsc_34[sim]:.5f}\t{Tsc_23[sim]:.5f}\t{Tsc_13[sim]:.5f}\t{Tsc_24[sim]:.5f}\t{Tsc_12[sim]:.5f}\t{Tsc_14[sim]:.5f}\t\
-                                {Tsplit_34[sim]:.5f}\t{Na_34_vec[locus]:.5f}\t\
-                                {Tsplit_24[sim]:.5f}\t{Na_24_vec[locus]:.5f}\t\
-                                {Tsplit[sim]:.5f}\t{Na_vec[locus]}".replace(" ",""))
+                                {Tsc_34[sim]:.5f}\t{Tsc_34[sim]:.5f}\t\
+                                {Tsc_23[sim]:.5f}\t{Tsc_23[sim]:.5f}\t\
+                                {Tsc_13[sim]:.5f}\t{Tsc_13[sim]:.5f}\t\
+                                {Tsc_24[sim]:.5f}\t{Tsc_24[sim]:.5f}\t\
+                                {Tsc_12[sim]:.5f}\t{Tsc_12[sim]:.5f}\t\
+                                {Tsc_14[sim]:.5f}\t{Tsc_14[sim]:.5f}\t\
+                                {Tsplit_34[sim]:.5f}\t{Tsplit_34[sim]:.5f}\t{Na_34_vec[locus]:.5f}\t\
+                                {Tsplit_24[sim]:.5f}\t{Tsplit_24[sim]:.5f}\t{Na_24_vec[locus]:.5f}\t\
+                                {Tsplit[sim]:.5f}\t{Tsplit[sim]:.5f}\t{Na_vec[locus]}".replace(" ",""))
+
             with gzip.open(f"{simulationpath}/priorfile.txt.gz", "wt" ) as outfile:
                 outfile.write(priorfile)
                 outfile.close()
@@ -5078,31 +5403,52 @@ if model == "topo2":
                 for locus in range(nLoci):
                     # msnsam tbs nSIMULATIONS -t tbs -r tbs tbs -I 4 tbs tbs tbs tbs 0 -n 1 tbs -n 2 tbs -n 3 tbs -n 4 tbs -m 1 3 tbs -m 3 1 tbs -m 2 4 tbs -m 4 2 tbs -m 1 2 tbs -m 2 1 tbs -m 2 3 tbs -m 3 2 tbs -m 1 4 tbs -m 4 1 tbs -m 3 4 tbs -m 4 3 tbs -em tbs 3 4 0 -em tbs 4 3 0 -em tbs 3 2 0 -em tbs 2 3 0 -em tbs 3 1 0 -em tbs 1 3 0 -em tbs 2 4 0 -em tbs 4 2 0 -em tbs 2 1 0 -em tbs 1 2 0 -em tbs 4 1 0 -em tbs 1 4 0 -ej tbs 3 4 -en tbs 4 tbs -ej tbs 4 2 -en tbs 2 tbs -ej tbs 2 1 -eN tbs tbs
                     if mutation=='mu': # if mutations are conditionned on mu
-                        print(f"{nsam_tot[locus]:.5f}\t{theta[locus]:.5f}\t{rho[locus]:.5f}\t{L[locus]:.5f}\t{nsamA[locus]:.5f}\t{nsamB[locus]:.5f}\t{nsamC[locus]:.5f}\t{nsamD[locus]:.5f}\t\
+                        print(f"{nsam_tot[locus]:.5f}\t{theta[locus]:.5f}\t{rho[locus]:.5f}\t{L[locus]:.5f}\t\
+                        {nsamA[locus]:.5f}\t{nsamB[locus]:.5f}\t{nsamC[locus]:.5f}\t{nsamD[locus]:.5f}\t\
                                 {N1_vec[locus]:.5f}\t{N2_vec[locus]:.5f}\t{N3_vec[locus]:.5f}\t{N4_vec[locus]:.5f}\t\
-                                {M13[sim]:.5f}\t{M31[sim]:.5f}\t{M24[sim]:.5f}\t{M42[sim]:.5f}\t{M12[sim]:.5f}\t{M21[sim]:.5f}\t\
-                                {M23[sim]:.5f}\t{M32[sim]:.5f}\t{M14[sim]:.5f}\t{M41[sim]:.5f}\t{M34[sim]:.5f}\t{M43[sim]:.5f}\t\
+                                {M13[sim]:.5f}\t{M31[sim]:.5f}\t\
+                                {M24[sim]:.5f}\t{M42[sim]:.5f}\t\
+                                {M12[sim]:.5f}\t{M21[sim]:.5f}\t\
+                                {M23[sim]:.5f}\t{M32[sim]:.5f}\t\
+                                {M14[sim]:.5f}\t{M41[sim]:.5f}\t\
+                                {M34[sim]:.5f}\t{M43[sim]:.5f}\t\
                                 {Tbott_1[sim]:.5f}\t{N1_bott_vec[locus]:.5f}\t\
                                 {Tbott_2[sim]:.5f}\t{N2_bott_vec[locus]:.5f}\t\
                                 {Tbott_3[sim]:.5f}\t{N3_bott_vec[locus]:.5f}\t\
                                 {Tbott_4[sim]:.5f}\t{N4_bott_vec[locus]:.5f}\t\
-                                {Tsc_34[sim]:.5f}\t{Tsc_23[sim]:.5f}\t{Tsc_13[sim]:.5f}\t{Tsc_24[sim]:.5f}\t{Tsc_12[sim]:.5f}\t{Tsc_14[sim]:.5f}\t\
-                                {Tsplit_34[sim]:.5f}\t{Na_34_vec[locus]:.5f}\t\
-                                {Tsplit_24[sim]:.5f}\t{Na_24_vec[locus]:.5f}\t\
-                                {Tsplit[sim]:.5f}\t{Na_vec[locus]}".replace(" ",""))
+                                {Tsc_34[sim]:.5f}\t{Tsc_34[sim]:.5f}\t\
+                                {Tsc_23[sim]:.5f}\t{Tsc_23[sim]:.5f}\t\
+                                {Tsc_13[sim]:.5f}\t{Tsc_13[sim]:.5f}\t\
+                                {Tsc_24[sim]:.5f}\t{Tsc_24[sim]:.5f}\t\
+                                {Tsc_12[sim]:.5f}\t{Tsc_12[sim]:.5f}\t\
+                                {Tsc_14[sim]:.5f}\t{Tsc_14[sim]:.5f}\t\
+                                {Tsplit_34[sim]:.5f}\t{Tsplit_34[sim]:.5f}\t{Na_34_vec[locus]:.5f}\t\
+                                {Tsplit_24[sim]:.5f}\t{Tsplit_24[sim]:.5f}\t{Na_24_vec[locus]:.5f}\t\
+                                {Tsplit[sim]:.5f}\t{Tsplit[sim]:.5f}\t{Na_vec[locus]}".replace(" ",""))
                     else:
-                        print(f"{nsam_tot[locus]:.5f}\t{int(nSNPs[locus]):.5f}\t{rho[locus]:.5f}\t{L[locus]:.5f}\t{nsamA[locus]:.5f}\t{nsamB[locus]:.5f}\t{nsamC[locus]:.5f}\t{nsamD[locus]:.5f}\t\
+                        print(f"{nsam_tot[locus]:.5f}\t{int(nSNPs[locus]):.5f}\t{rho[locus]:.5f}\t{L[locus]:.5f}\t\
+                                {nsamA[locus]:.5f}\t{nsamB[locus]:.5f}\t{nsamC[locus]:.5f}\t{nsamD[locus]:.5f}\t\
                                 {N1_vec[locus]:.5f}\t{N2_vec[locus]:.5f}\t{N3_vec[locus]:.5f}\t{N4_vec[locus]:.5f}\t\
-                                {M13[sim]:.5f}\t{M31[sim]:.5f}\t{M24[sim]:.5f}\t{M42[sim]:.5f}\t{M12[sim]:.5f}\t{M21[sim]:.5f}\t\
-                                {M23[sim]:.5f}\t{M32[sim]:.5f}\t{M14[sim]:.5f}\t{M41[sim]:.5f}\t{M34[sim]:.5f}\t{M43[sim]:.5f}\t\
+                                {M13[sim]:.5f}\t{M31[sim]:.5f}\t\
+                                {M24[sim]:.5f}\t{M42[sim]:.5f}\t\
+                                {M12[sim]:.5f}\t{M21[sim]:.5f}\t\
+                                {M23[sim]:.5f}\t{M32[sim]:.5f}\t\
+                                {M14[sim]:.5f}\t{M41[sim]:.5f}\t\
+                                {M34[sim]:.5f}\t{M43[sim]:.5f}\t\
                                 {Tbott_1[sim]:.5f}\t{N1_bott_vec[locus]:.5f}\t\
                                 {Tbott_2[sim]:.5f}\t{N2_bott_vec[locus]:.5f}\t\
                                 {Tbott_3[sim]:.5f}\t{N3_bott_vec[locus]:.5f}\t\
                                 {Tbott_4[sim]:.5f}\t{N4_bott_vec[locus]:.5f}\t\
-                                {Tsc_34[sim]:.5f}\t{Tsc_23[sim]:.5f}\t{Tsc_13[sim]:.5f}\t{Tsc_24[sim]:.5f}\t{Tsc_12[sim]:.5f}\t{Tsc_14[sim]:.5f}\t\
-                                {Tsplit_34[sim]:.5f}\t{Na_34_vec[locus]:.5f}\t\
-                                {Tsplit_24[sim]:.5f}\t{Na_24_vec[locus]:.5f}\t\
-                                {Tsplit[sim]:.5f}\t{Na_vec[locus]}".replace(" ",""))
+                                {Tsc_34[sim]:.5f}\t{Tsc_34[sim]:.5f}\t\
+                                {Tsc_23[sim]:.5f}\t{Tsc_23[sim]:.5f}\t\
+                                {Tsc_13[sim]:.5f}\t{Tsc_13[sim]:.5f}\t\
+                                {Tsc_24[sim]:.5f}\t{Tsc_24[sim]:.5f}\t\
+                                {Tsc_12[sim]:.5f}\t{Tsc_12[sim]:.5f}\t\
+                                {Tsc_14[sim]:.5f}\t{Tsc_14[sim]:.5f}\t\
+                                {Tsplit_34[sim]:.5f}\t{Tsplit_34[sim]:.5f}\t{Na_34_vec[locus]:.5f}\t\
+                                {Tsplit_24[sim]:.5f}\t{Tsplit_24[sim]:.5f}\t{Na_24_vec[locus]:.5f}\t\
+                                {Tsplit[sim]:.5f}\t{Tsplit[sim]:.5f}\t{Na_vec[locus]}".replace(" ",""))
+
                 with gzip.open(f"{simulationpath}/priorfile.txt.gz", "wt" ) as outfile:
                     outfile.write(priorfile)
                     outfile.close()
@@ -5253,29 +5599,48 @@ if model == "topo2":
                     if mutation=='mu': # if mutations are conditionned on mu
                         print(f"{nsam_tot[locus]:.5f}\t{theta[locus]:.5f}\t{rho[locus]:.5f}\t{L[locus]:.5f}\t{nsamA[locus]:.5f}\t{nsamB[locus]:.5f}\t{nsamC[locus]:.5f}\t{nsamD[locus]:.5f}\t\
                                 {N1[sim]:.5f}\t{N2[sim]:.5f}\t{N3[sim]:.5f}\t{N4[sim]:.5f}\t\
-                                {M13_vec[locus]:.5f}\t{M31_vec[locus]:.5f}\t{M24_vec[locus]:.5f}\t{M42_vec[locus]:.5f}\t{M12_vec[locus]:.5f}\t{M21_vec[locus]:.5f}\t\
-                                {M23_vec[locus]:.5f}\t{M32_vec[locus]:.5f}\t{M14_vec[locus]:.5f}\t{M41_vec[locus]:.5f}\t{M34_vec[locus]:.5f}\t{M43_vec[locus]:.5f}\t\
+                                {M13_vec[locus]:.5f}\t{M31_vec[locus]:.5f}\t\
+                                {M24_vec[locus]:.5f}\t{M42_vec[locus]:.5f}\t\
+                                {M12_vec[locus]:.5f}\t{M21_vec[locus]:.5f}\t\
+                                {M23_vec[locus]:.5f}\t{M32_vec[locus]:.5f}\t\
+                                {M14_vec[locus]:.5f}\t{M41_vec[locus]:.5f}\t\
+                                {M34_vec[locus]:.5f}\t{M43_vec[locus]:.5f}\t\
                                 {Tbott_1[sim]:.5f}\t{N1_bott[sim]:.5f}\t\
                                 {Tbott_2[sim]:.5f}\t{N2_bott[sim]:.5f}\t\
                                 {Tbott_3[sim]:.5f}\t{N3_bott[sim]:.5f}\t\
                                 {Tbott_4[sim]:.5f}\t{N4_bott[sim]:.5f}\t\
-                                {Tsc_34[sim]:.5f}\t{Tsc_23[sim]:.5f}\t{Tsc_13[sim]:.5f}\t{Tsc_24[sim]:.5f}\t{Tsc_12[sim]:.5f}\t{Tsc_14[sim]:.5f}\t\
-                                {Tsplit_34[sim]:.5f}\t{Na_34[sim]:.5f}\t\
-                                {Tsplit_24[sim]:.5f}\t{Na_24[sim]:.5f}\t\
-                                {Tsplit[sim]:.5f}\t{Na[sim]}".replace(" ",""))
+                                {Tsc_34[sim]:.5f}\t{Tsc_34[sim]:.5f}\t\
+                                {Tsc_23[sim]:.5f}\t{Tsc_23[sim]:.5f}\t\
+                                {Tsc_13[sim]:.5f}\t{Tsc_13[sim]:.5f}\t\
+                                {Tsc_24[sim]:.5f}\t{Tsc_24[sim]:.5f}\t\
+                                {Tsc_12[sim]:.5f}\t{Tsc_12[sim]:.5f}\t\
+                                {Tsc_14[sim]:.5f}\t{Tsc_14[sim]:.5f}\t\
+                                {Tsplit_34[sim]:.5f}\t{Tsplit_34[sim]:.5f}\t{Na_34[sim]:.5f}\t\
+                                {Tsplit_24[sim]:.5f}\t{Tsplit_24[sim]:.5f}\t{Na_24[sim]:.5f}\t\
+                                {Tsplit[sim]:.5f}\t{Tsplit[sim]:.5f}\t{Na[sim]}".replace(" ",""))
                     else:
                         print(f"{nsam_tot[locus]:.5f}\t{int(nSNPs[locus]):.5f}\t{rho[locus]:.5f}\t{L[locus]:.5f}\t{nsamA[locus]:.5f}\t{nsamB[locus]:.5f}\t{nsamC[locus]:.5f}\t{nsamD[locus]:.5f}\t\
                                 {N1[sim]:.5f}\t{N2[sim]:.5f}\t{N3[sim]:.5f}\t{N4[sim]:.5f}\t\
-                                {M13_vec[locus]:.5f}\t{M31_vec[locus]:.5f}\t{M24_vec[locus]:.5f}\t{M42_vec[locus]:.5f}\t{M12_vec[locus]:.5f}\t{M21_vec[locus]:.5f}\t\
-                                {M23_vec[locus]:.5f}\t{M32_vec[locus]:.5f}\t{M14_vec[locus]:.5f}\t{M41_vec[locus]:.5f}\t{M34_vec[locus]:.5f}\t{M43_vec[locus]:.5f}\t\
+                                {M13_vec[locus]:.5f}\t{M31_vec[locus]:.5f}\t\
+                                {M24_vec[locus]:.5f}\t{M42_vec[locus]:.5f}\t\
+                                {M12_vec[locus]:.5f}\t{M21_vec[locus]:.5f}\t\
+                                {M23_vec[locus]:.5f}\t{M32_vec[locus]:.5f}\t\
+                                {M14_vec[locus]:.5f}\t{M41_vec[locus]:.5f}\t\
+                                {M34_vec[locus]:.5f}\t{M43_vec[locus]:.5f}\t\
                                 {Tbott_1[sim]:.5f}\t{N1_bott[sim]:.5f}\t\
                                 {Tbott_2[sim]:.5f}\t{N2_bott[sim]:.5f}\t\
                                 {Tbott_3[sim]:.5f}\t{N3_bott[sim]:.5f}\t\
                                 {Tbott_4[sim]:.5f}\t{N4_bott[sim]:.5f}\t\
-                                {Tsc_34[sim]:.5f}\t{Tsc_23[sim]:.5f}\t{Tsc_13[sim]:.5f}\t{Tsc_24[sim]:.5f}\t{Tsc_12[sim]:.5f}\t{Tsc_14[sim]:.5f}\t\
-                                {Tsplit_34[sim]:.5f}\t{Na_34[sim]:.5f}\t\
-                                {Tsplit_24[sim]:.5f}\t{Na_24[sim]:.5f}\t\
-                                {Tsplit[sim]:.5f}\t{Na[sim]}".replace(" ",""))
+                                {Tsc_34[sim]:.5f}\t{Tsc_34[sim]:.5f}\t\
+                                {Tsc_23[sim]:.5f}\t{Tsc_23[sim]:.5f}\t\
+                                {Tsc_13[sim]:.5f}\t{Tsc_13[sim]:.5f}\t\
+                                {Tsc_24[sim]:.5f}\t{Tsc_24[sim]:.5f}\t\
+                                {Tsc_12[sim]:.5f}\t{Tsc_12[sim]:.5f}\t\
+                                {Tsc_14[sim]:.5f}\t{Tsc_14[sim]:.5f}\t\
+                                {Tsplit_34[sim]:.5f}\t{Tsplit_34[sim]:.5f}\t{Na_34[sim]:.5f}\t\
+                                {Tsplit_24[sim]:.5f}\t{Tsplit_24[sim]:.5f}\t{Na_24[sim]:.5f}\t\
+                                {Tsplit[sim]:.5f}\t{Tsplit[sim]:.5f}\t{Na[sim]}".replace(" ","")) 
+
             with gzip.open(f"{simulationpath}/priorfile.txt.gz", "wt" ) as outfile:
                 outfile.write(priorfile)
                 outfile.close()
@@ -5298,30 +5663,48 @@ if model == "topo2":
                     if mutation=='mu': # if mutations are conditionned on mu
                         print(f"{nsam_tot[locus]:.5f}\t{theta[locus]:.5f}\t{rho[locus]:.5f}\t{L[locus]:.5f}\t{nsamA[locus]:.5f}\t{nsamB[locus]:.5f}\t{nsamC[locus]:.5f}\t{nsamD[locus]:.5f}\t\
                             {N1[sim]:.5f}\t{N2[sim]:.5f}\t{N3[sim]:.5f}\t{N4[sim]:.5f}\t\
-                            {M13[sim]:.5f}\t{M31[sim]:.5f}\t{M24[sim]:.5f}\t{M42[sim]:.5f}\t{M12[sim]:.5f}\t{M21[sim]:.5f}\t\
-                            {M23[sim]:.5f}\t{M32[sim]:.5f}\t{M14[sim]:.5f}\t{M41[sim]:.5f}\t{M34[sim]:.5f}\t{M43[sim]:.5f}\t\
+                            {M13[sim]:.5f}\t{M31[sim]:.5f}\t\
+                            {M24[sim]:.5f}\t{M42[sim]:.5f}\t\
+                            {M12[sim]:.5f}\t{M21[sim]:.5f}\t\
+                            {M23[sim]:.5f}\t{M32[sim]:.5f}\t\
+                            {M14[sim]:.5f}\t{M41[sim]:.5f}\t\
+                            {M34[sim]:.5f}\t{M43[sim]:.5f}\t\
                             {Tbott_1[sim]:.5f}\t{N1_bott[sim]:.5f}\t\
                             {Tbott_2[sim]:.5f}\t{N2_bott[sim]:.5f}\t\
                             {Tbott_3[sim]:.5f}\t{N3_bott[sim]:.5f}\t\
                             {Tbott_4[sim]:.5f}\t{N4_bott[sim]:.5f}\t\
-                            {Tsc_34[sim]:.5f}\t{Tsc_23[sim]:.5f}\t{Tsc_13[sim]:.5f}\t{Tsc_24[sim]:.5f}\t{Tsc_12[sim]:.5f}\t{Tsc_14[sim]:.5f}\t\
-                            {Tsplit_34[sim]:.5f}\t{Na_34[sim]:.5f}\t\
-                            {Tsplit_24[sim]:.5f}\t{Na_24[sim]:.5f}\t\
-                            {Tsplit[sim]:.5f}\t{Na[sim]}".replace(" ",""))
+                                {Tsc_34[sim]:.5f}\t{Tsc_34[sim]:.5f}\t\
+                                {Tsc_23[sim]:.5f}\t{Tsc_23[sim]:.5f}\t\
+                                {Tsc_13[sim]:.5f}\t{Tsc_13[sim]:.5f}\t\
+                                {Tsc_24[sim]:.5f}\t{Tsc_24[sim]:.5f}\t\
+                                {Tsc_12[sim]:.5f}\t{Tsc_12[sim]:.5f}\t\
+                                {Tsc_14[sim]:.5f}\t{Tsc_14[sim]:.5f}\t\
+                            {Tsplit_34[sim]:.5f}\t{Tsplit_34[sim]:.5f}\t{Na_34[sim]:.5f}\t\
+                            {Tsplit_24[sim]:.5f}\t{Tsplit_24[sim]:.5f}\t{Na_24[sim]:.5f}\t\
+                            {Tsplit[sim]:.5f}\t{Tsplit[sim]:.5f}\t{Na[sim]}".replace(" ",""))
                     else:
                         print(f"{nsam_tot[locus]:.5f}\t{int(nSNPs[locus]):.5f}\t{rho[locus]:.5f}\t{L[locus]:.5f}\t{nsamA[locus]:.5f}\t{nsamB[locus]:.5f}\t{nsamC[locus]:.5f}\t{nsamD[locus]:.5f}\t\
                             {N1[sim]:.5f}\t{N2[sim]:.5f}\t{N3[sim]:.5f}\t{N4[sim]:.5f}\t\
-                            {M13[sim]:.5f}\t{M31[sim]:.5f}\t{M24[sim]:.5f}\t{M42[sim]:.5f}\t\
-                            {M12[sim]:.5f}\t{M21[sim]:.5f}\t{M23[sim]:.5f}\t{M32[sim]:.5f}\t\
-                            {M14[sim]:.5f}\t{M41[sim]:.5f}\t{M34[sim]:.5f}\t{M43[sim]:.5f}\t\
+                            {M13[sim]:.5f}\t{M31[sim]:.5f}\t\
+                            {M24[sim]:.5f}\t{M42[sim]:.5f}\t\
+                            {M12[sim]:.5f}\t{M21[sim]:.5f}\t\
+                            {M23[sim]:.5f}\t{M32[sim]:.5f}\t\
+                            {M14[sim]:.5f}\t{M41[sim]:.5f}\t\
+                            {M34[sim]:.5f}\t{M43[sim]:.5f}\t\
                             {Tbott_1[sim]:.5f}\t{N1_bott[sim]:.5f}\t\
                             {Tbott_2[sim]:.5f}\t{N2_bott[sim]:.5f}\t\
                             {Tbott_3[sim]:.5f}\t{N3_bott[sim]:.5f}\t\
                             {Tbott_4[sim]:.5f}\t{N4_bott[sim]:.5f}\t\
-                            {Tsc_34[sim]:.5f}\t{Tsc_23[sim]:.5f}\t{Tsc_13[sim]:.5f}\t{Tsc_24[sim]:.5f}\t{Tsc_12[sim]:.5f}\t{Tsc_14[sim]:.5f}\t\
-                            {Tsplit_34[sim]:.5f}\t{Na_34[sim]:.5f}\t\
-                            {Tsplit_24[sim]:.5f}\t{Na_24[sim]:.5f}\t\
-                            {Tsplit[sim]:.5f}\t{Na[sim]}".replace(" ",""))
+                                {Tsc_34[sim]:.5f}\t{Tsc_34[sim]:.5f}\t\
+                                {Tsc_23[sim]:.5f}\t{Tsc_23[sim]:.5f}\t\
+                                {Tsc_13[sim]:.5f}\t{Tsc_13[sim]:.5f}\t\
+                                {Tsc_24[sim]:.5f}\t{Tsc_24[sim]:.5f}\t\
+                                {Tsc_12[sim]:.5f}\t{Tsc_12[sim]:.5f}\t\
+                                {Tsc_14[sim]:.5f}\t{Tsc_14[sim]:.5f}\t\
+                            {Tsplit_34[sim]:.5f}\t{Tsplit_34[sim]:.5f}\t{Na_34[sim]:.5f}\t\
+                            {Tsplit_24[sim]:.5f}\t{Tsplit_24[sim]:.5f}\t{Na_24[sim]:.5f}\t\
+                            {Tsplit[sim]:.5f}\t{Tsplit[sim]:.5f}\t{Na[sim]}".replace(" ",""))
+
             with gzip.open(f"{simulationpath}/priorfile.txt.gz", "wt" ) as outfile:
                 outfile.write(priorfile)
                 outfile.close()
@@ -5330,6 +5713,8 @@ if model == "topo2":
 #------------------------------------------------------------------------------
 #                    AM MODEL - TOPO2 - CONSTANT ET BOTT
 #------------------------------------------------------------------------------
+################################################################################
+
     if bott == 'N' and model =='AM':
         if Ne == '2N' and MigType == '2M':
 
@@ -5488,27 +5873,27 @@ if model == "topo2":
                     if mutation=='mu': # if mutations are conditionned on mu
                         print(f"{nsam_tot[locus]:.5f}\t{theta[locus]:.5f}\t{rho[locus]:.5f}\t{L[locus]:.5f}\t{nsamA[locus]:.5f}\t{nsamB[locus]:.5f}\t{nsamC[locus]:.5f}\t{nsamD[locus]:.5f}\t\
                                 {N1_vec[locus]:.5f}\t{N2_vec[locus]:.5f}\t{N3_vec[locus]:.5f}\t{N4_vec[locus]:.5f}\t\
-                                {Tam_13[sim]:.5f}\t{M13_vec[locus]:.5f}\t{M31_vec[locus]:.5f}\t\
-                                {Tam_24[sim]:.5f}\t{M24_vec[locus]:.5f}\t{M42_vec[locus]:.5f}\t\
-                                {Tam_12[sim]:.5f}\t{M12_vec[locus]:.5f}\t{M21_vec[locus]:.5f}\t\
-                                {Tam_23[sim]:.5f}\t{M23_vec[locus]:.5f}\t{M32_vec[locus]:.5f}\t\
-                                {Tam_14[sim]:.5f}\t{M14_vec[locus]:.5f}\t{M41_vec[locus]:.5f}\t\
-                                {Tam_34[sim]:.5f}\t{M34_vec[locus]:.5f}\t{M43_vec[locus]:.5f}\t\
-                                {Tsplit_34[sim]:.5f}\t{Na_34_vec[locus]:.5f}\t\
-                                {Tsplit_24[sim]:.5f}\t{Na_24_vec[locus]:.5f}\t\
-                                {Tsplit[sim]:.5f}\t{Na_vec[locus]}".replace(" ",""))
+                                {Tam_13[sim]:.5f}\t{M13_vec[locus]:.5f}\t{Tam_13[sim]:.5f}\t{M31_vec[locus]:.5f}\t\
+                                {Tam_24[sim]:.5f}\t{M24_vec[locus]:.5f}\t{Tam_24[sim]:.5f}\t{M42_vec[locus]:.5f}\t\
+                                {Tam_12[sim]:.5f}\t{M12_vec[locus]:.5f}\t{Tam_12[sim]:.5f}\t{M21_vec[locus]:.5f}\t\
+                                {Tam_23[sim]:.5f}\t{M23_vec[locus]:.5f}\t{Tam_23[sim]:.5f}\t{M32_vec[locus]:.5f}\t\
+                                {Tam_14[sim]:.5f}\t{M14_vec[locus]:.5f}\t{Tam_14[sim]:.5f}\t{M41_vec[locus]:.5f}\t\
+                                {Tam_34[sim]:.5f}\t{M34_vec[locus]:.5f}\t{Tam_34[sim]:.5f}\t{M43_vec[locus]:.5f}\t\
+                                {Tsplit_34[sim]:.5f}\t{Tsplit_34[sim]:.5f}\t{Na_34_vec[locus]:.5f}\t\
+                                {Tsplit_24[sim]:.5f}\t{Tsplit_24[sim]:.5f}\t{Na_24_vec[locus]:.5f}\t\
+                                {Tsplit[sim]:.5f}\t{Tsplit[sim]:.5f}\t{Na_vec[locus]}".replace(" ",""))
                     else:
                         print(f"{nsam_tot[locus]:.5f}\t{int(nSNPs[locus]):.5f}\t{rho[locus]:.5f}\t{L[locus]:.5f}\t{nsamA[locus]:.5f}\t{nsamB[locus]:.5f}\t{nsamC[locus]:.5f}\t{nsamD[locus]:.5f}\t\
                                 {N1_vec[locus]:.5f}\t{N2_vec[locus]:.5f}\t{N3_vec[locus]:.5f}\t{N4_vec[locus]:.5f}\t\
-                                {Tam_13[sim]:.5f}\t{M13_vec[locus]:.5f}\t{M31_vec[locus]:.5f}\t\
-                                {Tam_24[sim]:.5f}\t{M24_vec[locus]:.5f}\t{M42_vec[locus]:.5f}\t\
-                                {Tam_12[sim]:.5f}\t{M12_vec[locus]:.5f}\t{M21_vec[locus]:.5f}\t\
-                                {Tam_23[sim]:.5f}\t{M23_vec[locus]:.5f}\t{M32_vec[locus]:.5f}\t\
-                                {Tam_14[sim]:.5f}\t{M14_vec[locus]:.5f}\t{M41_vec[locus]:.5f}\t\
-                                {Tam_34[sim]:.5f}\t{M34_vec[locus]:.5f}\t{M43_vec[locus]:.5f}\t\
-                                {Tsplit_34[sim]:.5f}\t{Na_34_vec[locus]:.5f}\t\
-                                {Tsplit_24[sim]:.5f}\t{Na_24_vec[locus]:.5f}\t\
-                                {Tsplit[sim]:.5f}\t{Na_vec[locus]}".replace(" ",""))
+                                {Tam_13[sim]:.5f}\t{M13_vec[locus]:.5f}\t{Tam_13[sim]:.5f}\t{M31_vec[locus]:.5f}\t\
+                                {Tam_24[sim]:.5f}\t{M24_vec[locus]:.5f}\t{Tam_24[sim]:.5f}\t{M42_vec[locus]:.5f}\t\
+                                {Tam_12[sim]:.5f}\t{M12_vec[locus]:.5f}\t{Tam_12[sim]:.5f}\t{M21_vec[locus]:.5f}\t\
+                                {Tam_23[sim]:.5f}\t{M23_vec[locus]:.5f}\t{Tam_23[sim]:.5f}\t{M32_vec[locus]:.5f}\t\
+                                {Tam_14[sim]:.5f}\t{M14_vec[locus]:.5f}\t{Tam_14[sim]:.5f}\t{M41_vec[locus]:.5f}\t\
+                                {Tam_34[sim]:.5f}\t{M34_vec[locus]:.5f}\t{Tam_34[sim]:.5f}\t{M43_vec[locus]:.5f}\t\
+                                {Tsplit_34[sim]:.5f}\t{Tsplit_34[sim]:.5f}\t{Na_34_vec[locus]:.5f}\t\
+                                {Tsplit_24[sim]:.5f}\t{Tsplit_24[sim]:.5f}\t{Na_24_vec[locus]:.5f}\t\
+                                {Tsplit[sim]:.5f}\t{Tsplit[sim]:.5f}\t{Na_vec[locus]}".replace(" ",""))
 
             with gzip.open(f"{simulationpath}/priorfile.txt.gz", "wt" ) as outfile:
                 outfile.write(priorfile)
@@ -5541,27 +5926,27 @@ if model == "topo2":
                     if mutation=='mu': # if mutations are conditionned on mu
                         print(f"{nsam_tot[locus]:.5f}\t{theta[locus]:.5f}\t{rho[locus]:.5f}\t{L[locus]:.5f}\t{nsamA[locus]:.5f}\t{nsamB[locus]:.5f}\t{nsamC[locus]:.5f}\t{nsamD[locus]:.5f}\t\
                                 {N1_vec[locus]:.5f}\t{N2_vec[locus]:.5f}\t{N3_vec[locus]:.5f}\t{N4_vec[locus]:.5f}\t\
-                                {Tam_13[sim]:.5f}\t{M13[sim]:.5f}\t{M31[sim]:.5f}\t\
-                                {Tam_24[sim]:.5f}\t{M24[sim]:.5f}\t{M42[sim]:.5f}\t\
-                                {Tam_12[sim]:.5f}\t{M12[sim]:.5f}\t{M21[sim]:.5f}\t\
-                                {Tam_23[sim]:.5f}\t{M23[sim]:.5f}\t{M32[sim]:.5f}\t\
-                                {Tam_14[sim]:.5f}\t{M14[sim]:.5f}\t{M41[sim]:.5f}\t\
-                                {Tam_34[sim]:.5f}\t{M34[sim]:.5f}\t{M43[sim]:.5f}\t\
-                                {Tsplit_34[sim]:.5f}\t{Na_34_vec[locus]:.5f}\t\
-                                {Tsplit_24[sim]:.5f}\t{Na_24_vec[locus]:.5f}\t\
-                                {Tsplit[sim]:.5f}\t{Na_vec[locus]}".replace(" ",""))
+                                {Tam_13[sim]:.5f}\t{M13[sim]:.5f}\t{Tam_13[sim]:.5f}\t{M31[sim]:.5f}\t\
+                                {Tam_24[sim]:.5f}\t{M24[sim]:.5f}\t{Tam_24[sim]:.5f}\t{M42[sim]:.5f}\t\
+                                {Tam_12[sim]:.5f}\t{M12[sim]:.5f}\t{Tam_12[sim]:.5f}\t{M21[sim]:.5f}\t\
+                                {Tam_23[sim]:.5f}\t{M23[sim]:.5f}\t{Tam_23[sim]:.5f}\t{M32[sim]:.5f}\t\
+                                {Tam_14[sim]:.5f}\t{M14[sim]:.5f}\t{Tam_14[sim]:.5f}\t{M41[sim]:.5f}\t\
+                                {Tam_34[sim]:.5f}\t{M34[sim]:.5f}\t{Tam_34[sim]:.5f}\t{M43[sim]:.5f}\t\
+                                {Tsplit_34[sim]:.5f}\t{Tsplit_34[sim]:.5f}\t{Na_34_vec[locus]:.5f}\t\
+                                {Tsplit_24[sim]:.5f}\t{Tsplit_24[sim]:.5f}\t{Na_24_vec[locus]:.5f}\t\
+                                {Tsplit[sim]:.5f}\t{Tsplit[sim]:.5f}\t{Na_vec[locus]}".replace(" ",""))
                     else:
                         print(f"{nsam_tot[locus]:.5f}\t{int(nSNPs[locus]):.5f}\t{rho[locus]:.5f}\t{L[locus]:.5f}\t{nsamA[locus]:.5f}\t{nsamB[locus]:.5f}\t{nsamC[locus]:.5f}\t{nsamD[locus]:.5f}\t\
                                 {N1_vec[locus]:.5f}\t{N2_vec[locus]:.5f}\t{N3_vec[locus]:.5f}\t{N4_vec[locus]:.5f}\t\
-                                {Tam_13[sim]:.5f}\t{M13[sim]:.5f}\t{M31[sim]:.5f}\t\
-                                {Tam_24[sim]:.5f}\t{M24[sim]:.5f}\t{M42[sim]:.5f}\t\
-                                {Tam_12[sim]:.5f}\t{M12[sim]:.5f}\t{M21[sim]:.5f}\t\
-                                {Tam_23[sim]:.5f}\t{M23[sim]:.5f}\t{M32[sim]:.5f}\t\
-                                {Tam_14[sim]:.5f}\t{M14[sim]:.5f}\t{M41[sim]:.5f}\t\
-                                {Tam_34[sim]:.5f}\t{M34[sim]:.5f}\t{M43[sim]:.5f}\t\
-                                {Tsplit_34[sim]:.5f}\t{Na_34_vec[locus]:.5f}\t\
-                                {Tsplit_24[sim]:.5f}\t{Na_24_vec[locus]:.5f}\t\
-                                {Tsplit[sim]:.5f}\t{Na_vec[locus]}".replace(" ",""))
+                                {Tam_13[sim]:.5f}\t{M13[sim]:.5f}\t{Tam_13[sim]:.5f}\t{M31[sim]:.5f}\t\
+                                {Tam_24[sim]:.5f}\t{M24[sim]:.5f}\t{Tam_24[sim]:.5f}\t{M42[sim]:.5f}\t\
+                                {Tam_12[sim]:.5f}\t{M12[sim]:.5f}\t{Tam_12[sim]:.5f}\t{M21[sim]:.5f}\t\
+                                {Tam_23[sim]:.5f}\t{M23[sim]:.5f}\t{Tam_23[sim]:.5f}\t{M32[sim]:.5f}\t\
+                                {Tam_14[sim]:.5f}\t{M14[sim]:.5f}\t{Tam_14[sim]:.5f}\t{M41[sim]:.5f}\t\
+                                {Tam_34[sim]:.5f}\t{M34[sim]:.5f}\t{Tam_34[sim]:.5f}\t{M43[sim]:.5f}\t\
+                                {Tsplit_34[sim]:.5f}\t{Tsplit_34[sim]:.5f}\t{Na_34_vec[locus]:.5f}\t\
+                                {Tsplit_24[sim]:.5f}\t{Tsplit_24[sim]:.5f}\t{Na_24_vec[locus]:.5f}\t\
+                                {Tsplit[sim]:.5f}\t{Tsplit[sim]:.5f}\t{Na_vec[locus]}".replace(" ",""))
 
                     with gzip.open(f"{simulationpath}/priorfile.txt.gz", "wt" ) as outfile:
                         outfile.write(priorfile)
@@ -5714,27 +6099,27 @@ if model == "topo2":
                     if mutation=='mu': # if mutations are conditionned on mu
                         print(f"{nsam_tot[locus]:.5f}\t{theta[locus]:.5f}\t{rho[locus]:.5f}\t{L[locus]:.5f}\t{nsamA[locus]:.5f}\t{nsamB[locus]:.5f}\t{nsamC[locus]:.5f}\t{nsamD[locus]:.5f}\t\
                             {N1[sim]:.5f}\t{N2[sim]:.5f}\t{N3[sim]:.5f}\t{N4[sim]:.5f}\t\
-                            {Tam_13[sim]:.5f}\t{M13_vec[locus]:.5f}\t{M31_vec[locus]:.5f}\t\
-                            {Tam_24[sim]:.5f}\t{M24_vec[locus]:.5f}\t{M42_vec[locus]:.5f}\t\
-                            {Tam_12[sim]:.5f}\t{M12_vec[locus]:.5f}\t{M21_vec[locus]:.5f}\t\
-                            {Tam_23[sim]:.5f}\t{M23_vec[locus]:.5f}\t{M32_vec[locus]:.5f}\t\
-                            {Tam_14[sim]:.5f}\t{M14_vec[locus]:.5f}\t{M41_vec[locus]:.5f}\t\
-                            {Tam_34[sim]:.5f}\t{M34_vec[locus]:.5f}\t{M43_vec[locus]:.5f}\t\
-                            {Tsplit_34[sim]:.5f}\t{Na_34[sim]:.5f}\t\
-                            {Tsplit_24[sim]:.5f}\t{Na_24[sim]:.5f}\t\
-                            {Tsplit[sim]:.5f}\t{Na[sim]}".replace(" ",""))
+                            {Tam_13[sim]:.5f}\t{M13_vec[locus]:.5f}\t{Tam_13[sim]:.5f}\t{M31_vec[locus]:.5f}\t\
+                            {Tam_24[sim]:.5f}\t{M24_vec[locus]:.5f}\t{Tam_24[sim]:.5f}\t{M42_vec[locus]:.5f}\t\
+                            {Tam_12[sim]:.5f}\t{M12_vec[locus]:.5f}\t{Tam_12[sim]:.5f}\t{M21_vec[locus]:.5f}\t\
+                            {Tam_23[sim]:.5f}\t{M23_vec[locus]:.5f}\t{Tam_23[sim]:.5f}\t{M32_vec[locus]:.5f}\t\
+                            {Tam_14[sim]:.5f}\t{M14_vec[locus]:.5f}\t{Tam_14[sim]:.5f}\t{M41_vec[locus]:.5f}\t\
+                            {Tam_34[sim]:.5f}\t{M34_vec[locus]:.5f}\t{Tam_34[sim]:.5f}\t{M43_vec[locus]:.5f}\t\
+                            {Tsplit_34[sim]:.5f}\t{Tsplit_34[sim]:.5f}\t{Na_34[sim]:.5f}\t\
+                            {Tsplit_24[sim]:.5f}\t{Tsplit_24[sim]:.5f}\t{Na_24[sim]:.5f}\t\
+                            {Tsplit[sim]:.5f}\t{Tsplit[sim]:.5f}\t{Na[sim]}".replace(" ",""))
                     else:
                         print(f"{nsam_tot[locus]:.5f}\t{int(nSNPs[locus]):.5f}\t{rho[locus]:.5f}\t{L[locus]:.5f}\t{nsamA[locus]:.5f}\t{nsamB[locus]:.5f}\t{nsamC[locus]:.5f}\t{nsamD[locus]:.5f}\t\
                             {N1[sim]:.5f}\t{N2[sim]:.5f}\t{N3[sim]:.5f}\t{N4[sim]:.5f}\t\
-                            {Tam_13[sim]:.5f}\t{M13_vec[locus]:.5f}\t{M31_vec[locus]:.5f}\t\
-                            {Tam_24[sim]:.5f}\t{M24_vec[locus]:.5f}\t{M42_vec[locus]:.5f}\t\
-                            {Tam_12[sim]:.5f}\t{M12_vec[locus]:.5f}\t{M21_vec[locus]:.5f}\t\
-                            {Tam_23[sim]:.5f}\t{M23_vec[locus]:.5f}\t{M32_vec[locus]:.5f}\t\
-                            {Tam_14[sim]:.5f}\t{M14_vec[locus]:.5f}\t{M41_vec[locus]:.5f}\t\
-                            {Tam_34[sim]:.5f}\t{M34_vec[locus]:.5f}\t{M43_vec[locus]:.5f}\t\
-                            {Tsplit_34[sim]:.5f}\t{Na_34[sim]:.5f}\t\
-                            {Tsplit_24[sim]:.5f}\t{Na_24[sim]:.5f}\t\
-                            {Tsplit[sim]:.5f}\t{Na[sim]}".replace(" ",""))
+                            {Tam_13[sim]:.5f}\t{M13_vec[locus]:.5f}\t{Tam_13[sim]:.5f}\t{M31_vec[locus]:.5f}\t\
+                            {Tam_24[sim]:.5f}\t{M24_vec[locus]:.5f}\t{Tam_24[sim]:.5f}\t{M42_vec[locus]:.5f}\t\
+                            {Tam_12[sim]:.5f}\t{M12_vec[locus]:.5f}\t{Tam_12[sim]:.5f}\t{M21_vec[locus]:.5f}\t\
+                            {Tam_23[sim]:.5f}\t{M23_vec[locus]:.5f}\t{Tam_23[sim]:.5f}\t{M32_vec[locus]:.5f}\t\
+                            {Tam_14[sim]:.5f}\t{M14_vec[locus]:.5f}\t{Tam_14[sim]:.5f}\t{M41_vec[locus]:.5f}\t\
+                            {Tam_34[sim]:.5f}\t{M34_vec[locus]:.5f}\t{Tam_34[sim]:.5f}\t{M43_vec[locus]:.5f}\t\
+                            {Tsplit_34[sim]:.5f}\t{Tsplit_34[sim]:.5f}\t{Na_34[sim]:.5f}\t\
+                            {Tsplit_24[sim]:.5f}\t{Tsplit_24[sim]:.5f}\t{Na_24[sim]:.5f}\t\
+                            {Tsplit[sim]:.5f}\t{Tsplit[sim]:.5f}\t{Na[sim]}".replace(" ",""))
 
             with gzip.open(f"{simulationpath}/priorfile.txt.gz", "wt" ) as outfile:
                 outfile.write(priorfile)
@@ -5755,29 +6140,29 @@ if model == "topo2":
                 for locus in range(nLoci):
                     # msnsam tbs nSIMULATIONS -t tbs -r tbs tbs -I 4 tbs tbs tbs tbs 0 -n 1 tbs -n 2 tbs -n 3 tbs -n 4 tbs -m 1 3 tbs -m 3 1 tbs -m 2 4 tbs -m 4 2 tbs -m 1 2 tbs -m 2 1 tbs -m 2 3 tbs -m 3 2 tbs -m 1 4 tbs -m 4 1 tbs -m 3 4 tbs -m 4 3 tbs -em tbs 3 4 0 -em tbs 4 3 0 -em tbs 3 2 0 -em tbs 2 3 0 -em tbs 3 1 0 -em tbs 1 3 0 -em tbs 2 4 0 -em tbs 4 2 0 -em tbs 2 1 0 -em tbs 1 2 0 -em tbs 4 1 0 -em tbs 1 4 0 -ej tbs 3 4 -en tbs 4 tbs -ej tbs 4 2 -en tbs 2 tbs -ej tbs 2 1 -eN tbs tbs
                     if mutation=='mu': # if mutations are conditionned on mu
-                        print(f"{nsam_tot[locus]:.5f}\t{theta[locus]:.5f}\t{rho[locus]:.5f}\t{L[locus]:.5f}\t{nsamA[locus]:.5f}\t{nsamB[locus]:.5f}\t{nsamC[locus]:.5f}\t{nsamD[locus]:.5f}\t{N1[sim]:.5f}\t\
-                                {N2[sim]:.5f}\t{N3[sim]:.5f}\t{N4[sim]:.5f}\t\
-                                {Tam_13[sim]:.5f}\t{M13[sim]:.5f}\t{M31[sim]:.5f}\t\
-                                {Tam_24[sim]:.5f}\t{M24[sim]:.5f}\t{M42[sim]:.5f}\t\
-                                {Tam_12[sim]:.5f}\t{M12[sim]:.5f}\t{M21[sim]:.5f}\t\
-                                {Tam_23[sim]:.5f}\t{M23[sim]:.5f}\t{M32[sim]:.5f}\t\
-                                {Tam_14[sim]:.5f}\t{M14[sim]:.5f}\t{M41[sim]:.5f}\t\
-                                {Tam_34[sim]:.5f}\t{M34[sim]:.5f}\t{M43[sim]:.5f}\t\
-                                {Tsplit_34[sim]:.5f}\t{Na_34[sim]:.5f}\t\
-                                {Tsplit_24[sim]:.5f}\t{Na_24[sim]:.5f}\t\
-                                {Tsplit[sim]:.5f}\t{Na[sim]}".replace(" ",""))
+                        print(f"{nsam_tot[locus]:.5f}\t{theta[locus]:.5f}\t{rho[locus]:.5f}\t{L[locus]:.5f}\t{nsamA[locus]:.5f}\t{nsamB[locus]:.5f}\t{nsamC[locus]:.5f}\t{nsamD[locus]:.5f}\t\
+                                {N1[sim]:.5f}\t{N2[sim]:.5f}\t{N3[sim]:.5f}\t{N4[sim]:.5f}\t\
+                                {Tam_13[sim]:.5f}\t{M13[sim]:.5f}\t{Tam_13[sim]:.5f}\t{M31[sim]:.5f}\t\
+                                {Tam_24[sim]:.5f}\t{M24[sim]:.5f}\t{Tam_24[sim]:.5f}\t{M42[sim]:.5f}\t\
+                                {Tam_12[sim]:.5f}\t{M12[sim]:.5f}\t{Tam_12[sim]:.5f}\t{M21[sim]:.5f}\t\
+                                {Tam_23[sim]:.5f}\t{M23[sim]:.5f}\t{Tam_23[sim]:.5f}\t{M32[sim]:.5f}\t\
+                                {Tam_14[sim]:.5f}\t{M14[sim]:.5f}\t{Tam_14[sim]:.5f}\t{M41[sim]:.5f}\t\
+                                {Tam_34[sim]:.5f}\t{M34[sim]:.5f}\t{Tam_34[sim]:.5f}\t{M43[sim]:.5f}\t\
+                                {Tsplit_34[sim]:.5f}\t{Tsplit_34[sim]:.5f}\t{Na_34[sim]:.5f}\t\
+                                {Tsplit_24[sim]:.5f}\t{Tsplit_24[sim]:.5f}\t{Na_24[sim]:.5f}\t\
+                                {Tsplit[sim]:.5f}\t{Tsplit[sim]:.5f}\t{Na[sim]}".replace(" ",""))
                     else:
                         print(f"{nsam_tot[locus]:.5f}\t{int(nSNPs[locus]):.5f}\t{rho[locus]:.5f}\t{L[locus]:.5f}\t{nsamA[locus]:.5f}\t{nsamB[locus]:.5f}\t{nsamC[locus]:.5f}\t{nsamD[locus]:.5f}\t\
                                 {N1[sim]:.5f}\t{N2[sim]:.5f}\t{N3[sim]:.5f}\t{N4[sim]:.5f}\t\
-                                {Tam_13[sim]:.5f}\t{M13[sim]:.5f}\t{M31[sim]:.5f}\t\
-                                {Tam_24[sim]:.5f}\t{M24[sim]:.5f}\t{M42[sim]:.5f}\t\
-                                {Tam_12[sim]:.5f}\t{M12[sim]:.5f}\t{M21[sim]:.5f}\t\
-                                {Tam_23[sim]:.5f}\t{M23[sim]:.5f}\t{M32[sim]:.5f}\t\
-                                {Tam_14[sim]:.5f}\t{M14[sim]:.5f}\t{M41[sim]:.5f}\t\
-                                {Tam_34[sim]:.5f}\t{M34[sim]:.5f}\t{M43[sim]:.5f}\t\
-                                {Tsplit_34[sim]:.5f}\t{Na_34[sim]:.5f}\t\
-                                {Tsplit_24[sim]:.5f}\t{Na_24[sim]:.5f}\t\
-                                {Tsplit[sim]:.5f}\t{Na[sim]}".replace(" ",""))
+                                {Tam_13[sim]:.5f}\t{M13[sim]:.5f}\t{Tam_13[sim]:.5f}\t{M31[sim]:.5f}\t\
+                                {Tam_24[sim]:.5f}\t{M24[sim]:.5f}\t{Tam_24[sim]:.5f}\t{M42[sim]:.5f}\t\
+                                {Tam_12[sim]:.5f}\t{M12[sim]:.5f}\t{Tam_12[sim]:.5f}\t{M21[sim]:.5f}\t\
+                                {Tam_23[sim]:.5f}\t{M23[sim]:.5f}\t{Tam_23[sim]:.5f}\t{M32[sim]:.5f}\t\
+                                {Tam_14[sim]:.5f}\t{M14[sim]:.5f}\t{Tam_14[sim]:.5f}\t{M41[sim]:.5f}\t\
+                                {Tam_34[sim]:.5f}\t{M34[sim]:.5f}\t{Tam_34[sim]:.5f}\t{M43[sim]:.5f}\t\
+                                {Tsplit_34[sim]:.5f}\t{Tsplit_34[sim]:.5f}\t{Na_34[sim]:.5f}\t\
+                                {Tsplit_24[sim]:.5f}\t{Tsplit_24[sim]:.5f}\t{Na_24[sim]:.5f}\t\
+                                {Tsplit[sim]:.5f}\t{Tsplit[sim]:.5f}\t{Na[sim]}".replace(" ",""))
 
             with gzip.open(f"{simulationpath}/priorfile.txt.gz", "wt" ) as outfile:
                 outfile.write(priorfile)
@@ -5951,15 +6336,15 @@ if model == "topo2":
                                 {Tbott_2[sim]:.5f}\t{N2_bott_vec[locus]:.5f}\t\
                                 {Tbott_3[sim]:.5f}\t{N3_bott_vec[locus]:.5f}\t\
                                 {Tbott_4[sim]:.5f}\t{N4_bott_vec[locus]:.5f}\t\
-                                {Tam_13[sim]:.5f}\t{M13_vec[locus]:.5f}\t{M31_vec[locus]:.5f}\t\
-                                {Tam_24[sim]:.5f}\t{M24_vec[locus]:.5f}\t{M42_vec[locus]:.5f}\t\
-                                {Tam_12[sim]:.5f}\t{M12_vec[locus]:.5f}\t{M21_vec[locus]:.5f}\t\
-                                {Tam_23[sim]:.5f}\t{M23_vec[locus]:.5f}\t{M32_vec[locus]:.5f}\t\
-                                {Tam_14[sim]:.5f}\t{M14_vec[locus]:.5f}\t{M41_vec[locus]:.5f}\t\
-                                {Tam_34[sim]:.5f}\t{M34_vec[locus]:.5f}\t{M43_vec[locus]:.5f}\t\
-                                {Tsplit_34[sim]:.5f}\t{Na_34_vec[locus]:.5f}\t\
-                                {Tsplit_24[sim]:.5f}\t{Na_24_vec[locus]:.5f}\t\
-                                {Tsplit[sim]:.5f}\t{Na_vec[locus]}".replace(" ",""))
+                                {Tam_13[sim]:.5f}\t{M13_vec[locus]:.5f}\t{Tam_13[sim]:.5f}\t{M31_vec[locus]:.5f}\t\
+                                {Tam_24[sim]:.5f}\t{M24_vec[locus]:.5f}\t{Tam_24[sim]:.5f}\t{M42_vec[locus]:.5f}\t\
+                                {Tam_12[sim]:.5f}\t{M12_vec[locus]:.5f}\t{Tam_12[sim]:.5f}\t{M21_vec[locus]:.5f}\t\
+                                {Tam_23[sim]:.5f}\t{M23_vec[locus]:.5f}\t{Tam_23[sim]:.5f}\t{M32_vec[locus]:.5f}\t\
+                                {Tam_14[sim]:.5f}\t{M14_vec[locus]:.5f}\t{Tam_14[sim]:.5f}\t{M41_vec[locus]:.5f}\t\
+                                {Tam_34[sim]:.5f}\t{M34_vec[locus]:.5f}\t{Tam_34[sim]:.5f}\t{M43_vec[locus]:.5f}\t\
+                                {Tsplit_34[sim]:.5f}\t{Tsplit_34[sim]:.5f}\t{Na_34_vec[locus]:.5f}\t\
+                                {Tsplit_24[sim]:.5f}\t{Tsplit_24[sim]:.5f}\t{Na_24_vec[locus]:.5f}\t\
+                                {Tsplit[sim]:.5f}\t{Tsplit[sim]:.5f}\t{Na_vec[locus]}".replace(" ",""))
                     else:
                         print(f"{nsam_tot[locus]:.5f}\t{int(nSNPs[locus]):.5f}\t{rho[locus]:.5f}\t{L[locus]:.5f}\t{nsamA[locus]:.5f}\t{nsamB[locus]:.5f}\t{nsamC[locus]:.5f}\t{nsamD[locus]:.5f}\t\
                                 {N1_vec[locus]:.5f}\t{N2_vec[locus]:.5f}\t{N3_vec[locus]:.5f}\t{N4_vec[locus]:.5f}\t\
@@ -5967,15 +6352,16 @@ if model == "topo2":
                                 {Tbott_2[sim]:.5f}\t{N2_bott_vec[locus]:.5f}\t\
                                 {Tbott_3[sim]:.5f}\t{N3_bott_vec[locus]:.5f}\t\
                                 {Tbott_4[sim]:.5f}\t{N4_bott_vec[locus]:.5f}\t\
-                                {Tam_13[sim]:.5f}\t{M13_vec[locus]:.5f}\t{M31_vec[locus]:.5f}\t\
-                                {Tam_24[sim]:.5f}\t{M24_vec[locus]:.5f}\t{M42_vec[locus]:.5f}\t\
-                                {Tam_12[sim]:.5f}\t{M12_vec[locus]:.5f}\t{M21_vec[locus]:.5f}\t\
-                                {Tam_23[sim]:.5f}\t{M23_vec[locus]:.5f}\t{M32_vec[locus]:.5f}\t\
-                                {Tam_14[sim]:.5f}\t{M14_vec[locus]:.5f}\t{M41_vec[locus]:.5f}\t\
-                                {Tam_34[sim]:.5f}\t{M34_vec[locus]:.5f}\t{M43_vec[locus]:.5f}\t\
-                                {Tsplit_34[sim]:.5f}\t{Na_34_vec[locus]:.5f}\t\
-                                {Tsplit_24[sim]:.5f}\t{Na_24_vec[locus]:.5f}\t\
-                                {Tsplit[sim]:.5f}\t{Na_vec[locus]}".replace(" ",""))
+                                {Tam_13[sim]:.5f}\t{M13_vec[locus]:.5f}\t{Tam_13[sim]:.5f}\t{M31_vec[locus]:.5f}\t\
+                                {Tam_24[sim]:.5f}\t{M24_vec[locus]:.5f}\t{Tam_24[sim]:.5f}\t{M42_vec[locus]:.5f}\t\
+                                {Tam_12[sim]:.5f}\t{M12_vec[locus]:.5f}\t{Tam_12[sim]:.5f}\t{M21_vec[locus]:.5f}\t\
+                                {Tam_23[sim]:.5f}\t{M23_vec[locus]:.5f}\t{Tam_23[sim]:.5f}\t{M32_vec[locus]:.5f}\t\
+                                {Tam_14[sim]:.5f}\t{M14_vec[locus]:.5f}\t{Tam_14[sim]:.5f}\t{M41_vec[locus]:.5f}\t\
+                                {Tam_34[sim]:.5f}\t{M34_vec[locus]:.5f}\t{Tam_34[sim]:.5f}\t{M43_vec[locus]:.5f}\t\
+                                {Tsplit_34[sim]:.5f}\t{Tsplit_34[sim]:.5f}\t{Na_34_vec[locus]:.5f}\t\
+                                {Tsplit_24[sim]:.5f}\t{Tsplit_24[sim]:.5f}\t{Na_24_vec[locus]:.5f}\t\
+                                {Tsplit[sim]:.5f}\t{Tsplit[sim]:.5f}\t{Na_vec[locus]}".replace(" ",""))
+
             with gzip.open(f"{simulationpath}/priorfile.txt.gz", "wt" ) as outfile:
                 outfile.write(priorfile)
                 outfile.close()
@@ -6016,15 +6402,16 @@ if model == "topo2":
                                 {Tbott_2[sim]:.5f}\t{N2_bott_vec[locus]:.5f}\t\
                                 {Tbott_3[sim]:.5f}\t{N3_bott_vec[locus]:.5f}\t\
                                 {Tbott_4[sim]:.5f}\t{N4_bott_vec[locus]:.5f}\t\
-                                {Tam_13[sim]:.5f}\t{M13[sim]:.5f}\t{M31[sim]:.5f}\t\
-                                {Tam_24[sim]:.5f}\t{M24[sim]:.5f}\t{M42[sim]:.5f}\t\
-                                {Tam_12[sim]:.5f}\t{M12[sim]:.5f}\t{M21[sim]:.5f}\t\
-                                {Tam_23[sim]:.5f}\t{M23[sim]:.5f}\t{M32[sim]:.5f}\t\
-                                {Tam_14[sim]:.5f}\t{M14[sim]:.5f}\t{M41[sim]:.5f}\t\
-                                {Tam_34[sim]:.5f}\t{M34[sim]:.5f}\t{M43[sim]:.5f}\t\
-                                {Tsplit_34[sim]:.5f}\t{Na_34_vec[locus]:.5f}\t\
-                                {Tsplit_24[sim]:.5f}\t{Na_24_vec[locus]:.5f}\t\
-                                {Tsplit[sim]:.5f}\t{Na_vec[locus]}".replace(" ",""))
+                                {Tam_13[sim]:.5f}\t{M13[sim]:.5f}\t{Tam_13[sim]:.5f}\t{M31[sim]:.5f}\t\
+                                {Tam_24[sim]:.5f}\t{M24[sim]:.5f}\t{Tam_24[sim]:.5f}\t{M42[sim]:.5f}\t\
+                                {Tam_12[sim]:.5f}\t{M12[sim]:.5f}\t{Tam_12[sim]:.5f}\t{M21[sim]:.5f}\t\
+                                {Tam_23[sim]:.5f}\t{M23[sim]:.5f}\t{Tam_23[sim]:.5f}\t{M32[sim]:.5f}\t\
+                                {Tam_14[sim]:.5f}\t{M14[sim]:.5f}\t{Tam_14[sim]:.5f}\t{M41[sim]:.5f}\t\
+                                {Tam_34[sim]:.5f}\t{M34[sim]:.5f}\t{Tam_34[sim]:.5f}\t{M43[sim]:.5f}\t\
+                                {Tsplit_34[sim]:.5f}\t{Tsplit_34[sim]:.5f}\t{Na_34_vec[locus]:.5f}\t\
+                                {Tsplit_24[sim]:.5f}\t{Tsplit_24[sim]:.5f}\t{Na_24_vec[locus]:.5f}\t\
+                                {Tsplit[sim]:.5f}\t{Tsplit[sim]:.5f}\t{Na_vec[locus]}".replace(" ",""))
+
                     else:
                         print(f"{nsam_tot[locus]:.5f}\t{int(nSNPs[locus]):.5f}\t{rho[locus]:.5f}\t{L[locus]:.5f}\t{nsamA[locus]:.5f}\t{nsamB[locus]:.5f}\t{nsamC[locus]:.5f}\t{nsamD[locus]:.5f}\t\
                                 {N1_vec[locus]:.5f}\t{N2_vec[locus]:.5f}\t{N3_vec[locus]:.5f}\t{N4_vec[locus]:.5f}\t\
@@ -6032,15 +6419,16 @@ if model == "topo2":
                                 {Tbott_2[sim]:.5f}\t{N2_bott_vec[locus]:.5f}\t\
                                 {Tbott_3[sim]:.5f}\t{N3_bott_vec[locus]:.5f}\t\
                                 {Tbott_4[sim]:.5f}\t{N4_bott_vec[locus]:.5f}\t\
-                                {Tam_13[sim]:.5f}\t{M13[sim]:.5f}\t{M31[sim]:.5f}\t\
-                                {Tam_24[sim]:.5f}\t{M24[sim]:.5f}\t{M42[sim]:.5f}\t\
-                                {Tam_12[sim]:.5f}\t{M12[sim]:.5f}\t{M21[sim]:.5f}\t\
-                                {Tam_23[sim]:.5f}\t{M23[sim]:.5f}\t{M32[sim]:.5f}\t\
-                                {Tam_14[sim]:.5f}\t{M14[sim]:.5f}\t{M41[sim]:.5f}\t\
-                                {Tam_34[sim]:.5f}\t{M34[sim]:.5f}\t{M43[sim]:.5f}\t\
-                                {Tsplit_34[sim]:.5f}\t{Na_34_vec[locus]:.5f}\t\
-                                {Tsplit_24[sim]:.5f}\t{Na_24_vec[locus]:.5f}\t\
-                                {Tsplit[sim]:.5f}\t{Na_vec[locus]}".replace(" ",""))
+                                {Tam_13[sim]:.5f}\t{M13[sim]:.5f}\t{Tam_13[sim]:.5f}\t{M31[sim]:.5f}\t\
+                                {Tam_24[sim]:.5f}\t{M24[sim]:.5f}\t{Tam_24[sim]:.5f}\t{M42[sim]:.5f}\t\
+                                {Tam_12[sim]:.5f}\t{M12[sim]:.5f}\t{Tam_12[sim]:.5f}\t{M21[sim]:.5f}\t\
+                                {Tam_23[sim]:.5f}\t{M23[sim]:.5f}\t{Tam_23[sim]:.5f}\t{M32[sim]:.5f}\t\
+                                {Tam_14[sim]:.5f}\t{M14[sim]:.5f}\t{Tam_14[sim]:.5f}\t{M41[sim]:.5f}\t\
+                                {Tam_34[sim]:.5f}\t{M34[sim]:.5f}\t{Tam_34[sim]:.5f}\t{M43[sim]:.5f}\t\
+                                {Tsplit_34[sim]:.5f}\t{Tsplit_34[sim]:.5f}\t{Na_34_vec[locus]:.5f}\t\
+                                {Tsplit_24[sim]:.5f}\t{Tsplit_24[sim]:.5f}\t{Na_24_vec[locus]:.5f}\t\
+                                {Tsplit[sim]:.5f}\t{Tsplit[sim]:.5f}\t{Na_vec[locus]}".replace(" ",""))
+
                     with gzip.open(f"{simulationpath}/priorfile.txt.gz", "wt" ) as outfile:
                         outfile.write(priorfile)
                         outfile.close()
@@ -6195,15 +6583,15 @@ if model == "topo2":
                                 {Tbott_2[sim]:.5f}\t{N2_bott[sim]:.5f}\t\
                                 {Tbott_3[sim]:.5f}\t{N3_bott[sim]:.5f}\t\
                                 {Tbott_4[sim]:.5f}\t{N4_bott[sim]:.5f}\t\
-                                {Tam_13[sim]:.5f}\t{M13_vec[locus]:.5f}\t{M31_vec[locus]:.5f}\t\
-                                {Tam_24[sim]:.5f}\t{M24_vec[locus]:.5f}\t{M42_vec[locus]:.5f}\t\
-                                {Tam_12[sim]:.5f}\t{M12_vec[locus]:.5f}\t{M21_vec[locus]:.5f}\t\
-                                {Tam_23[sim]:.5f}\t{M23_vec[locus]:.5f}\t{M32_vec[locus]:.5f}\t\
-                                {Tam_14[sim]:.5f}\t{M14_vec[locus]:.5f}\t{M41_vec[locus]:.5f}\t\
-                                {Tam_34[sim]:.5f}\t{M34_vec[locus]:.5f}\t{M43_vec[locus]:.5f}\t\
-                                {Tsplit_34[sim]:.5f}\t{Na_34[sim]:.5f}\t\
-                                {Tsplit_24[sim]:.5f}\t{Na_24[sim]:.5f}\t\
-                                {Tsplit[sim]:.5f}\t{Na[sim]}".replace(" ",""))
+                                {Tam_13[sim]:.5f}\t{M13_vec[locus]:.5f}\t{Tam_13[sim]:.5f}\t{M31_vec[locus]:.5f}\t\
+                                {Tam_24[sim]:.5f}\t{M24_vec[locus]:.5f}\t{Tam_24[sim]:.5f}\t{M42_vec[locus]:.5f}\t\
+                                {Tam_12[sim]:.5f}\t{M12_vec[locus]:.5f}\t{Tam_12[sim]:.5f}\t{M21_vec[locus]:.5f}\t\
+                                {Tam_23[sim]:.5f}\t{M23_vec[locus]:.5f}\t{Tam_23[sim]:.5f}\t{M32_vec[locus]:.5f}\t\
+                                {Tam_14[sim]:.5f}\t{M14_vec[locus]:.5f}\t{Tam_14[sim]:.5f}\t{M41_vec[locus]:.5f}\t\
+                                {Tam_34[sim]:.5f}\t{M34_vec[locus]:.5f}\t{Tam_34[sim]:.5f}\t{M43_vec[locus]:.5f}\t\
+                                {Tsplit_34[sim]:.5f}\t{Tsplit_34[sim]:.5f}\t{Na_34[sim]:.5f}\t\
+                                {Tsplit_24[sim]:.5f}\t{Tsplit_24[sim]:.5f}\t{Na_24[sim]:.5f}\t\
+                                {Tsplit[sim]:.5f}\t{Tsplit[sim]:.5f}\t{Na[sim]}".replace(" ",""))
                     else:
                         print(f"{nsam_tot[locus]:.5f}\t{int(nSNPs[locus]):.5f}\t{rho[locus]:.5f}\t{L[locus]:.5f}\t{nsamA[locus]:.5f}\t{nsamB[locus]:.5f}\t{nsamC[locus]:.5f}\t{nsamD[locus]:.5f}\t\
                                 {N1[sim]:.5f}\t{N2[sim]:.5f}\t{N3[sim]:.5f}\t{N4[sim]:.5f}\t\
@@ -6211,15 +6599,16 @@ if model == "topo2":
                                 {Tbott_2[sim]:.5f}\t{N2_bott[sim]:.5f}\t\
                                 {Tbott_3[sim]:.5f}\t{N3_bott[sim]:.5f}\t\
                                 {Tbott_4[sim]:.5f}\t{N4_bott[sim]:.5f}\t\
-                                {Tam_13[sim]:.5f}\t{M13_vec[locus]:.5f}\t{M31_vec[locus]:.5f}\t\
-                                {Tam_24[sim]:.5f}\t{M24_vec[locus]:.5f}\t{M42_vec[locus]:.5f}\t\
-                                {Tam_12[sim]:.5f}\t{M12_vec[locus]:.5f}\t{M21_vec[locus]:.5f}\t\
-                                {Tam_23[sim]:.5f}\t{M23_vec[locus]:.5f}\t{M32_vec[locus]:.5f}\t\
-                                {Tam_14[sim]:.5f}\t{M14_vec[locus]:.5f}\t{M41_vec[locus]:.5f}\t\
-                                {Tam_34[sim]:.5f}\t{M34_vec[locus]:.5f}\t{M43_vec[locus]:.5f}\t\
-                                {Tsplit_34[sim]:.5f}\t{Na_34[sim]:.5f}\t\
-                                {Tsplit_24[sim]:.5f}\t{Na_24[sim]:.5f}\t\
-                                {Tsplit[sim]:.5f}\t{Na[sim]}".replace(" ",""))
+                                {Tam_13[sim]:.5f}\t{M13_vec[locus]:.5f}\t{Tam_13[sim]:.5f}\t{M31_vec[locus]:.5f}\t\
+                                {Tam_24[sim]:.5f}\t{M24_vec[locus]:.5f}\t{Tam_24[sim]:.5f}\t{M42_vec[locus]:.5f}\t\
+                                {Tam_12[sim]:.5f}\t{M12_vec[locus]:.5f}\t{Tam_12[sim]:.5f}\t{M21_vec[locus]:.5f}\t\
+                                {Tam_23[sim]:.5f}\t{M23_vec[locus]:.5f}\t{Tam_23[sim]:.5f}\t{M32_vec[locus]:.5f}\t\
+                                {Tam_14[sim]:.5f}\t{M14_vec[locus]:.5f}\t{Tam_14[sim]:.5f}\t{M41_vec[locus]:.5f}\t\
+                                {Tam_34[sim]:.5f}\t{M34_vec[locus]:.5f}\t{Tam_34[sim]:.5f}\t{M43_vec[locus]:.5f}\t\
+                                {Tsplit_34[sim]:.5f}\t{Tsplit_34[sim]:.5f}\t{Na_34[sim]:.5f}\t\
+                                {Tsplit_24[sim]:.5f}\t{Tsplit_24[sim]:.5f}\t{Na_24[sim]:.5f}\t\
+                                {Tsplit[sim]:.5f}\t{Tsplit[sim]:.5f}\t{Na[sim]}".replace(" ",""))
+
             with gzip.open(f"{simulationpath}/priorfile.txt.gz", "wt" ) as outfile:
                 outfile.write(priorfile)
                 outfile.close()
@@ -6246,15 +6635,15 @@ if model == "topo2":
                                 {Tbott_2[sim]:.5f}\t{N2_bott[sim]:.5f}\t\
                                 {Tbott_3[sim]:.5f}\t{N3_bott[sim]:.5f}\t\
                                 {Tbott_4[sim]:.5f}\t{N4_bott[sim]:.5f}\t\
-                                {Tam_13[sim]:.5f}\t{M13[sim]:.5f}\t{M31[sim]:.5f}\t\
-                                {Tam_24[sim]:.5f}\t{M24[sim]:.5f}\t{M42[sim]:.5f}\t\
-                                {Tam_12[sim]:.5f}\t{M12[sim]:.5f}\t{M21[sim]:.5f}\t\
-                                {Tam_23[sim]:.5f}\t{M23[sim]:.5f}\t{M32[sim]:.5f}\t\
-                                {Tam_14[sim]:.5f}\t{M14[sim]:.5f}\t{M41[sim]:.5f}\t\
-                                {Tam_34[sim]:.5f}\t{M34[sim]:.5f}\t{M43[sim]:.5f}\t\
-                                {Tsplit_34[sim]:.5f}\t{Na_34[sim]:.5f}\t\
-                                {Tsplit_24[sim]:.5f}\t{Na_24[sim]:.5f}\t\
-                                {Tsplit[sim]:.5f}\t{Na[sim]}".replace(" ",""))
+                                {Tam_13[sim]:.5f}\t{M13[sim]:.5f}\t{Tam_13[sim]:.5f}\t{M31[sim]:.5f}\t\
+                                {Tam_24[sim]:.5f}\t{M24[sim]:.5f}\t{Tam_24[sim]:.5f}\t{M42[sim]:.5f}\t\
+                                {Tam_12[sim]:.5f}\t{M12[sim]:.5f}\t{Tam_12[sim]:.5f}\t{M21[sim]:.5f}\t\
+                                {Tam_23[sim]:.5f}\t{M23[sim]:.5f}\t{Tam_23[sim]:.5f}\t{M32[sim]:.5f}\t\
+                                {Tam_14[sim]:.5f}\t{M14[sim]:.5f}\t{Tam_14[sim]:.5f}\t{M41[sim]:.5f}\t\
+                                {Tam_34[sim]:.5f}\t{M34[sim]:.5f}\t{Tam_34[sim]:.5f}\t{M43[sim]:.5f}\t\
+                                {Tsplit_34[sim]:.5f}\t{Tsplit_34[sim]:.5f}\t{Na_34[sim]:.5f}\t\
+                                {Tsplit_24[sim]:.5f}\t{Tsplit_24[sim]:.5f}\t{Na_24[sim]:.5f}\t\
+                                {Tsplit[sim]:.5f}\t{Tsplit[sim]:.5f}\t{Na[sim]}".replace(" ",""))
                     else:
                         print(f"{nsam_tot[locus]:.5f}\t{int(nSNPs[locus]):.5f}\t{rho[locus]:.5f}\t{L[locus]:.5f}\t{nsamA[locus]:.5f}\t{nsamB[locus]:.5f}\t{nsamC[locus]:.5f}\t{nsamD[locus]:.5f}\t\
                                 {N1[sim]:.5f}\t{N2[sim]:.5f}\t{N3[sim]:.5f}\t{N4[sim]:.5f}\t\
@@ -6262,25 +6651,25 @@ if model == "topo2":
                                 {Tbott_2[sim]:.5f}\t{N2_bott[sim]:.5f}\t\
                                 {Tbott_3[sim]:.5f}\t{N3_bott[sim]:.5f}\t\
                                 {Tbott_4[sim]:.5f}\t{N4_bott[sim]:.5f}\t\
-                                {Tam_13[sim]:.5f}\t{M13[sim]:.5f}\t{M31[sim]:.5f}\t\
-                                {Tam_24[sim]:.5f}\t{M24[sim]:.5f}\t{M42[sim]:.5f}\t\
-                                {Tam_12[sim]:.5f}\t{M12[sim]:.5f}\t{M21[sim]:.5f}\t\
-                                {Tam_23[sim]:.5f}\t{M23[sim]:.5f}\t{M32[sim]:.5f}\t\
-                                {Tam_14[sim]:.5f}\t{M14[sim]:.5f}\t{M41[sim]:.5f}\t\
-                                {Tam_34[sim]:.5f}\t{M34[sim]:.5f}\t{M43[sim]:.5f}\t\
-                                {Tsplit_34[sim]:.5f}\t{Na_34[sim]:.5f}\t\
-                                {Tsplit_24[sim]:.5f}\t{Na_24[sim]:.5f}\t\
-                                {Tsplit[sim]:.5f}\t{Na[sim]}".replace(" ",""))
+                                {Tam_13[sim]:.5f}\t{M13[sim]:.5f}\t{Tam_13[sim]:.5f}\t{M31[sim]:.5f}\t\
+                                {Tam_24[sim]:.5f}\t{M24[sim]:.5f}\t{Tam_24[sim]:.5f}\t{M42[sim]:.5f}\t\
+                                {Tam_12[sim]:.5f}\t{M12[sim]:.5f}\t{Tam_12[sim]:.5f}\t{M21[sim]:.5f}\t\
+                                {Tam_23[sim]:.5f}\t{M23[sim]:.5f}\t{Tam_23[sim]:.5f}\t{M32[sim]:.5f}\t\
+                                {Tam_14[sim]:.5f}\t{M14[sim]:.5f}\t{Tam_14[sim]:.5f}\t{M41[sim]:.5f}\t\
+                                {Tam_34[sim]:.5f}\t{M34[sim]:.5f}\t{Tam_34[sim]:.5f}\t{M43[sim]:.5f}\t\
+                                {Tsplit_34[sim]:.5f}\t{Tsplit_34[sim]:.5f}\t{Na_34[sim]:.5f}\t\
+                                {Tsplit_24[sim]:.5f}\t{Tsplit_24[sim]:.5f}\t{Na_24[sim]:.5f}\t\
+                                {Tsplit[sim]:.5f}\t{Tsplit[sim]:.5f}\t{Na[sim]}".replace(" ",""))
             with gzip.open(f"{simulationpath}/priorfile.txt.gz", "wt" ) as outfile:
                 outfile.write(priorfile)
                 outfile.close()
 
-################################################################################
+
 #------------------------------------------------------------------------------
 #                    IM MODEL - TOPO2 - CONSTANT ET BOTT
 #------------------------------------------------------------------------------
 
-if model == "topo2":
+if topology == "topo2":
     if bott == 'N' and model == 'IM':
         if Ne == '2N' and MigType == '2M':
 
@@ -6438,19 +6827,28 @@ if model == "topo2":
                     if mutation=='mu': # if mutations are conditionned on mu
                         print(f"{nsam_tot[locus]:.5f}\t{theta[locus]:.5f}\t{rho[locus]:.5f}\t{L[locus]:.5f}\t{nsamA[locus]:.5f}\t{nsamB[locus]:.5f}\t{nsamC[locus]:.5f}\t{nsamD[locus]:.5f}\t\
                                 {N1_vec[locus]:.5f}\t{N2_vec[locus]:.5f}\t{N3_vec[locus]:.5f}\t{N4_vec[locus]:.5f}\t\
-                                {M13_vec[locus]:.5f}\t{M31_vec[locus]:.5f}\t{M24_vec[locus]:.5f}\t{M42_vec[locus]:.5f}\t{M12_vec[locus]:.5f}\t{M21_vec[locus]:.5f}\t\
-                                {M23_vec[locus]:.5f}\t{M32_vec[locus]:.5f}\t{M14_vec[locus]:.5f}\t{M41_vec[locus]:.5f}\t{M34_vec[locus]:.5f}\t{M43_vec[locus]:.5f}\t\
-                                {Tsplit_34[sim]:.5f}\t{Na_34_vec[locus]:.5f}\t\
-                                {Tsplit_24[sim]:.5f}\t{Na_24_vec[locus]:.5f}\t\
-                                {Tsplit[sim]:.5f}\t{Na_vec[locus]}".replace(" ",""))
+                                {M13_vec[locus]:.5f}\t{M31_vec[locus]:.5f}\t\
+                                {M24_vec[locus]:.5f}\t{M42_vec[locus]:.5f}\t\
+                                {M12_vec[locus]:.5f}\t{M21_vec[locus]:.5f}\t\
+                                {M23_vec[locus]:.5f}\t{M32_vec[locus]:.5f}\t\
+                                {M14_vec[locus]:.5f}\t{M41_vec[locus]:.5f}\t\
+                                {M34_vec[locus]:.5f}\t{M43_vec[locus]:.5f}\t\
+                                {Tsplit_34[sim]:.5f}\t{Tsplit_34[sim]:.5f}\t{Na_34_vec[locus]:.5f}\t\
+                                {Tsplit_24[sim]:.5f}\t{Tsplit_24[sim]:.5f}\t{Na_24_vec[locus]:.5f}\t\
+                                {Tsplit[sim]:.5f}\t{Tsplit[sim]:.5f}\t{Na_vec[locus]}".replace(" ",""))
                     else:
                         print(f"{nsam_tot[locus]:.5f}\t{int(nSNPs[locus]):.5f}\t{rho[locus]:.5f}\t{L[locus]:.5f}\t{nsamA[locus]:.5f}\t{nsamB[locus]:.5f}\t{nsamC[locus]:.5f}\t{nsamD[locus]:.5f}\t\
                                 {N1_vec[locus]:.5f}\t{N2_vec[locus]:.5f}\t{N3_vec[locus]:.5f}\t{N4_vec[locus]:.5f}\t\
-                                {M13_vec[locus]:.5f}\t{M31_vec[locus]:.5f}\t{M24_vec[locus]:.5f}\t{M42_vec[locus]:.5f}\t{M12_vec[locus]:.5f}\t{M21_vec[locus]:.5f}\t\
-                                {M23_vec[locus]:.5f}\t{M32_vec[locus]:.5f}\t{M14_vec[locus]:.5f}\t{M41_vec[locus]:.5f}\t{M34_vec[locus]:.5f}\t{M43_vec[locus]:.5f}\t\
-                                {Tsplit_34[sim]:.5f}\t{Na_34_vec[locus]:.5f}\t\
-                                {Tsplit_24[sim]:.5f}\t{Na_24_vec[locus]:.5f}\t\
-                                {Tsplit[sim]:.5f}\t{Na_vec[locus]}".replace(" ",""))
+                                {M13_vec[locus]:.5f}\t{M31_vec[locus]:.5f}\t\
+                                {M24_vec[locus]:.5f}\t{M42_vec[locus]:.5f}\t\
+                                {M12_vec[locus]:.5f}\t{M21_vec[locus]:.5f}\t\
+                                {M23_vec[locus]:.5f}\t{M32_vec[locus]:.5f}\t\
+                                {M14_vec[locus]:.5f}\t{M41_vec[locus]:.5f}\t\
+                                {M34_vec[locus]:.5f}\t{M43_vec[locus]:.5f}\t\
+                                {Tsplit_34[sim]:.5f}\t{Tsplit_34[sim]:.5f}\t{Na_34_vec[locus]:.5f}\t\
+                                {Tsplit_24[sim]:.5f}\t{Tsplit_24[sim]:.5f}\t{Na_24_vec[locus]:.5f}\t\
+                                {Tsplit[sim]:.5f}\t{Tsplit[sim]:.5f}\t{Na_vec[locus]}".replace(" ",""))
+
             with gzip.open(f"{simulationpath}/priorfile.txt.gz", "wt" ) as outfile:
                 outfile.write(priorfile)
                 outfile.close()
@@ -6481,19 +6879,27 @@ if model == "topo2":
                     if mutation=='mu': # if mutations are conditionned on mu
                         print(f"{nsam_tot[locus]:.5f}\t{theta[locus]:.5f}\t{rho[locus]:.5f}\t{L[locus]:.5f}\t{nsamA[locus]:.5f}\t{nsamB[locus]:.5f}\t{nsamC[locus]:.5f}\t{nsamD[locus]:.5f}\t\
                                 {N1_vec[locus]:.5f}\t{N2_vec[locus]:.5f}\t{N3_vec[locus]:.5f}\t{N4_vec[locus]:.5f}\t\
-                                {M13[sim]:.5f}\t{M31[sim]:.5f}\t{M24[sim]:.5f}\t{M42[sim]:.5f}\t{M12[sim]:.5f}\t{M21[sim]:.5f}\t\
-                                {M23[sim]:.5f}\t{M32[sim]:.5f}\t{M14[sim]:.5f}\t{M41[sim]:.5f}\t{M34[sim]:.5f}\t{M43[sim]:.5f}\t\
-                                {Tsplit_34[sim]:.5f}\t{Na_34_vec[locus]:.5f}\t\
-                                {Tsplit_24[sim]:.5f}\t{Na_24_vec[locus]:.5f}\t\
-                                {Tsplit[sim]:.5f}\t{Na_vec[locus]}".replace(" ",""))
+                                {M13[sim]:.5f}\t{M31[sim]:.5f}\t\
+                                {M24[sim]:.5f}\t{M42[sim]:.5f}\t\
+                                {M12[sim]:.5f}\t{M21[sim]:.5f}\t\
+                                {M23[sim]:.5f}\t{M32[sim]:.5f}\t\
+                                {M14[sim]:.5f}\t{M41[sim]:.5f}\t\
+                                {M34[sim]:.5f}\t{M43[sim]:.5f}\t\
+                                {Tsplit_34[sim]:.5f}\t{Tsplit_34[sim]:.5f}\t{Na_34_vec[locus]:.5f}\t\
+                                {Tsplit_24[sim]:.5f}\t{Tsplit_24[sim]:.5f}\t{Na_24_vec[locus]:.5f}\t\
+                                {Tsplit[sim]:.5f}\t{Tsplit[sim]:.5f}\t{Na_vec[locus]}".replace(" ",""))
                     else:
                         print(f"{nsam_tot[locus]:.5f}\t{int(nSNPs[locus]):.5f}\t{rho[locus]:.5f}\t{L[locus]:.5f}\t{nsamA[locus]:.5f}\t{nsamB[locus]:.5f}\t{nsamC[locus]:.5f}\t{nsamD[locus]:.5f}\t\
                                 {N1_vec[locus]:.5f}\t{N2_vec[locus]:.5f}\t{N3_vec[locus]:.5f}\t{N4_vec[locus]:.5f}\t\
-                                {M13[sim]:.5f}\t{M31[sim]:.5f}\t{M24[sim]:.5f}\t{M42[sim]:.5f}\t{M12[sim]:.5f}\t{M21[sim]:.5f}\t\
-                                {M23[sim]:.5f}\t{M32[sim]:.5f}\t{M14[sim]:.5f}\t{M41[sim]:.5f}\t{M34[sim]:.5f}\t{M43[sim]:.5f}\t\
-                                {Tsplit_34[sim]:.5f}\t{Na_34_vec[locus]:.5f}\t\
-                                {Tsplit_24[sim]:.5f}\t{Na_24_vec[locus]:.5f}\t\
-                                {Tsplit[sim]:.5f}\t{Na_vec[locus]}".replace(" ",""))
+                                {M13[sim]:.5f}\t{M31[sim]:.5f}\t\
+                                {M24[sim]:.5f}\t{M42[sim]:.5f}\t\
+                                {M12[sim]:.5f}\t{M21[sim]:.5f}\t\
+                                {M23[sim]:.5f}\t{M32[sim]:.5f}\t\
+                                {M14[sim]:.5f}\t{M41[sim]:.5f}\t\
+                                {M34[sim]:.5f}\t{M43[sim]:.5f}\t\
+                                {Tsplit_34[sim]:.5f}\t{Tsplit_34[sim]:.5f}\t{Na_34_vec[locus]:.5f}\t\
+                                {Tsplit_24[sim]:.5f}\t{Tsplit_24[sim]:.5f}\t{Na_24_vec[locus]:.5f}\t\
+                                {Tsplit[sim]:.5f}\t{Tsplit[sim]:.5f}\t{Na_vec[locus]}".replace(" ",""))
 
                     with gzip.open(f"{simulationpath}/priorfile.txt.gz", "wt" ) as outfile:
                         outfile.write(priorfile)
@@ -6643,19 +7049,27 @@ if model == "topo2":
                     if mutation=='mu': # if mutations are conditionned on mu
                         print(f"{nsam_tot[locus]:.5f}\t{theta[locus]:.5f}\t{rho[locus]:.5f}\t{L[locus]:.5f}\t{nsamA[locus]:.5f}\t{nsamB[locus]:.5f}\t{nsamC[locus]:.5f}\t{nsamD[locus]:.5f}\t\
                                 {N1[sim]:.5f}\t{N2[sim]:.5f}\t{N3[sim]:.5f}\t{N4[sim]:.5f}\t\
-                                {M13_vec[locus]:.5f}\t{M31_vec[locus]:.5f}\t{M24_vec[locus]:.5f}\t{M42_vec[locus]:.5f}\t{M12_vec[locus]:.5f}\t{M21_vec[locus]:.5f}\t\
-                                {M23_vec[locus]:.5f}\t{M32_vec[locus]:.5f}\t{M14_vec[locus]:.5f}\t{M41_vec[locus]:.5f}\t{M34_vec[locus]:.5f}\t{M43_vec[locus]:.5f}\t\
-                                {Tsplit_34[sim]:.5f}\t{Na_34[sim]:.5f}\t\
-                                {Tsplit_24[sim]:.5f}\t{Na_24[sim]:.5f}\t\
-                                {Tsplit[sim]:.5f}\t{Na[sim]}".replace(" ",""))
+                                {M13_vec[locus]:.5f}\t{M31_vec[locus]:.5f}\t\
+                                {M24_vec[locus]:.5f}\t{M42_vec[locus]:.5f}\t\
+                                {M12_vec[locus]:.5f}\t{M21_vec[locus]:.5f}\t\
+                                {M23_vec[locus]:.5f}\t{M32_vec[locus]:.5f}\t\
+                                {M14_vec[locus]:.5f}\t{M41_vec[locus]:.5f}\t\
+                                {M34_vec[locus]:.5f}\t{M43_vec[locus]:.5f}\t\
+                                {Tsplit_34[sim]:.5f}\t{Tsplit_34[sim]:.5f}\t{Na_34[sim]:.5f}\t\
+                                {Tsplit_24[sim]:.5f}\t{Tsplit_24[sim]:.5f}\t{Na_24[sim]:.5f}\t\
+                                {Tsplit[sim]:.5f}\t{Tsplit[sim]:.5f}\t{Na[sim]}".replace(" ",""))
                     else:
                         print(f"{nsam_tot[locus]:.5f}\t{int(nSNPs[locus]):.5f}\t{rho[locus]:.5f}\t{L[locus]:.5f}\t{nsamA[locus]:.5f}\t{nsamB[locus]:.5f}\t{nsamC[locus]:.5f}\t{nsamD[locus]:.5f}\t\
                                 {N1[sim]:.5f}\t{N2[sim]:.5f}\t{N3[sim]:.5f}\t{N4[sim]:.5f}\t\
-                                {M13_vec[locus]:.5f}\t{M31_vec[locus]:.5f}\t{M24_vec[locus]:.5f}\t{M42_vec[locus]:.5f}\t{M12_vec[locus]:.5f}\t{M21_vec[locus]:.5f}\t\
-                                {M23_vec[locus]:.5f}\t{M32_vec[locus]:.5f}\t{M14_vec[locus]:.5f}\t{M41_vec[locus]:.5f}\t{M34_vec[locus]:.5f}\t{M43_vec[locus]:.5f}\t\
-                                {Tsplit_34[sim]:.5f}\t{Na_34[sim]:.5f}\t\
-                                {Tsplit_24[sim]:.5f}\t{Na_24[sim]:.5f}\t\
-                                {Tsplit[sim]:.5f}\t{Na[sim]}".replace(" ",""))
+                                {M13_vec[locus]:.5f}\t{M31_vec[locus]:.5f}\t\
+                                {M24_vec[locus]:.5f}\t{M42_vec[locus]:.5f}\t\
+                                {M12_vec[locus]:.5f}\t{M21_vec[locus]:.5f}\t\
+                                {M23_vec[locus]:.5f}\t{M32_vec[locus]:.5f}\t\
+                                {M14_vec[locus]:.5f}\t{M41_vec[locus]:.5f}\t\
+                                {M34_vec[locus]:.5f}\t{M43_vec[locus]:.5f}\t\
+                                {Tsplit_34[sim]:.5f}\t{Tsplit_34[sim]:.5f}\t{Na_34[sim]:.5f}\t\
+                                {Tsplit_24[sim]:.5f}\t{Tsplit_24[sim]:.5f}\t{Na_24[sim]:.5f}\t\
+                                {Tsplit[sim]:.5f}\t{Tsplit[sim]:.5f}\t{Na[sim]}".replace(" ",""))
 
             with gzip.open(f"{simulationpath}/priorfile.txt.gz", "wt" ) as outfile:
                 outfile.write(priorfile)
@@ -6684,9 +7098,9 @@ if model == "topo2":
                                 {M23[sim]:.5f}\t{M32[sim]:.5f}\t\
                                 {M14[sim]:.5f}\t{M41[sim]:.5f}\t\
                                 {M34[sim]:.5f}\t{M43[sim]:.5f}\t\
-                                {Tsplit_34[sim]:.5f}\t{Na_34[sim]:.5f}\t\
-                                {Tsplit_24[sim]:.5f}\t{Na_24[sim]:.5f}\t\
-                                {Tsplit[sim]:.5f}\t{Na[sim]}".replace(" ",""))
+                                {Tsplit_34[sim]:.5f}\t{Tsplit_34[sim]:.5f}\t{Na_34[sim]:.5f}\t\
+                                {Tsplit_24[sim]:.5f}\t{Tsplit_24[sim]:.5f}\t{Na_24[sim]:.5f}\t\
+                                {Tsplit[sim]:.5f}\t{Tsplit[sim]:.5f}\t{Na[sim]}".replace(" ",""))
                     else:
                         print(f"{nsam_tot[locus]:.5f}\t{int(nSNPs[locus]):.5f}\t{rho[locus]:.5f}\t{L[locus]:.5f}\t{nsamA[locus]:.5f}\t{nsamB[locus]:.5f}\t{nsamC[locus]:.5f}\t{nsamD[locus]:.5f}\t\
                                 {N1[sim]:.5f}\t{N2[sim]:.5f}\t{N3[sim]:.5f}\t{N4[sim]:.5f}\t\
@@ -6696,9 +7110,9 @@ if model == "topo2":
                                 {M23[sim]:.5f}\t{M32[sim]:.5f}\t\
                                 {M14[sim]:.5f}\t{M41[sim]:.5f}\t\
                                 {M34[sim]:.5f}\t{M43[sim]:.5f}\t\
-                                {Tsplit_34[sim]:.5f}\t{Na_34[sim]:.5f}\t\
-                                {Tsplit_24[sim]:.5f}\t{Na_24[sim]:.5f}\t\
-                                {Tsplit[sim]:.5f}\t{Na[sim]}".replace(" ",""))
+                                {Tsplit_34[sim]:.5f}\t{Tsplit_34[sim]:.5f}\t{Na_34[sim]:.5f}\t\
+                                {Tsplit_24[sim]:.5f}\t{Tsplit_24[sim]:.5f}\t{Na_24[sim]:.5f}\t\
+                                {Tsplit[sim]:.5f}\t{Tsplit[sim]:.5f}\t{Na[sim]}".replace(" ",""))
             with gzip.open(f"{simulationpath}/priorfile.txt.gz", "wt" ) as outfile:
                 outfile.write(priorfile)
                 outfile.close()
@@ -6876,9 +7290,9 @@ if model == "topo2":
                                 {Tbott_2[sim]:.5f}\t{N2_bott_vec[locus]:.5f}\t\
                                 {Tbott_3[sim]:.5f}\t{N3_bott_vec[locus]:.5f}\t\
                                 {Tbott_4[sim]:.5f}\t{N4_bott_vec[locus]:.5f}\t\
-                                {Tsplit_34[sim]:.5f}\t{Na_34_vec[locus]:.5f}\t\
-                                {Tsplit_24[sim]:.5f}\t{Na_24_vec[locus]:.5f}\t\
-                                {Tsplit[sim]:.5f}\t{Na_vec[locus]}".replace(" ",""))
+                                {Tsplit_34[sim]:.5f}\t{Tsplit_34[sim]:.5f}\t{Na_34_vec[locus]:.5f}\t\
+                                {Tsplit_24[sim]:.5f}\t{Tsplit_24[sim]:.5f}\t{Na_24_vec[locus]:.5f}\t\
+                                {Tsplit[sim]:.5f}\t{Tsplit[sim]:.5f}\t{Na_vec[locus]}".replace(" ",""))
                     else:
                         print(f"{nsam_tot[locus]:.5f}\t{int(nSNPs[locus]):.5f}\t{rho[locus]:.5f}\t{L[locus]:.5f}\t{nsamA[locus]:.5f}\t{nsamB[locus]:.5f}\t{nsamC[locus]:.5f}\t{nsamD[locus]:.5f}\t\
                                 {N1_vec[locus]:.5f}\t{N2_vec[locus]:.5f}\t{N3_vec[locus]:.5f}\t{N4_vec[locus]:.5f}\t\
@@ -6892,9 +7306,10 @@ if model == "topo2":
                                 {Tbott_2[sim]:.5f}\t{N2_bott_vec[locus]:.5f}\t\
                                 {Tbott_3[sim]:.5f}\t{N3_bott_vec[locus]:.5f}\t\
                                 {Tbott_4[sim]:.5f}\t{N4_bott_vec[locus]:.5f}\t\
-                                {Tsplit_34[sim]:.5f}\t{Na_34_vec[locus]:.5f}\t\
-                                {Tsplit_24[sim]:.5f}\t{Na_24_vec[locus]:.5f}\t\
-                                {Tsplit[sim]:.5f}\t{Na_vec[locus]}".replace(" ",""))
+                                {Tsplit_34[sim]:.5f}\t{Tsplit_34[sim]:.5f}\t{Na_34_vec[locus]:.5f}\t\
+                                {Tsplit_24[sim]:.5f}\t{Tsplit_24[sim]:.5f}\t{Na_24_vec[locus]:.5f}\t\
+                                {Tsplit[sim]:.5f}\t{Tsplit[sim]:.5f}\t{Na_vec[locus]}".replace(" ",""))
+
             with gzip.open(f"{simulationpath}/priorfile.txt.gz", "wt" ) as outfile:
                 outfile.write(priorfile)
                 outfile.close()
@@ -6930,27 +7345,35 @@ if model == "topo2":
                     if mutation=='mu': # if mutations are conditionned on mu
                         print(f"{nsam_tot[locus]:.5f}\t{theta[locus]:.5f}\t{rho[locus]:.5f}\t{L[locus]:.5f}\t{nsamA[locus]:.5f}\t{nsamB[locus]:.5f}\t{nsamC[locus]:.5f}\t{nsamD[locus]:.5f}\t\
                                 {N1_vec[locus]:.5f}\t{N2_vec[locus]:.5f}\t{N3_vec[locus]:.5f}\t{N4_vec[locus]:.5f}\t\
-                                {M13[sim]:.5f}\t{M31[sim]:.5f}\t{M24[sim]:.5f}\t{M42[sim]:.5f}\t{M12[sim]:.5f}\t{M21[sim]:.5f}\t\
-                                {M23[sim]:.5f}\t{M32[sim]:.5f}\t{M14[sim]:.5f}\t{M41[sim]:.5f}\t{M34[sim]:.5f}\t{M43[sim]:.5f}\t\
+                                {M13[sim]:.5f}\t{M31[sim]:.5f}\t\
+                                {M24[sim]:.5f}\t{M42[sim]:.5f}\t\
+                                {M12[sim]:.5f}\t{M21[sim]:.5f}\t\
+                                {M23[sim]:.5f}\t{M32[sim]:.5f}\t\
+                                {M14[sim]:.5f}\t{M41[sim]:.5f}\t\
+                                {M34[sim]:.5f}\t{M43[sim]:.5f}\t\
                                 {Tbott_1[sim]:.5f}\t{N1_bott_vec[locus]:.5f}\t\
                                 {Tbott_2[sim]:.5f}\t{N2_bott_vec[locus]:.5f}\t\
                                 {Tbott_3[sim]:.5f}\t{N3_bott_vec[locus]:.5f}\t\
                                 {Tbott_4[sim]:.5f}\t{N4_bott_vec[locus]:.5f}\t\
-                                {Tsplit_34[sim]:.5f}\t{Na_34_vec[locus]:.5f}\t\
-                                {Tsplit_24[sim]:.5f}\t{Na_24_vec[locus]:.5f}\t\
-                                {Tsplit[sim]:.5f}\t{Na_vec[locus]}".replace(" ",""))
+                                {Tsplit_34[sim]:.5f}\t{Tsplit_34[sim]:.5f}\t{Na_34_vec[locus]:.5f}\t\
+                                {Tsplit_24[sim]:.5f}\t{Tsplit_24[sim]:.5f}\t{Na_24_vec[locus]:.5f}\t\
+                                {Tsplit[sim]:.5f}\t{Tsplit[sim]:.5f}\t{Na_vec[locus]}".replace(" ",""))
                     else:
                         print(f"{nsam_tot[locus]:.5f}\t{int(nSNPs[locus]):.5f}\t{rho[locus]:.5f}\t{L[locus]:.5f}\t{nsamA[locus]:.5f}\t{nsamB[locus]:.5f}\t{nsamC[locus]:.5f}\t{nsamD[locus]:.5f}\t\
                                 {N1_vec[locus]:.5f}\t{N2_vec[locus]:.5f}\t{N3_vec[locus]:.5f}\t{N4_vec[locus]:.5f}\t\
-                                {M13[sim]:.5f}\t{M31[sim]:.5f}\t{M24[sim]:.5f}\t{M42[sim]:.5f}\t{M12[sim]:.5f}\t{M21[sim]:.5f}\t\
-                                {M23[sim]:.5f}\t{M32[sim]:.5f}\t{M14[sim]:.5f}\t{M41[sim]:.5f}\t{M34[sim]:.5f}\t{M43[sim]:.5f}\t\
+                                {M13[sim]:.5f}\t{M31[sim]:.5f}\t\
+                                {M24[sim]:.5f}\t{M42[sim]:.5f}\t\
+                                {M12[sim]:.5f}\t{M21[sim]:.5f}\t\
+                                {M23[sim]:.5f}\t{M32[sim]:.5f}\t\
+                                {M14[sim]:.5f}\t{M41[sim]:.5f}\t\
+                                {M34[sim]:.5f}\t{M43[sim]:.5f}\t\
                                 {Tbott_1[sim]:.5f}\t{N1_bott_vec[locus]:.5f}\t\
                                 {Tbott_2[sim]:.5f}\t{N2_bott_vec[locus]:.5f}\t\
                                 {Tbott_3[sim]:.5f}\t{N3_bott_vec[locus]:.5f}\t\
                                 {Tbott_4[sim]:.5f}\t{N4_bott_vec[locus]:.5f}\t\
-                                {Tsplit_34[sim]:.5f}\t{Na_34_vec[locus]:.5f}\t\
-                                {Tsplit_24[sim]:.5f}\t{Na_24_vec[locus]:.5f}\t\
-                                {Tsplit[sim]:.5f}\t{Na_vec[locus]}".replace(" ",""))
+                                {Tsplit_34[sim]:.5f}\t{Tsplit_34[sim]:.5f}\t{Na_34_vec[locus]:.5f}\t\
+                                {Tsplit_24[sim]:.5f}\t{Tsplit_24[sim]:.5f}\t{Na_24_vec[locus]:.5f}\t\
+                                {Tsplit[sim]:.5f}\t{Tsplit[sim]:.5f}\t{Na_vec[locus]}".replace(" ",""))
                     with gzip.open(f"{simulationpath}/priorfile.txt.gz", "wt" ) as outfile:
                         outfile.write(priorfile)
                         outfile.close()
@@ -7100,27 +7523,35 @@ if model == "topo2":
                     if mutation=='mu': # if mutations are conditionned on mu
                         print(f"{nsam_tot[locus]:.5f}\t{theta[locus]:.5f}\t{rho[locus]:.5f}\t{L[locus]:.5f}\t{nsamA[locus]:.5f}\t{nsamB[locus]:.5f}\t{nsamC[locus]:.5f}\t{nsamD[locus]:.5f}\t\
                                 {N1[sim]:.5f}\t{N2[sim]:.5f}\t{N3[sim]:.5f}\t{N4[sim]:.5f}\t\
-                                {M13_vec[locus]:.5f}\t{M31_vec[locus]:.5f}\t{M24_vec[locus]:.5f}\t{M42_vec[locus]:.5f}\t{M12_vec[locus]:.5f}\t{M21_vec[locus]:.5f}\t\
-                                {M23_vec[locus]:.5f}\t{M32_vec[locus]:.5f}\t{M14_vec[locus]:.5f}\t{M41_vec[locus]:.5f}\t{M34_vec[locus]:.5f}\t{M43_vec[locus]:.5f}\t\
+                                {M13_vec[locus]:.5f}\t{M31_vec[locus]:.5f}\t\
+                                {M24_vec[locus]:.5f}\t{M42_vec[locus]:.5f}\t\
+                                {M12_vec[locus]:.5f}\t{M21_vec[locus]:.5f}\t\
+                                {M23_vec[locus]:.5f}\t{M32_vec[locus]:.5f}\t\
+                                {M14_vec[locus]:.5f}\t{M41_vec[locus]:.5f}\t\
+                                {M34_vec[locus]:.5f}\t{M43_vec[locus]:.5f}\t\
                                 {Tbott_1[sim]:.5f}\t{N1_bott[sim]:.5f}\t\
                                 {Tbott_2[sim]:.5f}\t{N2_bott[sim]:.5f}\t\
                                 {Tbott_3[sim]:.5f}\t{N3_bott[sim]:.5f}\t\
                                 {Tbott_4[sim]:.5f}\t{N4_bott[sim]:.5f}\t\
-                                {Tsplit_34[sim]:.5f}\t{Na_34[sim]:.5f}\t\
-                                {Tsplit_24[sim]:.5f}\t{Na_24[sim]:.5f}\t\
-                                {Tsplit[sim]:.5f}\t{Na[sim]}".replace(" ",""))
+                                {Tsplit_34[sim]:.5f}\t{Tsplit_34[sim]:.5f}\t{Na_34[sim]:.5f}\t\
+                                {Tsplit_24[sim]:.5f}\t{Tsplit_24[sim]:.5f}\t{Na_24[sim]:.5f}\t\
+                                {Tsplit[sim]:.5f}\t{Tsplit[sim]:.5f}\t{Na[sim]}".replace(" ",""))
                     else:
                         print(f"{nsam_tot[locus]:.5f}\t{int(nSNPs[locus]):.5f}\t{rho[locus]:.5f}\t{L[locus]:.5f}\t{nsamA[locus]:.5f}\t{nsamB[locus]:.5f}\t{nsamC[locus]:.5f}\t{nsamD[locus]:.5f}\t\
                                 {N1[sim]:.5f}\t{N2[sim]:.5f}\t{N3[sim]:.5f}\t{N4[sim]:.5f}\t\
-                                {M13_vec[locus]:.5f}\t{M31_vec[locus]:.5f}\t{M24_vec[locus]:.5f}\t{M42_vec[locus]:.5f}\t{M12_vec[locus]:.5f}\t{M21_vec[locus]:.5f}\t\
-                                {M23_vec[locus]:.5f}\t{M32_vec[locus]:.5f}\t{M14_vec[locus]:.5f}\t{M41_vec[locus]:.5f}\t{M34_vec[locus]:.5f}\t{M43_vec[locus]:.5f}\t\
+                                {M13_vec[locus]:.5f}\t{M31_vec[locus]:.5f}\t\
+                                {M24_vec[locus]:.5f}\t{M42_vec[locus]:.5f}\t\
+                                {M12_vec[locus]:.5f}\t{M21_vec[locus]:.5f}\t\
+                                {M23_vec[locus]:.5f}\t{M32_vec[locus]:.5f}\t\
+                                {M14_vec[locus]:.5f}\t{M41_vec[locus]:.5f}\t\
+                                {M34_vec[locus]:.5f}\t{M43_vec[locus]:.5f}\t\
                                 {Tbott_1[sim]:.5f}\t{N1_bott[sim]:.5f}\t\
                                 {Tbott_2[sim]:.5f}\t{N2_bott[sim]:.5f}\t\
                                 {Tbott_3[sim]:.5f}\t{N3_bott[sim]:.5f}\t\
                                 {Tbott_4[sim]:.5f}\t{N4_bott[sim]:.5f}\t\
-                                {Tsplit_34[sim]:.5f}\t{Na_34[sim]:.5f}\t\
-                                {Tsplit_24[sim]:.5f}\t{Na_24[sim]:.5f}\t\
-                                {Tsplit[sim]:.5f}\t{Na[sim]}".replace(" ",""))
+                                {Tsplit_34[sim]:.5f}\t{Tsplit_34[sim]:.5f}\t{Na_34[sim]:.5f}\t\
+                                {Tsplit_24[sim]:.5f}\t{Tsplit_24[sim]:.5f}\t{Na_24[sim]:.5f}\t\
+                                {Tsplit[sim]:.5f}\t{Tsplit[sim]:.5f}\t{Na[sim]}".replace(" ",""))
             with gzip.open(f"{simulationpath}/priorfile.txt.gz", "wt" ) as outfile:
                 outfile.write(priorfile)
                 outfile.close()
@@ -7142,33 +7573,49 @@ if model == "topo2":
                     if mutation=='mu': # if mutations are conditionned on mu
                         print(f"{nsam_tot[locus]:.5f}\t{theta[locus]:.5f}\t{rho[locus]:.5f}\t{L[locus]:.5f}\t{nsamA[locus]:.5f}\t{nsamB[locus]:.5f}\t{nsamC[locus]:.5f}\t{nsamD[locus]:.5f}\t\
                                 {N1[sim]:.5f}\t{N2[sim]:.5f}\t{N3[sim]:.5f}\t{N4[sim]:.5f}\t\
-                                {M13[sim]:.5f}\t{M31[sim]:.5f}\t{M24[sim]:.5f}\t{M42[sim]:.5f}\t{M12[sim]:.5f}\t{M21[sim]:.5f}\t\
-                                {M23[sim]:.5f}\t{M32[sim]:.5f}\t{M14[sim]:.5f}\t{M41[sim]:.5f}\t{M34[sim]:.5f}\t{M43[sim]:.5f}\t\
+                                {M13[sim]:.5f}\t{M31[sim]:.5f}\t\
+                                {M24[sim]:.5f}\t{M42[sim]:.5f}\t\
+                                {M12[sim]:.5f}\t{M21[sim]:.5f}\t\
+                                {M23[sim]:.5f}\t{M32[sim]:.5f}\t\
+                                {M14[sim]:.5f}\t{M41[sim]:.5f}\t\
+                                {M34[sim]:.5f}\t{M43[sim]:.5f}\t\
                                 {Tbott_1[sim]:.5f}\t{N1_bott[sim]:.5f}\t\
                                 {Tbott_2[sim]:.5f}\t{N2_bott[sim]:.5f}\t\
                                 {Tbott_3[sim]:.5f}\t{N3_bott[sim]:.5f}\t\
                                 {Tbott_4[sim]:.5f}\t{N4_bott[sim]:.5f}\t\
-                                {Tsplit_34[sim]:.5f}\t{Na_34[sim]:.5f}\t\
-                                {Tsplit_24[sim]:.5f}\t{Na_24[sim]:.5f}\t\
-                                {Tsplit[sim]:.5f}\t{Na[sim]}".replace(" ",""))
+                                {Tsplit_34[sim]:.5f}\t{Tsplit_34[sim]:.5f}\t{Na_34[sim]:.5f}\t\
+                                {Tsplit_24[sim]:.5f}\t{Tsplit_24[sim]:.5f}\t{Na_24[sim]:.5f}\t\
+                                {Tsplit[sim]:.5f}\t{Tsplit[sim]:.5f}\t{Na[sim]}".replace(" ",""))
                     else:
                         print(f"{nsam_tot[locus]:.5f}\t{int(nSNPs[locus]):.5f}\t{rho[locus]:.5f}\t{L[locus]:.5f}\t{nsamA[locus]:.5f}\t{nsamB[locus]:.5f}\t{nsamC[locus]:.5f}\t{nsamD[locus]:.5f}\t\
-                                {N1[sim]:.5f}\t{N2[sim]:.5f}\t{N3[sim]:.5f}\t{N4[sim]:.5f}\t{M13[sim]:.5f}\t{M31[sim]:.5f}\t{M24[sim]:.5f}\t{M42[sim]:.5f}\t\
-                                {M12[sim]:.5f}\t{M21[sim]:.5f}\t{M23[sim]:.5f}\t{M32[sim]:.5f}\t{M14[sim]:.5f}\t{M41[sim]:.5f}\t{M34[sim]:.5f}\t{M43[sim]:.5f}\t\
+                                {N1[sim]:.5f}\t{N2[sim]:.5f}\t{N3[sim]:.5f}\t{N4[sim]:.5f}\t\
+                                {M13[sim]:.5f}\t{M31[sim]:.5f}\t\
+                                {M24[sim]:.5f}\t{M42[sim]:.5f}\t\
+                                {M12[sim]:.5f}\t{M21[sim]:.5f}\t\
+                                {M23[sim]:.5f}\t{M32[sim]:.5f}\t\
+                                {M14[sim]:.5f}\t{M41[sim]:.5f}\t\
+                                {M34[sim]:.5f}\t{M43[sim]:.5f}\t\
                                 {Tbott_1[sim]:.5f}\t{N1_bott[sim]:.5f}\t\
                                 {Tbott_2[sim]:.5f}\t{N2_bott[sim]:.5f}\t\
                                 {Tbott_3[sim]:.5f}\t{N3_bott[sim]:.5f}\t\
                                 {Tbott_4[sim]:.5f}\t{N4_bott[sim]:.5f}\t\
-                                {Tsplit_34[sim]:.5f}\t{Na_34[sim]:.5f}\t\
-                                {Tsplit_24[sim]:.5f}\t{Na_24[sim]:.5f}\t\
-                                {Tsplit[sim]:.5f}\t{Na[sim]}".replace(" ",""))
+                                {Tsplit_34[sim]:.5f}\t{Tsplit_34[sim]:.5f}\t{Na_34[sim]:.5f}\t\
+                                {Tsplit_24[sim]:.5f}\t{Tsplit_24[sim]:.5f}\t{Na_24[sim]:.5f}\t\
+                                {Tsplit[sim]:.5f}\t{Tsplit[sim]:.5f}\t{Na[sim]}".replace(" ",""))
             with gzip.open(f"{simulationpath}/priorfile.txt.gz", "wt" ) as outfile:
                 outfile.write(priorfile)
                 outfile.close()
+
+#------------------------------------------------------------------------------
 ################################################################################
+################################################################################
+#
 #                   TOPO 3
+#
 ################################################################################
-if model == "topo3":
+################################################################################
+#------------------------------------------------------------------------------
+if topology == "topo3":
     if bott == 'N' and (model in ('SI' 'SC')):
         if Ne == '2N' and MigType == '2M':
             # msnsam tbs nSIMULATIONS -t tbs -r tbs tbs -I 4 tbs tbs tbs tbs 0 -n 1 tbs -n 2 tbs -n 3 tbs -n 4 tbs -m 1 2 tbs -m 2 1 tbs -m 1 3 tbs -m 3 1 tbs -m 1 4 tbs -m 4 1 tbs -m 2 3 tbs -m 3 2 tbs -m 2 4 tbs -m 4 2 tbs -m 3 4 tbs -m 4 3 tbs -em tbs 1 2 0 -em tbs 2 1 0 -em tbs 1 3 0 -em tbs 3 1 0 -em tbs 1 4 0 -em tbs 4 1 0 -em tbs 2 3 0 -em tbs 3 2 0 -em tbs 2 4 0 -em tbs 4 2 0 -em tbs 3 4 0 -em tbs 4 3 0 -ej tbs 2 1 -en tbs 1 tbs -ej tbs 4 3 -en tbs 3 tbs -ej tbs 3 1 -eN tbs tbs
@@ -7329,21 +7776,39 @@ if model == "topo3":
                     if mutation=='mu':
                         print(f"{nsam_tot[locus]:.5f}\t{theta[locus]:.5f}\t{rho[locus]:.5f}\t{L[locus]:.5f}\t{nsamA[locus]:.5f}\t{nsamB[locus]:.5f}\t{nsamC[locus]:.5f}\t{nsamD[locus]:.5f}\t\
                                 {N1_vec[locus]:.5f}\t{N2_vec[locus]:.5f}\t{N3_vec[locus]:.5f}\t{N4_vec[locus]:.5f}\t\
-                                {M12_vec[locus]:.5f}\t{M21_vec[locus]:.5f}\t{M13_vec[locus]:.5f}\t{M31_vec[locus]:.5f}\t{M14_vec[locus]:.5f}\t{M41_vec[locus]:.5f}\t\
-                                {M23_vec[locus]:.5f}\t{M32_vec[locus]:.5f}\t{M24_vec[locus]:.5f}\t{M42_vec[locus]:.5f}\t{M34_vec[locus]:.5f}\t{M43_vec[locus]:.5f}\t\
-                                {Tsc_12[sim]:.5f}\t{Tsc_13[sim]:.5f}\t{Tsc_14[sim]:.5f}\t{Tsc_23[sim]:.5f}\t{Tsc_24[sim]:.5f}\t{Tsc_34[sim]:.5f}\t\
-                                {Tsplit_12[sim]:.5f}\t{Na_12_vec[locus]:.5f}\t\
-                                {Tsplit_34[sim]:.5f}\t{Na_34_vec[locus]:.5f}\t\
-                                {Tsplit[sim]:.5f}\t{Na_vec[locus]}".replace(" ",""))
+                                {M12_vec[locus]:.5f}\t{M21_vec[locus]:.5f}\t\
+                                {M13_vec[locus]:.5f}\t{M31_vec[locus]:.5f}\t\
+                                {M14_vec[locus]:.5f}\t{M41_vec[locus]:.5f}\t\
+                                {M23_vec[locus]:.5f}\t{M32_vec[locus]:.5f}\t\
+                                {M24_vec[locus]:.5f}\t{M42_vec[locus]:.5f}\t\
+                                {M34_vec[locus]:.5f}\t{M43_vec[locus]:.5f}\t\
+                                {Tsc_12[sim]:.5f}\t{Tsc_12[sim]:.5f}\t\
+                                {Tsc_13[sim]:.5f}\t{Tsc_13[sim]:.5f}\t\
+                                {Tsc_14[sim]:.5f}\t{Tsc_14[sim]:.5f}\t\
+                                {Tsc_23[sim]:.5f}\t{Tsc_23[sim]:.5f}\t\
+                                {Tsc_24[sim]:.5f}\t{Tsc_24[sim]:.5f}\t\
+                                {Tsc_34[sim]:.5f}\t{Tsc_34[sim]:.5f}\t\
+                                {Tsplit_12[sim]:.5f}\t{Tsplit_12[sim]:.5f}\t{Na_12_vec[locus]:.5f}\t\
+                                {Tsplit_34[sim]:.5f}\t{Tsplit_34[sim]:.5f}\t{Na_34_vec[locus]:.5f}\t\
+                                {Tsplit[sim]:.5f}\t{Tsplit[sim]:.5f}\t{Na_vec[locus]}".replace(" ",""))
                     else:
                         print(f"{nsam_tot[locus]:.5f}\t{int(nSNPs[locus]):.5f}\t{rho[locus]:.5f}\t{L[locus]:.5f}\t{nsamA[locus]:.5f}\t{nsamB[locus]:.5f}\t{nsamC[locus]:.5f}\t{nsamD[locus]:.5f}\t\
                                 {N1_vec[locus]:.5f}\t{N2_vec[locus]:.5f}\t{N3_vec[locus]:.5f}\t{N4_vec[locus]:.5f}\t\
-                                {M12_vec[locus]:.5f}\t{M21_vec[locus]:.5f}\t{M13_vec[locus]:.5f}\t{M31_vec[locus]:.5f}\t{M14_vec[locus]:.5f}\t{M41_vec[locus]:.5f}\t\
-                                {M23_vec[locus]:.5f}\t{M32_vec[locus]:.5f}\t{M24_vec[locus]:.5f}\t{M42_vec[locus]:.5f}\t{M34_vec[locus]:.5f}\t{M43_vec[locus]:.5f}\t\
-                                {Tsc_12[sim]:.5f}\t{Tsc_13[sim]:.5f}\t{Tsc_14[sim]:.5f}\t{Tsc_23[sim]:.5f}\t{Tsc_24[sim]:.5f}\t{Tsc_34[sim]:.5f}\t\
-                                {Tsplit_12[sim]:.5f}\t{Na_12_vec[locus]:.5f}\t\
-                                {Tsplit_34[sim]:.5f}\t{Na_34_vec[locus]:.5f}\t\
-                                {Tsplit[sim]:.5f}\t{Na_vec[locus]}".replace(" ",""))
+                                {M12_vec[locus]:.5f}\t{M21_vec[locus]:.5f}\t\
+                                {M13_vec[locus]:.5f}\t{M31_vec[locus]:.5f}\t\
+                                {M14_vec[locus]:.5f}\t{M41_vec[locus]:.5f}\t\
+                                {M23_vec[locus]:.5f}\t{M32_vec[locus]:.5f}\t\
+                                {M24_vec[locus]:.5f}\t{M42_vec[locus]:.5f}\t\
+                                {M34_vec[locus]:.5f}\t{M43_vec[locus]:.5f}\t\
+                                {Tsc_12[sim]:.5f}\t{Tsc_12[sim]:.5f}\t\
+                                {Tsc_13[sim]:.5f}\t{Tsc_13[sim]:.5f}\t\
+                                {Tsc_14[sim]:.5f}\t{Tsc_14[sim]:.5f}\t\
+                                {Tsc_23[sim]:.5f}\t{Tsc_23[sim]:.5f}\t\
+                                {Tsc_24[sim]:.5f}\t{Tsc_24[sim]:.5f}\t\
+                                {Tsc_34[sim]:.5f}\t{Tsc_34[sim]:.5f}\t\
+                                {Tsplit_12[sim]:.5f}\t{Tsplit_12[sim]:.5f}\t{Na_12_vec[locus]:.5f}\t\
+                                {Tsplit_34[sim]:.5f}\t{Tsplit_34[sim]:.5f}\t{Na_34_vec[locus]:.5f}\t\
+                                {Tsplit[sim]:.5f}\t{Tsplit[sim]:.5f}\t{Na_vec[locus]}".replace(" ",""))
 
             with gzip.open(f"{simulationpath}/priorfile.txt.gz", "wt" ) as outfile:
                 outfile.write(priorfile)
@@ -7373,32 +7838,45 @@ if model == "topo3":
                 Na_vec = [ Na[sim]*i/median_beta for i in scalar_N ]
                 Na_12_vec = [ Na_12[sim]*i/median_beta for i in scalar_N ]
                 Na_34_vec = [ Na_34[sim]*i/median_beta for i in scalar_N ]
-                N1_bott_vec = [ N1_bott[sim]*i/median_beta for i in scalar_N ]
-                N2_bott_vec = [ N2_bott[sim]*i/median_beta for i in scalar_N ]
-                N3_bott_vec = [ N3_bott[sim]*i/median_beta for i in scalar_N ]
-                N4_bott_vec = [ N4_bott[sim]*i/median_beta for i in scalar_N ]
-
 
                     # msnsam tbs nSIMULATIONS -t tbs -r tbs tbs -I 4 tbs tbs tbs tbs 0 -n 1 tbs -n 2 tbs -n 3 tbs -n 4 tbs -m 1 2 tbs -m 2 1 tbs -m 1 3 tbs -m 3 1 tbs -m 1 4 tbs -m 4 1 tbs -m 2 3 tbs -m 3 2 tbs -m 2 4 tbs -m 4 2 tbs -m 3 4 tbs -m 4 3 tbs -em tbs 1 2 0 -em tbs 2 1 0 -em tbs 1 3 0 -em tbs 3 1 0 -em tbs 1 4 0 -em tbs 4 1 0 -em tbs 2 3 0 -em tbs 3 2 0 -em tbs 2 4 0 -em tbs 4 2 0 -em tbs 3 4 0 -em tbs 4 3 0 -ej tbs 2 1 -en tbs 1 tbs -ej tbs 4 3 -en tbs 3 tbs -ej tbs 3 1 -eN tbs tbs        for locus in range(nLoci):
                 for locus in range(nLoci):
                     if mutation=='mu':
                         print(f"{nsam_tot[locus]:.5f}\t{theta[locus]:.5f}\t{rho[locus]:.5f}\t{L[locus]:.5f}\t{nsamA[locus]:.5f}\t{nsamB[locus]:.5f}\t{nsamC[locus]:.5f}\t{nsamD[locus]:.5f}\t\
                                 {N1_vec[locus]:.5f}\t{N2_vec[locus]:.5f}\t{N3_vec[locus]:.5f}\t{N4_vec[locus]:.5f}\t\
-                                {M12[sim]:.5f}\t{M21[sim]:.5f}\t{M13[sim]:.5f}\t{M31[sim]:.5f}\t{M14[sim]:.5f}\t{M41[sim]:.5f}\t\
-                                {M23[sim]:.5f}\t{M32[sim]:.5f}\t{M24[sim]:.5f}\t{M42[sim]:.5f}\t{M34[sim]:.5f}\t{M43[sim]:.5f}\t\
-                                {Tsc_12[sim]:.5f}\t{Tsc_13[sim]:.5f}\t{Tsc_14[sim]:.5f}\t{Tsc_23[sim]:.5f}\t{Tsc_24[sim]:.5f}\t{Tsc_34[sim]:.5f}\t\
-                                {Tsplit_12[sim]:.5f}\t{Na_12[sim]:.5f}\t\
-                                {Tsplit_34[sim]:.5f}\t{Na_34[sim]:.5f}\t\
-                                {Tsplit[sim]:.5f}\t{Na[sim]}".replace(" ",""))
+                                {M12[sim]:.5f}\t{M21[sim]:.5f}\t\
+                                {M13[sim]:.5f}\t{M31[sim]:.5f}\t\
+                                {M14[sim]:.5f}\t{M41[sim]:.5f}\t\
+                                {M23[sim]:.5f}\t{M32[sim]:.5f}\t\
+                                {M24[sim]:.5f}\t{M42[sim]:.5f}\t\
+                                {M34[sim]:.5f}\t{M43[sim]:.5f}\t\
+                                {Tsc_12[sim]:.5f}\t{Tsc_12[sim]:.5f}\t\
+                                {Tsc_13[sim]:.5f}\t{Tsc_13[sim]:.5f}\t\
+                                {Tsc_14[sim]:.5f}\t{Tsc_14[sim]:.5f}\t\
+                                {Tsc_23[sim]:.5f}\t{Tsc_23[sim]:.5f}\t\
+                                {Tsc_24[sim]:.5f}\t{Tsc_24[sim]:.5f}\t\
+                                {Tsc_34[sim]:.5f}\t{Tsc_34[sim]:.5f}\t\
+                                {Tsplit_12[sim]:.5f}\t{Tsplit_12[sim]:.5f}\t{Na_12[sim]:.5f}\t\
+                                {Tsplit_34[sim]:.5f}\t{Tsplit_34[sim]:.5f}\t{Na_34[sim]:.5f}\t\
+                                {Tsplit[sim]:.5f}\t{Tsplit[sim]:.5f}\t{Na[sim]}".replace(" ",""))
                     else:
                         print(f"{nsam_tot[locus]:.5f}\t{int(nSNPs[locus]):.5f}\t{rho[locus]:.5f}\t{L[locus]:.5f}\t{nsamA[locus]:.5f}\t{nsamB[locus]:.5f}\t{nsamC[locus]:.5f}\t{nsamD[locus]:.5f}\t\
                                 {N1_vec[locus]:.5f}\t{N2_vec[locus]:.5f}\t{N3_vec[locus]:.5f}\t{N4_vec[locus]:.5f}\t\
-                                {M12[sim]:.5f}\t{M21[sim]:.5f}\t{M13[sim]:.5f}\t{M31[sim]:.5f}\t{M14[sim]:.5f}\t{M41[sim]:.5f}\t\
-                                {M23[sim]:.5f}\t{M32[sim]:.5f}\t{M24[sim]:.5f}\t{M42[sim]:.5f}\t{M34[sim]:.5f}\t{M43[sim]:.5f}\t\
-                                {Tsc_12[sim]:.5f}\t{Tsc_13[sim]:.5f}\t{Tsc_14[sim]:.5f}\t{Tsc_23[sim]:.5f}\t{Tsc_24[sim]:.5f}\t{Tsc_34[sim]:.5f}\t\
-                                {Tsplit_12[sim]:.5f}\t{Na_12[sim]:.5f}\t\
-                                {Tsplit_34[sim]:.5f}\t{Na_34[sim]:.5f}\t\
-                                {Tsplit[sim]:.5f}\t{Na[sim]}".replace(" ",""))
+                                {M12[sim]:.5f}\t{M21[sim]:.5f}\t\
+                                {M13[sim]:.5f}\t{M31[sim]:.5f}\t\
+                                {M14[sim]:.5f}\t{M41[sim]:.5f}\t\
+                                {M23[sim]:.5f}\t{M32[sim]:.5f}\t\
+                                {M24[sim]:.5f}\t{M42[sim]:.5f}\t\
+                                {M34[sim]:.5f}\t{M43[sim]:.5f}\t\
+                                {Tsc_12[sim]:.5f}\t{Tsc_12[sim]:.5f}\t\
+                                {Tsc_13[sim]:.5f}\t{Tsc_13[sim]:.5f}\t\
+                                {Tsc_14[sim]:.5f}\t{Tsc_14[sim]:.5f}\t\
+                                {Tsc_23[sim]:.5f}\t{Tsc_23[sim]:.5f}\t\
+                                {Tsc_24[sim]:.5f}\t{Tsc_24[sim]:.5f}\t\
+                                {Tsc_34[sim]:.5f}\t{Tsc_34[sim]:.5f}\t\
+                                {Tsplit_12[sim]:.5f}\t{Tsplit_12[sim]:.5f}\t{Na_12[sim]:.5f}\t\
+                                {Tsplit_34[sim]:.5f}\t{Tsplit_34[sim]:.5f}\t{Na_34[sim]:.5f}\t\
+                                {Tsplit[sim]:.5f}\t{Tsplit[sim]:.5f}\t{Na[sim]}".replace(" ",""))
 
             with gzip.open(f"{simulationpath}/priorfile.txt.gz", "wt" ) as outfile:
                 outfile.write(priorfile)
@@ -7555,10 +8033,15 @@ if model == "topo3":
                                 {M23_vec[locus]:.5f}\t{M32_vec[locus]:.5f}\t\
                                 {M24_vec[locus]:.5f}\t{M42_vec[locus]:.5f}\t\
                                 {M34_vec[locus]:.5f}\t{M43_vec[locus]:.5f}\t\
-                                {Tsc_12[sim]:.5f}\t{Tsc_13[sim]:.5f}\t{Tsc_14[sim]:.5f}\t{Tsc_23[sim]:.5f}\t{Tsc_24[sim]:.5f}\t{Tsc_34[sim]:.5f}\t\
-                                {Tsplit_12[sim]:.5f}\t{Na_12[sim]:.5f}\t\
-                                {Tsplit_34[sim]:.5f}\t{Na_34[sim]:.5f}\t\
-                                {Tsplit[sim]:.5f}\t{Na[sim]}".replace(" ",""))
+                                {Tsc_12[sim]:.5f}\t{Tsc_12[sim]:.5f}\t\
+                                {Tsc_13[sim]:.5f}\t{Tsc_13[sim]:.5f}\t\
+                                {Tsc_14[sim]:.5f}\t{Tsc_14[sim]:.5f}\t\
+                                {Tsc_23[sim]:.5f}\t{Tsc_23[sim]:.5f}\t\
+                                {Tsc_24[sim]:.5f}\t{Tsc_24[sim]:.5f}\t\
+                                {Tsc_34[sim]:.5f}\t{Tsc_34[sim]:.5f}\t\
+                                {Tsplit_12[sim]:.5f}\t{Tsplit_12[sim]:.5f}\t{Na_12[sim]:.5f}\t\
+                                {Tsplit_34[sim]:.5f}\t{Tsplit_34[sim]:.5f}\t{Na_34[sim]:.5f}\t\
+                                {Tsplit[sim]:.5f}\t{Tsplit[sim]:.5f}\t{Na[sim]}".replace(" ",""))
                     else:
                         print(f"{nsam_tot[locus]:.5f}\t{int(nSNPs[locus]):.5f}\t{rho[locus]:.5f}\t{L[locus]:.5f}\t{nsamA[locus]:.5f}\t{nsamB[locus]:.5f}\t{nsamC[locus]:.5f}\t{nsamD[locus]:.5f}\t\
                                 {N1[sim]:.5f}\t{N2[sim]:.5f}\t{N3[sim]:.5f}\t{N4[sim]:.5f}\t\
@@ -7568,10 +8051,15 @@ if model == "topo3":
                                 {M23_vec[locus]:.5f}\t{M32_vec[locus]:.5f}\t\
                                 {M24_vec[locus]:.5f}\t{M42_vec[locus]:.5f}\t\
                                 {M34_vec[locus]:.5f}\t{M43_vec[locus]:.5f}\t\
-                                {Tsc_12[sim]:.5f}\t{Tsc_13[sim]:.5f}\t{Tsc_14[sim]:.5f}\t{Tsc_23[sim]:.5f}\t{Tsc_24[sim]:.5f}\t{Tsc_34[sim]:.5f}\t\
-                                {Tsplit_12[sim]:.5f}\t{Na_12[sim]:.5f}\t\
-                                {Tsplit_34[sim]:.5f}\t{Na_34[sim]:.5f}\t\
-                                {Tsplit[sim]:.5f}\t{Na[sim]}".replace(" ",""))
+                                {Tsc_12[sim]:.5f}\t{Tsc_12[sim]:.5f}\t\
+                                {Tsc_13[sim]:.5f}\t{Tsc_13[sim]:.5f}\t\
+                                {Tsc_14[sim]:.5f}\t{Tsc_14[sim]:.5f}\t\
+                                {Tsc_23[sim]:.5f}\t{Tsc_23[sim]:.5f}\t\
+                                {Tsc_24[sim]:.5f}\t{Tsc_24[sim]:.5f}\t\
+                                {Tsc_34[sim]:.5f}\t{Tsc_34[sim]:.5f}\t\
+                                {Tsplit_12[sim]:.5f}\t{Tsplit_12[sim]:.5f}\t{Na_12[sim]:.5f}\t\
+                                {Tsplit_34[sim]:.5f}\t{Tsplit_34[sim]:.5f}\t{Na_34[sim]:.5f}\t\
+                                {Tsplit[sim]:.5f}\t{Tsplit[sim]:.5f}\t{Na[sim]}".replace(" ",""))
 
             with gzip.open(f"{simulationpath}/priorfile.txt.gz", "wt" ) as outfile:
                 outfile.write(priorfile)
@@ -7597,21 +8085,39 @@ if model == "topo3":
                     if mutation=='mu':
                         print(f"{nsam_tot[locus]:.5f}\t{theta[locus]:.5f}\t{rho[locus]:.5f}\t{L[locus]:.5f}\t{nsamA[locus]:.5f}\t{nsamB[locus]:.5f}\t{nsamC[locus]:.5f}\t{nsamD[locus]:.5f}\t\
                                 {N1[sim]:.5f}\t{N2[sim]:.5f}\t{N3[sim]:.5f}\t{N4[sim]:.5f}\t\
-                                {M12[sim]:.5f}\t{M21[sim]:.5f}\t{M13[sim]:.5f}\t{M31[sim]:.5f}\t{M14[sim]:.5f}\t{M41[sim]:.5f}\t\
-                                {M23[sim]:.5f}\t{M32[sim]:.5f}\t{M24[sim]:.5f}\t{M42[sim]:.5f}\t{M34[sim]:.5f}\t{M43[sim]:.5f}\t\
-                                {Tsc_12[sim]:.5f}\t{Tsc_13[sim]:.5f}\t{Tsc_14[sim]:.5f}\t{Tsc_23[sim]:.5f}\t{Tsc_24[sim]:.5f}\t{Tsc_34[sim]:.5f}\t\
-                                {Tsplit_12[sim]:.5f}\t{Na_12[sim]:.5f}\t\
-                                {Tsplit_34[sim]:.5f}\t{Na_34[sim]:.5f}\t\
-                                {Tsplit[sim]:.5f}\t{Na[sim]}".replace(" ",""))
+                                {M12[sim]:.5f}\t{M21[sim]:.5f}\t\
+                                {M13[sim]:.5f}\t{M31[sim]:.5f}\t\
+                                {M14[sim]:.5f}\t{M41[sim]:.5f}\t\
+                                {M23[sim]:.5f}\t{M32[sim]:.5f}\t\
+                                {M24[sim]:.5f}\t{M42[sim]:.5f}\t\
+                                {M34[sim]:.5f}\t{M43[sim]:.5f}\t\
+                                {Tsc_12[sim]:.5f}\t{Tsc_12[sim]:.5f}\t\
+                                {Tsc_13[sim]:.5f}\t{Tsc_13[sim]:.5f}\t\
+                                {Tsc_14[sim]:.5f}\t{Tsc_14[sim]:.5f}\t\
+                                {Tsc_23[sim]:.5f}\t{Tsc_23[sim]:.5f}\t\
+                                {Tsc_24[sim]:.5f}\t{Tsc_24[sim]:.5f}\t\
+                                {Tsc_34[sim]:.5f}\t{Tsc_34[sim]:.5f}\t\
+                                {Tsplit_12[sim]:.5f}\t{Tsplit_12[sim]:.5f}\t{Na_12[sim]:.5f}\t\
+                                {Tsplit_34[sim]:.5f}\t{Tsplit_34[sim]:.5f}\t{Na_34[sim]:.5f}\t\
+                                {Tsplit[sim]:.5f}\t{Tsplit[sim]:.5f}\t{Na[sim]}".replace(" ",""))
                     else:
                         print(f"{nsam_tot[locus]:.5f}\t{int(nSNPs[locus]):.5f}\t{rho[locus]:.5f}\t{L[locus]:.5f}\t{nsamA[locus]:.5f}\t{nsamB[locus]:.5f}\t{nsamC[locus]:.5f}\t{nsamD[locus]:.5f}\t\
                                 {N1[sim]:.5f}\t{N2[sim]:.5f}\t{N3[sim]:.5f}\t{N4[sim]:.5f}\t\
-                                {M12[sim]:.5f}\t{M21[sim]:.5f}\t{M13[sim]:.5f}\t{M31[sim]:.5f}\t{M14[sim]:.5f}\t{M41[sim]:.5f}\t\
-                                {M23[sim]:.5f}\t{M32[sim]:.5f}\t{M24[sim]:.5f}\t{M42[sim]:.5f}\t{M34[sim]:.5f}\t{M43[sim]:.5f}\t\
-                                {Tsc_12[sim]:.5f}\t{Tsc_13[sim]:.5f}\t{Tsc_14[sim]:.5f}\t{Tsc_23[sim]:.5f}\t{Tsc_24[sim]:.5f}\t{Tsc_34[sim]:.5f}\t\
-                                {Tsplit_12[sim]:.5f}\t{Na_12[sim]:.5f}\t\
-                                {Tsplit_34[sim]:.5f}\t{Na_34[sim]:.5f}\t\
-                                {Tsplit[sim]:.5f}\t{Na[sim]}".replace(" ",""))
+                                {M12[sim]:.5f}\t{M21[sim]:.5f}\t\
+                                {M13[sim]:.5f}\t{M31[sim]:.5f}\t\
+                                {M14[sim]:.5f}\t{M41[sim]:.5f}\t\
+                                {M23[sim]:.5f}\t{M32[sim]:.5f}\t\
+                                {M24[sim]:.5f}\t{M42[sim]:.5f}\t\
+                                {M34[sim]:.5f}\t{M43[sim]:.5f}\t\
+                                {Tsc_12[sim]:.5f}\t{Tsc_12[sim]:.5f}\t\
+                                {Tsc_13[sim]:.5f}\t{Tsc_13[sim]:.5f}\t\
+                                {Tsc_14[sim]:.5f}\t{Tsc_14[sim]:.5f}\t\
+                                {Tsc_23[sim]:.5f}\t{Tsc_23[sim]:.5f}\t\
+                                {Tsc_24[sim]:.5f}\t{Tsc_24[sim]:.5f}\t\
+                                {Tsc_34[sim]:.5f}\t{Tsc_34[sim]:.5f}\t\
+                                {Tsplit_12[sim]:.5f}\t{Tsplit_12[sim]:.5f}\t{Na_12[sim]:.5f}\t\
+                                {Tsplit_34[sim]:.5f}\t{Tsplit_34[sim]:.5f}\t{Na_34[sim]:.5f}\t\
+                                {Tsplit[sim]:.5f}\t{Tsplit[sim]:.5f}\t{Na[sim]}".replace(" ",""))
 
             with gzip.open(f"{simulationpath}/priorfile.txt.gz", "wt" ) as outfile:
                 outfile.write(priorfile)
@@ -7782,29 +8288,47 @@ if model == "topo3":
                     if mutation=='mu':
                         print(f"{nsam_tot[locus]:.5f}\t{theta[locus]:.5f}\t{rho[locus]:.5f}\t{L[locus]:.5f}\t{nsamA[locus]:.5f}\t{nsamB[locus]:.5f}\t{nsamC[locus]:.5f}\t{nsamD[locus]:.5f}\t\
                                 {N1_vec[locus]:.5f}\t{N2_vec[locus]:.5f}\t{N3_vec[locus]:.5f}\t{N4_vec[locus]:.5f}\t\
-                                {M12_vec[locus]:.5f}\t{M21_vec[locus]:.5f}\t{M13_vec[locus]:.5f}\t{M31_vec[locus]:.5f}\t{M14_vec[locus]:.5f}\t{M41_vec[locus]:.5f}\t\
-                                {M23_vec[locus]:.5f}\t{M32_vec[locus]:.5f}\t{M24_vec[locus]:.5f}\t{M42_vec[locus]:.5f}\t{M34_vec[locus]:.5f}\t{M43_vec[locus]:.5f}\t\
+                                {M12_vec[locus]:.5f}\t{M21_vec[locus]:.5f}\t\
+                                {M13_vec[locus]:.5f}\t{M31_vec[locus]:.5f}\t\
+                                {M14_vec[locus]:.5f}\t{M41_vec[locus]:.5f}\t\
+                                {M23_vec[locus]:.5f}\t{M32_vec[locus]:.5f}\t\
+                                {M24_vec[locus]:.5f}\t{M42_vec[locus]:.5f}\t\
+                                {M34_vec[locus]:.5f}\t{M43_vec[locus]:.5f}\t\
                                 {Tbott_1[sim]:.5f}\t{N1_bott_vec[locus]:.5f}\t\
                                 {Tbott_2[sim]:.5f}\t{N2_bott_vec[locus]:.5f}\t\
                                 {Tbott_3[sim]:.5f}\t{N3_bott_vec[locus]:.5f}\t\
                                 {Tbott_4[sim]:.5f}\t{N4_bott_vec[locus]:.5f}\t\
-                                {Tsc_12[sim]:.5f}\t{Tsc_13[sim]:.5f}\t{Tsc_14[sim]:.5f}\t{Tsc_23[sim]:.5f}\t{Tsc_24[sim]:.5f}\t{Tsc_34[sim]:.5f}\t\
-                                {Tsplit_12[sim]:.5f}\t{Na_12_vec[locus]:.5f}\t\
-                                {Tsplit_34[sim]:.5f}\t{Na_34_vec[locus]:.5f}\t\
-                                {Tsplit[sim]:.5f}\t{Na_vec[locus]}".replace(" ",""))
+                                {Tsc_12[sim]:.5f}\t{Tsc_12[sim]:.5f}\t\
+                                {Tsc_13[sim]:.5f}\t{Tsc_13[sim]:.5f}\t\
+                                {Tsc_14[sim]:.5f}\t{Tsc_14[sim]:.5f}\t\
+                                {Tsc_23[sim]:.5f}\t{Tsc_23[sim]:.5f}\t\
+                                {Tsc_24[sim]:.5f}\t{Tsc_24[sim]:.5f}\t\
+                                {Tsc_34[sim]:.5f}\t{Tsc_34[sim]:.5f}\t\
+                                {Tsplit_12[sim]:.5f}\t{Tsplit_12[sim]:.5f}\t{Na_12_vec[locus]:.5f}\t\
+                                {Tsplit_34[sim]:.5f}\t{Tsplit_34[sim]:.5f}\t{Na_34_vec[locus]:.5f}\t\
+                                {Tsplit[sim]:.5f}\t{Tsplit[sim]:.5f}\t{Na_vec[locus]}".replace(" ",""))
                     else:
                         print(f"{nsam_tot[locus]:.5f}\t{int(nSNPs[locus]):.5f}\t{rho[locus]:.5f}\t{L[locus]:.5f}\t{nsamA[locus]:.5f}\t{nsamB[locus]:.5f}\t{nsamC[locus]:.5f}\t{nsamD[locus]:.5f}\t\
                                 {N1_vec[locus]:.5f}\t{N2_vec[locus]:.5f}\t{N3_vec[locus]:.5f}\t{N4_vec[locus]:.5f}\t\
-                                {M12_vec[locus]:.5f}\t{M21_vec[locus]:.5f}\t{M13_vec[locus]:.5f}\t{M31_vec[locus]:.5f}\t{M14_vec[locus]:.5f}\t{M41_vec[locus]:.5f}\t\
-                                {M23_vec[locus]:.5f}\t{M32_vec[locus]:.5f}\t{M24_vec[locus]:.5f}\t{M42_vec[locus]:.5f}\t{M34_vec[locus]:.5f}\t{M43_vec[locus]:.5f}\t\
+                                {M12_vec[locus]:.5f}\t{M21_vec[locus]:.5f}\t\
+                                {M13_vec[locus]:.5f}\t{M31_vec[locus]:.5f}\t\
+                                {M14_vec[locus]:.5f}\t{M41_vec[locus]:.5f}\t\
+                                {M23_vec[locus]:.5f}\t{M32_vec[locus]:.5f}\t\
+                                {M24_vec[locus]:.5f}\t{M42_vec[locus]:.5f}\t\
+                                {M34_vec[locus]:.5f}\t{M43_vec[locus]:.5f}\t\
                                 {Tbott_1[sim]:.5f}\t{N1_bott_vec[locus]:.5f}\t\
                                 {Tbott_2[sim]:.5f}\t{N2_bott_vec[locus]:.5f}\t\
                                 {Tbott_3[sim]:.5f}\t{N3_bott_vec[locus]:.5f}\t\
                                 {Tbott_4[sim]:.5f}\t{N4_bott_vec[locus]:.5f}\t\
-                                {Tsc_12[sim]:.5f}\t{Tsc_13[sim]:.5f}\t{Tsc_14[sim]:.5f}\t{Tsc_23[sim]:.5f}\t{Tsc_24[sim]:.5f}\t{Tsc_34[sim]:.5f}\t\
-                                {Tsplit_12[sim]:.5f}\t{Na_12_vec[locus]:.5f}\t\
-                                {Tsplit_34[sim]:.5f}\t{Na_34_vec[locus]:.5f}\t\
-                                {Tsplit[sim]:.5f}\t{Na_vec[locus]}".replace(" ",""))
+                                {Tsc_12[sim]:.5f}\t{Tsc_12[sim]:.5f}\t\
+                                {Tsc_13[sim]:.5f}\t{Tsc_13[sim]:.5f}\t\
+                                {Tsc_14[sim]:.5f}\t{Tsc_14[sim]:.5f}\t\
+                                {Tsc_23[sim]:.5f}\t{Tsc_23[sim]:.5f}\t\
+                                {Tsc_24[sim]:.5f}\t{Tsc_24[sim]:.5f}\t\
+                                {Tsc_34[sim]:.5f}\t{Tsc_34[sim]:.5f}\t\
+                                {Tsplit_12[sim]:.5f}\t{Tsplit_12[sim]:.5f}\t{Na_12_vec[locus]:.5f}\t\
+                                {Tsplit_34[sim]:.5f}\t{Tsplit_34[sim]:.5f}\t{Na_34_vec[locus]:.5f}\t\
+                                {Tsplit[sim]:.5f}\t{Tsplit[sim]:.5f}\t{Na_vec[locus]}".replace(" ",""))
 
             with gzip.open(f"{simulationpath}/priorfile.txt.gz", "wt" ) as outfile:
                 outfile.write(priorfile)
@@ -7857,10 +8381,16 @@ if model == "topo3":
                                 {Tbott_2[sim]:.5f}\t{N2_bott_vec[locus]:.5f}\t\
                                 {Tbott_3[sim]:.5f}\t{N3_bott_vec[locus]:.5f}\t\
                                 {Tbott_4[sim]:.5f}\t{N4_bott_vec[locus]:.5f}\t\
-                                {Tsc_12[sim]:.5f}\t{Tsc_13[sim]:.5f}\t{Tsc_14[sim]:.5f}\t{Tsc_23[sim]:.5f}\t{Tsc_24[sim]:.5f}\t{Tsc_34[sim]:.5f}\t\
-                                {Tsplit_12[sim]:.5f}\t{Na_12[sim]:.5f}\t\
-                                {Tsplit_34[sim]:.5f}\t{Na_34[sim]:.5f}\t\
-                                {Tsplit[sim]:.5f}\t{Na[sim]}".replace(" ",""))
+                                {Tsc_12[sim]:.5f}\t{Tsc_12[sim]:.5f}\t\
+                                {Tsc_13[sim]:.5f}\t{Tsc_13[sim]:.5f}\t\
+                                {Tsc_14[sim]:.5f}\t{Tsc_14[sim]:.5f}\t\
+                                {Tsc_23[sim]:.5f}\t{Tsc_23[sim]:.5f}\t\
+                                {Tsc_24[sim]:.5f}\t{Tsc_24[sim]:.5f}\t\
+                                {Tsc_34[sim]:.5f}\t{Tsc_34[sim]:.5f}\t\
+                                {Tsplit_12[sim]:.5f}\t{Tsplit_12[sim]:.5f}\t{Na_12_vec[locus]:.5f}\t\
+                                {Tsplit_34[sim]:.5f}\t{Tsplit_34[sim]:.5f}\t{Na_34_vec[locus]:.5f}\t\
+                                {Tsplit[sim]:.5f}\t{Tsplit[sim]:.5f}\t{Na_vec[locus]}".replace(" ",""))
+
                     else:
                         print(f"{nsam_tot[locus]:.5f}\t{int(nSNPs[locus]):.5f}\t{rho[locus]:.5f}\t{L[locus]:.5f}\t{nsamA[locus]:.5f}\t{nsamB[locus]:.5f}\t{nsamC[locus]:.5f}\t{nsamD[locus]:.5f}\t\
                                 {N1_vec[locus]:.5f}\t{N2_vec[locus]:.5f}\t{N3_vec[locus]:.5f}\t{N4_vec[locus]:.5f}\t\
@@ -7874,10 +8404,15 @@ if model == "topo3":
                                 {Tbott_2[sim]:.5f}\t{N2_bott_vec[locus]:.5f}\t\
                                 {Tbott_3[sim]:.5f}\t{N3_bott_vec[locus]:.5f}\t\
                                 {Tbott_4[sim]:.5f}\t{N4_bott_vec[locus]:.5f}\t\
-                                {Tsc_12[sim]:.5f}\t{Tsc_13[sim]:.5f}\t{Tsc_14[sim]:.5f}\t{Tsc_23[sim]:.5f}\t{Tsc_24[sim]:.5f}\t{Tsc_34[sim]:.5f}\t\
-                                {Tsplit_12[sim]:.5f}\t{Na_12[sim]:.5f}\t\
-                                {Tsplit_34[sim]:.5f}\t{Na_34[sim]:.5f}\t\
-                                {Tsplit[sim]:.5f}\t{Na[sim]}".replace(" ",""))
+                                {Tsc_12[sim]:.5f}\t{Tsc_12[sim]:.5f}\t\
+                                {Tsc_13[sim]:.5f}\t{Tsc_13[sim]:.5f}\t\
+                                {Tsc_14[sim]:.5f}\t{Tsc_14[sim]:.5f}\t\
+                                {Tsc_23[sim]:.5f}\t{Tsc_23[sim]:.5f}\t\
+                                {Tsc_24[sim]:.5f}\t{Tsc_24[sim]:.5f}\t\
+                                {Tsc_34[sim]:.5f}\t{Tsc_34[sim]:.5f}\t\
+                                {Tsplit_12[sim]:.5f}\t{Tsplit_12[sim]:.5f}\t{Na_12_vec[locus]:.5f}\t\
+                                {Tsplit_34[sim]:.5f}\t{Tsplit_34[sim]:.5f}\t{Na_34_vec[locus]:.5f}\t\
+                                {Tsplit[sim]:.5f}\t{Tsplit[sim]:.5f}\t{Na_vec[locus]}".replace(" ",""))
 
             with gzip.open(f"{simulationpath}/priorfile.txt.gz", "wt" ) as outfile:
                 outfile.write(priorfile)
@@ -8037,10 +8572,16 @@ if model == "topo3":
                                 {Tbott_2[sim]:.5f}\t{N2_bott[sim]:.5f}\t\
                                 {Tbott_3[sim]:.5f}\t{N3_bott[sim]:.5f}\t\
                                 {Tbott_4[sim]:.5f}\t{N4_bott[sim]:.5f}\t\
-                                {Tsc_12[sim]:.5f}\t{Tsc_13[sim]:.5f}\t{Tsc_14[sim]:.5f}\t{Tsc_23[sim]:.5f}\t{Tsc_24[sim]:.5f}\t{Tsc_34[sim]:.5f}\t\
-                                {Tsplit_12[sim]:.5f}\t{Na_12[sim]:.5f}\t\
-                                {Tsplit_34[sim]:.5f}\t{Na_34[sim]:.5f}\t\
-                                {Tsplit[sim]:.5f}\t{Na[sim]:.5f}".replace(" ",""))
+                                {Tsc_12[sim]:.5f}\t{Tsc_12[sim]:.5f}\t\
+                                {Tsc_13[sim]:.5f}\t{Tsc_13[sim]:.5f}\t\
+                                {Tsc_14[sim]:.5f}\t{Tsc_14[sim]:.5f}\t\
+                                {Tsc_23[sim]:.5f}\t{Tsc_23[sim]:.5f}\t\
+                                {Tsc_24[sim]:.5f}\t{Tsc_24[sim]:.5f}\t\
+                                {Tsc_34[sim]:.5f}\t{Tsc_34[sim]:.5f}\t\
+                                {Tsplit_12[sim]:.5f}\t{Tsplit_12[sim]:.5f}\t{Na_12[sim]:.5f}\t\
+                                {Tsplit_34[sim]:.5f}\t{Tsplit_34[sim]:.5f}\t{Na_34[sim]:.5f}\t\
+                                {Tsplit[sim]:.5f}\t{Tsplit[sim]:.5f}\t{Na[sim]}".replace(" ",""))
+
                     else:
                         print(f"{nsam_tot[locus]:.5f}\t{int(nSNPs[locus]):.5f}\t{rho[locus]:.5f}\t{L[locus]:.5f}\t{nsamA[locus]:.5f}\t{nsamB[locus]:.5f}\t{nsamC[locus]:.5f}\t{nsamD[locus]:.5f}\t\
                                 {N1[sim]:.5f}\t{N2[sim]:.5f}\t{N3[sim]:.5f}\t{N4[sim]:.5f}\t\
@@ -8054,10 +8595,15 @@ if model == "topo3":
                                 {Tbott_2[sim]:.5f}\t{N2_bott[sim]:.5f}\t\
                                 {Tbott_3[sim]:.5f}\t{N3_bott[sim]:.5f}\t\
                                 {Tbott_4[sim]:.5f}\t{N4_bott[sim]:.5f}\t\
-                                {Tsc_12[sim]:.5f}\t{Tsc_13[sim]:.5f}\t{Tsc_14[sim]:.5f}\t{Tsc_23[sim]:.5f}\t{Tsc_24[sim]:.5f}\t{Tsc_34[sim]:.5f}\t\
-                                {Tsplit_12[sim]:.5f}\t{Na_12[sim]:.5f}\t\
-                                {Tsplit_34[sim]:.5f}\t{Na_34[sim]:.5f}\t\
-                                {Tsplit[sim]:.5f}\t{Na[sim]:.5f}".replace(" ",""))
+                                {Tsc_12[sim]:.5f}\t{Tsc_12[sim]:.5f}\t\
+                                {Tsc_13[sim]:.5f}\t{Tsc_13[sim]:.5f}\t\
+                                {Tsc_14[sim]:.5f}\t{Tsc_14[sim]:.5f}\t\
+                                {Tsc_23[sim]:.5f}\t{Tsc_23[sim]:.5f}\t\
+                                {Tsc_24[sim]:.5f}\t{Tsc_24[sim]:.5f}\t\
+                                {Tsc_34[sim]:.5f}\t{Tsc_34[sim]:.5f}\t\
+                                {Tsplit_12[sim]:.5f}\t{Tsplit_12[sim]:.5f}\t{Na_12[sim]:.5f}\t\
+                                {Tsplit_34[sim]:.5f}\t{Tsplit_34[sim]:.5f}\t{Na_34[sim]:.5f}\t\
+                                {Tsplit[sim]:.5f}\t{Tsplit[sim]:.5f}\t{Na[sim]}".replace(" ",""))
 
             with gzip.open(f"{simulationpath}/priorfile.txt.gz", "wt" ) as outfile:
                 outfile.write(priorfile)
@@ -8071,7 +8617,8 @@ if model == "topo3":
             for sim in range(nMultilocus):
                 priorfile += f"{N1[sim]:.5f}\t{N2[sim]:.5f}\t{N3[sim]:.5f}\t{N4[sim]:.5f}\t{Na_12[sim]:.5f}\t{Na_34[sim]:.5f}\t{Na[sim]:.5f}\t\
                                {N1_bott[sim]:.5f}\t{N2_bott[sim]:.5f}\t{N3_bott[sim]:.5f}\t{N4_bott[sim]:.5f}\t\
-                               {Tsplit_12[sim]:.5f}\t{Tsplit_34[sim]:.5f}\t{Tsplit[sim]:.5f}\t{Tbott_1[sim]:.5f}\t{Tbott_2[sim]:.5f}\t{Tbott_3[sim]:.5f}\t{Tbott_4[sim]:.5f}\t\
+                               {Tsplit_12[sim]:.5f}\t{Tsplit_34[sim]:.5f}\t{Tsplit[sim]:.5f}\t\
+                               {Tbott_1[sim]:.5f}\t{Tbott_2[sim]:.5f}\t{Tbott_3[sim]:.5f}\t{Tbott_4[sim]:.5f}\t\
                                {Tsc_12[sim]:.5f}\t{Tsc_13[sim]:.5f}\t{Tsc_14[sim]:.5f}\t{Tsc_23[sim]:.5f}\t{Tsc_24[sim]:.5f}\t{Tsc_34[sim]:.5f}\t\
                                {M13[sim]:.5f}\t{M31[sim]:.5f}\t{M24[sim]:.5f}\t{M42[sim]:.5f}\t\
                                {M12[sim]:.5f}\t{M21[sim]:.5f}\t{M23[sim]:.5f}\t{M32[sim]:.5f}\t\
@@ -8084,29 +8631,47 @@ if model == "topo3":
                     if mutation=='mu':
                         print(f"{nsam_tot[locus]:.5f}\t{theta[locus]:.5f}\t{rho[locus]:.5f}\t{L[locus]:.5f}\t{nsamA[locus]:.5f}\t{nsamB[locus]:.5f}\t{nsamC[locus]:.5f}\t{nsamD[locus]:.5f}\t\
                                 {N1[sim]:.5f}\t{N2[sim]:.5f}\t{N3[sim]:.5f}\t{N4[sim]:.5f}\t\
-                                {M12[sim]:.5f}\t{M21[sim]:.5f}\t{M13[sim]:.5f}\t{M31[sim]:.5f}\t{M14[sim]:.5f}\t{M41[sim]:.5f}\t\
-                                {M23[sim]:.5f}\t{M32[sim]:.5f}\t{M24[sim]:.5f}\t{M42[sim]:.5f}\t{M34[sim]:.5f}\t{M43[sim]:.5f}\t\
+                                {M12[sim]:.5f}\t{M21[sim]:.5f}\t\
+                                {M13[sim]:.5f}\t{M31[sim]:.5f}\t\
+                                {M14[sim]:.5f}\t{M41[sim]:.5f}\t\
+                                {M23[sim]:.5f}\t{M32[sim]:.5f}\t\
+                                {M24[sim]:.5f}\t{M42[sim]:.5f}\t\
+                                {M34[sim]:.5f}\t{M43[sim]:.5f}\t\
                                 {Tbott_1[sim]:.5f}\t{N1_bott[sim]:.5f}\t\
                                 {Tbott_2[sim]:.5f}\t{N2_bott[sim]:.5f}\t\
                                 {Tbott_3[sim]:.5f}\t{N3_bott[sim]:.5f}\t\
                                 {Tbott_4[sim]:.5f}\t{N4_bott[sim]:.5f}\t\
-                                {Tsc_12[sim]:.5f}\t{Tsc_13[sim]:.5f}\t{Tsc_14[sim]:.5f}\t{Tsc_23[sim]:.5f}\t{Tsc_24[sim]:.5f}\t{Tsc_34[sim]:.5f}\t\
-                                {Tsplit_12[sim]:.5f}\t{Na_12[sim]:.5f}\t\
-                                {Tsplit_34[sim]:.5f}\t{Na_34[sim]:.5f}\t\
-                                {Tsplit[sim]:.5f}\t{Na[sim]}".replace(" ",""))
+                                {Tsc_12[sim]:.5f}\t{Tsc_12[sim]:.5f}\t\
+                                {Tsc_13[sim]:.5f}\t{Tsc_13[sim]:.5f}\t\
+                                {Tsc_14[sim]:.5f}\t{Tsc_14[sim]:.5f}\t\
+                                {Tsc_23[sim]:.5f}\t{Tsc_23[sim]:.5f}\t\
+                                {Tsc_24[sim]:.5f}\t{Tsc_24[sim]:.5f}\t\
+                                {Tsc_34[sim]:.5f}\t{Tsc_34[sim]:.5f}\t\
+                                {Tsplit_12[sim]:.5f}\t{Tsplit_12[sim]:.5f}\t{Na_12[sim]:.5f}\t\
+                                {Tsplit_34[sim]:.5f}\t{Tsplit_34[sim]:.5f}\t{Na_34[sim]:.5f}\t\
+                                {Tsplit[sim]:.5f}\t{Tsplit[sim]:.5f}\t{Na[sim]}".replace(" ",""))
                     else:
                         print(f"{nsam_tot[locus]:.5f}\t{int(nSNPs[locus]):.5f}\t{rho[locus]:.5f}\t{L[locus]:.5f}\t{nsamA[locus]:.5f}\t{nsamB[locus]:.5f}\t{nsamC[locus]:.5f}\t{nsamD[locus]:.5f}\t\
                                 {N1[sim]:.5f}\t{N2[sim]:.5f}\t{N3[sim]:.5f}\t{N4[sim]:.5f}\t\
-                                {M12[sim]:.5f}\t{M21[sim]:.5f}\t{M13[sim]:.5f}\t{M31[sim]:.5f}\t{M14[sim]:.5f}\t{M41[sim]:.5f}\t\
-                                {M23[sim]:.5f}\t{M32[sim]:.5f}\t{M24[sim]:.5f}\t{M42[sim]:.5f}\t{M34[sim]:.5f}\t{M43[sim]:.5f}\t\
+                                {M12[sim]:.5f}\t{M21[sim]:.5f}\t\
+                                {M13[sim]:.5f}\t{M31[sim]:.5f}\t\
+                                {M14[sim]:.5f}\t{M41[sim]:.5f}\t\
+                                {M23[sim]:.5f}\t{M32[sim]:.5f}\t\
+                                {M24[sim]:.5f}\t{M42[sim]:.5f}\t\
+                                {M34[sim]:.5f}\t{M43[sim]:.5f}\t\
                                 {Tbott_1[sim]:.5f}\t{N1_bott[sim]:.5f}\t\
                                 {Tbott_2[sim]:.5f}\t{N2_bott[sim]:.5f}\t\
                                 {Tbott_3[sim]:.5f}\t{N3_bott[sim]:.5f}\t\
                                 {Tbott_4[sim]:.5f}\t{N4_bott[sim]:.5f}\t\
-                                {Tsc_12[sim]:.5f}\t{Tsc_13[sim]:.5f}\t{Tsc_14[sim]:.5f}\t{Tsc_23[sim]:.5f}\t{Tsc_24[sim]:.5f}\t{Tsc_34[sim]:.5f}\t\
-                                {Tsplit_12[sim]:.5f}\t{Na_12[sim]:.5f}\t\
-                                {Tsplit_34[sim]:.5f}\t{Na_34[sim]:.5f}\t\
-                                {Tsplit[sim]:.5f}\t{Na[sim]}".replace(" ",""))
+                                {Tsc_12[sim]:.5f}\t{Tsc_12[sim]:.5f}\t\
+                                {Tsc_13[sim]:.5f}\t{Tsc_13[sim]:.5f}\t\
+                                {Tsc_14[sim]:.5f}\t{Tsc_14[sim]:.5f}\t\
+                                {Tsc_23[sim]:.5f}\t{Tsc_23[sim]:.5f}\t\
+                                {Tsc_24[sim]:.5f}\t{Tsc_24[sim]:.5f}\t\
+                                {Tsc_34[sim]:.5f}\t{Tsc_34[sim]:.5f}\t\
+                                {Tsplit_12[sim]:.5f}\t{Tsplit_12[sim]:.5f}\t{Na_12[sim]:.5f}\t\
+                                {Tsplit_34[sim]:.5f}\t{Tsplit_34[sim]:.5f}\t{Na_34[sim]:.5f}\t\
+                                {Tsplit[sim]:.5f}\t{Tsplit[sim]:.5f}\t{Na[sim]}".replace(" ",""))
 
             with gzip.open(f"{simulationpath}/priorfile.txt.gz", "wt" ) as outfile:
                 outfile.write(priorfile)
@@ -8275,27 +8840,28 @@ if model == "topo3":
                     if mutation=='mu':
                         print(f"{nsam_tot[locus]:.5f}\t{theta[locus]:.5f}\t{rho[locus]:.5f}\t{L[locus]:.5f}\t{nsamA[locus]:.5f}\t{nsamB[locus]:.5f}\t{nsamC[locus]:.5f}\t{nsamD[locus]:.5f}\t\
                                 {N1_vec[locus]:.5f}\t{N2_vec[locus]:.5f}\t{N3_vec[locus]:.5f}\t{N4_vec[locus]:.5f}\t\
-                                {Tam_12[sim]:.5f}\t{M12_vec[locus]:.5f}\t{M21_vec[locus]:.5f}\t\
-                                {Tam_13[sim]:.5f}\t{M13_vec[locus]:.5f}\t{M31_vec[locus]:.5f}\t\
-                                {Tam_14[sim]:.5f}\t{M14_vec[locus]:.5f}\t{M41_vec[locus]:.5f}\t\
-                                {Tam_24[sim]:.5f}\t{M24_vec[locus]:.5f}\t{M42_vec[locus]:.5f}\t\
-                                {Tam_23[sim]:.5f}\t{M23_vec[locus]:.5f}\t{M32_vec[locus]:.5f}\t\
-                                {Tam_34[sim]:.5f}\t{M34_vec[locus]:.5f}\t{M43_vec[locus]:.5f}\t\
-                                {Tsplit_12[sim]:.5f}\t{Na_12_vec[locus]:.5f}\t\
-                                {Tsplit_34[sim]:.5f}\t{Na_34_vec[locus]:.5f}\t\
-                                {Tsplit[sim]:.5f}\t{Na_vec[locus]}".replace(" ",""))
+                                {Tam_12[sim]:.5f}\t{M12_vec[locus]:.5f}\t{Tam_12[sim]:.5f}\t{M21_vec[locus]:.5f}\t\
+                                {Tam_13[sim]:.5f}\t{M13_vec[locus]:.5f}\t{Tam_13[sim]:.5f}\t{M31_vec[locus]:.5f}\t\
+                                {Tam_14[sim]:.5f}\t{M14_vec[locus]:.5f}\t{Tam_14[sim]:.5f}\t{M41_vec[locus]:.5f}\t\
+                                {Tam_24[sim]:.5f}\t{M24_vec[locus]:.5f}\t{Tam_24[sim]:.5f}\t{M42_vec[locus]:.5f}\t\
+                                {Tam_23[sim]:.5f}\t{M23_vec[locus]:.5f}\t{Tam_23[sim]:.5f}\t{M32_vec[locus]:.5f}\t\
+                                {Tam_34[sim]:.5f}\t{M34_vec[locus]:.5f}\t{Tam_34[sim]:.5f}\t{M43_vec[locus]:.5f}\t\
+                                {Tsplit_12[sim]:.5f}\t{Tsplit_12[sim]:.5f}\t{Na_12_vec[locus]:.5f}\t\
+                                {Tsplit_34[sim]:.5f}\t{Tsplit_34[sim]:.5f}\t{Na_34_vec[locus]:.5f}\t\
+                                {Tsplit[sim]:.5f}\t{Tsplit[sim]:.5f}\t{Na_vec[locus]}".replace(" ",""))
+
                     else:
                         print(f"{nsam_tot[locus]:.5f}\t{int(nSNPs[locus]):.5f}\t{rho[locus]:.5f}\t{L[locus]:.5f}\t{nsamA[locus]:.5f}\t{nsamB[locus]:.5f}\t{nsamC[locus]:.5f}\t{nsamD[locus]:.5f}\t\
                                 {N1_vec[locus]:.5f}\t{N2_vec[locus]:.5f}\t{N3_vec[locus]:.5f}\t{N4_vec[locus]:.5f}\t\
-                                {Tam_12[sim]:.5f}\t{M12_vec[locus]:.5f}\t{M21_vec[locus]:.5f}\t\
-                                {Tam_13[sim]:.5f}\t{M13_vec[locus]:.5f}\t{M31_vec[locus]:.5f}\t\
-                                {Tam_14[sim]:.5f}\t{M14_vec[locus]:.5f}\t{M41_vec[locus]:.5f}\t\
-                                {Tam_24[sim]:.5f}\t{M24_vec[locus]:.5f}\t{M42_vec[locus]:.5f}\t\
-                                {Tam_23[sim]:.5f}\t{M23_vec[locus]:.5f}\t{M32_vec[locus]:.5f}\t\
-                                {Tam_34[sim]:.5f}\t{M34_vec[locus]:.5f}\t{M43_vec[locus]:.5f}\t\
-                                {Tsplit_12[sim]:.5f}\t{Na_12_vec[locus]:.5f}\t\
-                                {Tsplit_34[sim]:.5f}\t{Na_34_vec[locus]:.5f}\t\
-                                {Tsplit[sim]:.5f}\t{Na_vec[locus]}".replace(" ",""))
+                                {Tam_12[sim]:.5f}\t{M12_vec[locus]:.5f}\t{Tam_12[sim]:.5f}\t{M21_vec[locus]:.5f}\t\
+                                {Tam_13[sim]:.5f}\t{M13_vec[locus]:.5f}\t{Tam_13[sim]:.5f}\t{M31_vec[locus]:.5f}\t\
+                                {Tam_14[sim]:.5f}\t{M14_vec[locus]:.5f}\t{Tam_14[sim]:.5f}\t{M41_vec[locus]:.5f}\t\
+                                {Tam_24[sim]:.5f}\t{M24_vec[locus]:.5f}\t{Tam_24[sim]:.5f}\t{M42_vec[locus]:.5f}\t\
+                                {Tam_23[sim]:.5f}\t{M23_vec[locus]:.5f}\t{Tam_23[sim]:.5f}\t{M32_vec[locus]:.5f}\t\
+                                {Tam_34[sim]:.5f}\t{M34_vec[locus]:.5f}\t{Tam_34[sim]:.5f}\t{M43_vec[locus]:.5f}\t\
+                                {Tsplit_12[sim]:.5f}\t{Tsplit_12[sim]:.5f}\t{Na_12_vec[locus]:.5f}\t\
+                                {Tsplit_34[sim]:.5f}\t{Tsplit_34[sim]:.5f}\t{Na_34_vec[locus]:.5f}\t\
+                                {Tsplit[sim]:.5f}\t{Tsplit[sim]:.5f}\t{Na_vec[locus]}".replace(" ",""))
 
             with gzip.open(f"{simulationpath}/priorfile.txt.gz", "wt" ) as outfile:
                 outfile.write(priorfile)
@@ -8324,10 +8890,6 @@ if model == "topo3":
                 Na_vec = [ Na[sim]*i/median_beta for i in scalar_N ]
                 Na_12_vec = [ Na_12[sim]*i/median_beta for i in scalar_N ]
                 Na_34_vec = [ Na_34[sim]*i/median_beta for i in scalar_N ]
-                N1_bott_vec = [ N1_bott[sim]*i/median_beta for i in scalar_N ]
-                N2_bott_vec = [ N2_bott[sim]*i/median_beta for i in scalar_N ]
-                N3_bott_vec = [ N3_bott[sim]*i/median_beta for i in scalar_N ]
-                N4_bott_vec = [ N4_bott[sim]*i/median_beta for i in scalar_N ]
 
 
                     # msnsam tbs nSIMULATIONS -t tbs -r tbs tbs -I 4 tbs tbs tbs tbs 0 -n 1 tbs -n 2 tbs -n 3 tbs -n 4 tbs -m 1 2 tbs -m 2 1 tbs -m 1 3 tbs -m 3 1 tbs -m 1 4 tbs -m 4 1 tbs -m 2 3 tbs -m 3 2 tbs -m 2 4 tbs -m 4 2 tbs -m 3 4 tbs -m 4 3 tbs -em tbs 1 2 0 -em tbs 2 1 0 -em tbs 1 3 0 -em tbs 3 1 0 -em tbs 1 4 0 -em tbs 4 1 0 -em tbs 2 3 0 -em tbs 3 2 0 -em tbs 2 4 0 -em tbs 4 2 0 -em tbs 3 4 0 -em tbs 4 3 0 -ej tbs 2 1 -en tbs 1 tbs -ej tbs 4 3 -en tbs 3 tbs -ej tbs 3 1 -eN tbs tbs        for locus in range(nLoci):
@@ -8335,27 +8897,27 @@ if model == "topo3":
                     if mutation=='mu':
                         print(f"{nsam_tot[locus]:.5f}\t{theta[locus]:.5f}\t{rho[locus]:.5f}\t{L[locus]:.5f}\t{nsamA[locus]:.5f}\t{nsamB[locus]:.5f}\t{nsamC[locus]:.5f}\t{nsamD[locus]:.5f}\t\
                                 {N1_vec[locus]:.5f}\t{N2_vec[locus]:.5f}\t{N3_vec[locus]:.5f}\t{N4_vec[locus]:.5f}\t\
-                                {Tam_12[sim]:.5f}\t{M12[sim]:.5f}\t{M21[sim]:.5f}\t\
-                                {Tam_13[sim]:.5f}\t{M13[sim]:.5f}\t{M31[sim]:.5f}\t\
-                                {Tam_14[sim]:.5f}\t{M14[sim]:.5f}\t{M41[sim]:.5f}\t\
-                                {Tam_24[sim]:.5f}\t{M24[sim]:.5f}\t{M42[sim]:.5f}\t\
-                                {Tam_23[sim]:.5f}\t{M23[sim]:.5f}\t{M32[sim]:.5f}\t\
-                                {Tam_34[sim]:.5f}\t{M34[sim]:.5f}\t{M43[sim]:.5f}\t\
-                                {Tsplit_12[sim]:.5f}\t{Na_12[sim]:.5f}\t\
-                                {Tsplit_34[sim]:.5f}\t{Na_34[sim]:.5f}\t\
-                                {Tsplit[sim]:.5f}\t{Na[sim]}".replace(" ",""))
+                                {Tam_12[sim]:.5f}\t{M12[sim]:.5f}\t{Tam_12[sim]:.5f}\t{M21[sim]:.5f}\t\
+                                {Tam_13[sim]:.5f}\t{M13[sim]:.5f}\t{Tam_13[sim]:.5f}\t{M31[sim]:.5f}\t\
+                                {Tam_14[sim]:.5f}\t{M14[sim]:.5f}\t{Tam_14[sim]:.5f}\t{M41[sim]:.5f}\t\
+                                {Tam_24[sim]:.5f}\t{M24[sim]:.5f}\t{Tam_24[sim]:.5f}\t{M42[sim]:.5f}\t\
+                                {Tam_23[sim]:.5f}\t{M23[sim]:.5f}\t{Tam_23[sim]:.5f}\t{M32[sim]:.5f}\t\
+                                {Tam_34[sim]:.5f}\t{M34[sim]:.5f}\t{Tam_34[sim]:.5f}\t{M43[sim]:.5f}\t\
+                                {Tsplit_12[sim]:.5f}\t{Tsplit_12[sim]:.5f}\t{Na_12_vec[locus]:.5f}\t\
+                                {Tsplit_34[sim]:.5f}\t{Tsplit_34[sim]:.5f}\t{Na_34_vec[locus]:.5f}\t\
+                                {Tsplit[sim]:.5f}\t{Tsplit[sim]:.5f}\t{Na_vec[locus]}".replace(" ",""))
                     else:
                         print(f"{nsam_tot[locus]:.5f}\t{int(nSNPs[locus]):.5f}\t{rho[locus]:.5f}\t{L[locus]:.5f}\t{nsamA[locus]:.5f}\t{nsamB[locus]:.5f}\t{nsamC[locus]:.5f}\t{nsamD[locus]:.5f}\t\
                                 {N1_vec[locus]:.5f}\t{N2_vec[locus]:.5f}\t{N3_vec[locus]:.5f}\t{N4_vec[locus]:.5f}\t\
-                                {Tam_12[sim]:.5f}\t{M12[sim]:.5f}\t{M21[sim]:.5f}\t\
-                                {Tam_13[sim]:.5f}\t{M13[sim]:.5f}\t{M31[sim]:.5f}\t\
-                                {Tam_14[sim]:.5f}\t{M14[sim]:.5f}\t{M41[sim]:.5f}\t\
-                                {Tam_24[sim]:.5f}\t{M24[sim]:.5f}\t{M42[sim]:.5f}\t\
-                                {Tam_23[sim]:.5f}\t{M23[sim]:.5f}\t{M32[sim]:.5f}\t\
-                                {Tam_34[sim]:.5f}\t{M34[sim]:.5f}\t{M43[sim]:.5f}\t\
-                                {Tsplit_12[sim]:.5f}\t{Na_12[sim]:.5f}\t\
-                                {Tsplit_34[sim]:.5f}\t{Na_34[sim]:.5f}\t\
-                                {Tsplit[sim]:.5f}\t{Na[sim]}".replace(" ",""))
+                                {Tam_12[sim]:.5f}\t{M12[sim]:.5f}\t{Tam_12[sim]:.5f}\t{M21[sim]:.5f}\t\
+                                {Tam_13[sim]:.5f}\t{M13[sim]:.5f}\t{Tam_13[sim]:.5f}\t{M31[sim]:.5f}\t\
+                                {Tam_14[sim]:.5f}\t{M14[sim]:.5f}\t{Tam_14[sim]:.5f}\t{M41[sim]:.5f}\t\
+                                {Tam_24[sim]:.5f}\t{M24[sim]:.5f}\t{Tam_24[sim]:.5f}\t{M42[sim]:.5f}\t\
+                                {Tam_23[sim]:.5f}\t{M23[sim]:.5f}\t{Tam_23[sim]:.5f}\t{M32[sim]:.5f}\t\
+                                {Tam_34[sim]:.5f}\t{M34[sim]:.5f}\t{Tam_34[sim]:.5f}\t{M43[sim]:.5f}\t\
+                                {Tsplit_12[sim]:.5f}\t{Tsplit_12[sim]:.5f}\t{Na_12_vec[locus]:.5f}\t\
+                                {Tsplit_34[sim]:.5f}\t{Tsplit_34[sim]:.5f}\t{Na_34_vec[locus]:.5f}\t\
+                                {Tsplit[sim]:.5f}\t{Tsplit[sim]:.5f}\t{Na_vec[locus]}".replace(" ",""))
 
             with gzip.open(f"{simulationpath}/priorfile.txt.gz", "wt" ) as outfile:
                 outfile.write(priorfile)
@@ -8506,28 +9068,27 @@ if model == "topo3":
                     if mutation=='mu':
                         print(f"{nsam_tot[locus]:.5f}\t{theta[locus]:.5f}\t{rho[locus]:.5f}\t{L[locus]:.5f}\t{nsamA[locus]:.5f}\t{nsamB[locus]:.5f}\t{nsamC[locus]:.5f}\t{nsamD[locus]:.5f}\t\
                                 {N1[sim]:.5f}\t{N2[sim]:.5f}\t{N3[sim]:.5f}\t{N4[sim]:.5f}\t\
-                                {Tam_12[sim]:.5f}\t{M12_vec[locus]:.5f}\t{M21_vec[locus]:.5f}\t\
-                                {Tam_13[sim]:.5f}\t{M13_vec[locus]:.5f}\t{M31_vec[locus]:.5f}\t\
-                                {Tam_14[sim]:.5f}\t{M14_vec[locus]:.5f}\t{M41_vec[locus]:.5f}\t\
-                                {Tam_24[sim]:.5f}\t{M24_vec[locus]:.5f}\t{M42_vec[locus]:.5f}\t\
-                                {Tam_23[sim]:.5f}\t{M23_vec[locus]:.5f}\t{M32_vec[locus]:.5f}\t\
-                                {Tam_34[sim]:.5f}\t{M34_vec[locus]:.5f}\t{M43_vec[locus]:.5f}\t\
-                                {Tsplit_12[sim]:.5f}\t{Na_12[sim]:.5f}\t\
-                                {Tsplit_34[sim]:.5f}\t{Na_34[sim]:.5f}\t\
-                                {Tsplit[sim]:.5f}\t{Na[sim]}".replace(" ",""))
+                                {Tam_12[sim]:.5f}\t{M12_vec[locus]:.5f}\t{Tam_12[sim]:.5f}\t{M21_vec[locus]:.5f}\t\
+                                {Tam_13[sim]:.5f}\t{M13_vec[locus]:.5f}\t{Tam_13[sim]:.5f}\t{M31_vec[locus]:.5f}\t\
+                                {Tam_14[sim]:.5f}\t{M14_vec[locus]:.5f}\t{Tam_14[sim]:.5f}\t{M41_vec[locus]:.5f}\t\
+                                {Tam_24[sim]:.5f}\t{M24_vec[locus]:.5f}\t{Tam_24[sim]:.5f}\t{M42_vec[locus]:.5f}\t\
+                                {Tam_23[sim]:.5f}\t{M23_vec[locus]:.5f}\t{Tam_23[sim]:.5f}\t{M32_vec[locus]:.5f}\t\
+                                {Tam_34[sim]:.5f}\t{M34_vec[locus]:.5f}\t{Tam_34[sim]:.5f}\t{M43_vec[locus]:.5f}\t\
+                                {Tsplit_12[sim]:.5f}\t{Tsplit_12[sim]:.5f}\t{Na_12[sim]:.5f}\t\
+                                {Tsplit_34[sim]:.5f}\t{Tsplit_34[sim]:.5f}\t{Na_34[sim]:.5f}\t\
+                                {Tsplit[sim]:.5f}\t{Tsplit[sim]:.5f}\t{Na[sim]}".replace(" ",""))
                     else:
                         print(f"{nsam_tot[locus]:.5f}\t{int(nSNPs[locus]):.5f}\t{rho[locus]:.5f}\t{L[locus]:.5f}\t{nsamA[locus]:.5f}\t{nsamB[locus]:.5f}\t{nsamC[locus]:.5f}\t{nsamD[locus]:.5f}\t\
                                 {N1[sim]:.5f}\t{N2[sim]:.5f}\t{N3[sim]:.5f}\t{N4[sim]:.5f}\t\
-                                {Tam_12[sim]:.5f}\t{M12_vec[locus]:.5f}\t{M21_vec[locus]:.5f}\t\
-                                {Tam_13[sim]:.5f}\t{M13_vec[locus]:.5f}\t{M31_vec[locus]:.5f}\t\
-                                {Tam_14[sim]:.5f}\t{M14_vec[locus]:.5f}\t{M41_vec[locus]:.5f}\t\
-                                {Tam_24[sim]:.5f}\t{M24_vec[locus]:.5f}\t{M42_vec[locus]:.5f}\t\
-                                {Tam_23[sim]:.5f}\t{M23_vec[locus]:.5f}\t{M32_vec[locus]:.5f}\t\
-                                {Tam_34[sim]:.5f}\t{M34_vec[locus]:.5f}\t{M43_vec[locus]:.5f}\t\
-                                {Tam_12[sim]:.5f}\t{Tam_13[sim]:.5f}\t{Tam_14[sim]:.5f}\t{Tam_23[sim]:.5f}\t{Tam_24[sim]:.5f}\t{Tam_34[sim]:.5f}\t\
-                                {Tsplit_12[sim]:.5f}\t{Na_12[sim]:.5f}\t\
-                                {Tsplit_34[sim]:.5f}\t{Na_34[sim]:.5f}\t\
-                                {Tsplit[sim]:.5f}\t{Na[sim]}".replace(" ",""))
+                                {Tam_12[sim]:.5f}\t{M12_vec[locus]:.5f}\t{Tam_12[sim]:.5f}\t{M21_vec[locus]:.5f}\t\
+                                {Tam_13[sim]:.5f}\t{M13_vec[locus]:.5f}\t{Tam_13[sim]:.5f}\t{M31_vec[locus]:.5f}\t\
+                                {Tam_14[sim]:.5f}\t{M14_vec[locus]:.5f}\t{Tam_14[sim]:.5f}\t{M41_vec[locus]:.5f}\t\
+                                {Tam_24[sim]:.5f}\t{M24_vec[locus]:.5f}\t{Tam_24[sim]:.5f}\t{M42_vec[locus]:.5f}\t\
+                                {Tam_23[sim]:.5f}\t{M23_vec[locus]:.5f}\t{Tam_23[sim]:.5f}\t{M32_vec[locus]:.5f}\t\
+                                {Tam_34[sim]:.5f}\t{M34_vec[locus]:.5f}\t{Tam_34[sim]:.5f}\t{M43_vec[locus]:.5f}\t\
+                                {Tsplit_12[sim]:.5f}\t{Tsplit_12[sim]:.5f}\t{Na_12[sim]:.5f}\t\
+                                {Tsplit_34[sim]:.5f}\t{Tsplit_34[sim]:.5f}\t{Na_34[sim]:.5f}\t\
+                                {Tsplit[sim]:.5f}\t{Tsplit[sim]:.5f}\t{Na[sim]}".replace(" ",""))
 
             with gzip.open(f"{simulationpath}/priorfile.txt.gz", "wt" ) as outfile:
                 outfile.write(priorfile)
@@ -8552,27 +9113,27 @@ if model == "topo3":
                     if mutation=='mu':
                         print(f"{nsam_tot[locus]:.5f}\t{theta[locus]:.5f}\t{rho[locus]:.5f}\t{L[locus]:.5f}\t{nsamA[locus]:.5f}\t{nsamB[locus]:.5f}\t{nsamC[locus]:.5f}\t{nsamD[locus]:.5f}\t\
                                 {N1[sim]:.5f}\t{N2[sim]:.5f}\t{N3[sim]:.5f}\t{N4[sim]:.5f}\t\
-                                {Tam_12[sim]:.5f}\t{M12[sim]:.5f}\t{M21[sim]:.5f}\t\
-                                {Tam_13[sim]:.5f}\t{M13[sim]:.5f}\t{M31[sim]:.5f}\t\
-                                {Tam_14[sim]:.5f}\t{M14[sim]:.5f}\t{M41[sim]:.5f}\t\
-                                {Tam_24[sim]:.5f}\t{M24[sim]:.5f}\t{M42[sim]:.5f}\t\
-                                {Tam_23[sim]:.5f}\t{M23[sim]:.5f}\t{M32[sim]:.5f}\t\
-                                {Tam_34[sim]:.5f}\t{M34[sim]:.5f}\t{M43[sim]:.5f}\t\
-                                {Tsplit_12[sim]:.5f}\t{Na_12[sim]:.5f}\t\
-                                {Tsplit_34[sim]:.5f}\t{Na_34[sim]:.5f}\t\
-                                {Tsplit[sim]:.5f}\t{Na[sim]}".replace(" ",""))
+                                {Tam_12[sim]:.5f}\t{M12[sim]:.5f}\t{Tam_12[sim]:.5f}\t{M21[sim]:.5f}\t\
+                                {Tam_13[sim]:.5f}\t{M13[sim]:.5f}\t{Tam_13[sim]:.5f}\t{M31[sim]:.5f}\t\
+                                {Tam_14[sim]:.5f}\t{M14[sim]:.5f}\t{Tam_14[sim]:.5f}\t{M41[sim]:.5f}\t\
+                                {Tam_24[sim]:.5f}\t{M24[sim]:.5f}\t{Tam_24[sim]:.5f}\t{M42[sim]:.5f}\t\
+                                {Tam_23[sim]:.5f}\t{M23[sim]:.5f}\t{Tam_23[sim]:.5f}\t{M32[sim]:.5f}\t\
+                                {Tam_34[sim]:.5f}\t{M34[sim]:.5f}\t{Tam_34[sim]:.5f}\t{M43[sim]:.5f}\t\
+                                {Tsplit_12[sim]:.5f}\t{Tsplit_12[sim]:.5f}\t{Na_12[sim]:.5f}\t\
+                                {Tsplit_34[sim]:.5f}\t{Tsplit_34[sim]:.5f}\t{Na_34[sim]:.5f}\t\
+                                {Tsplit[sim]:.5f}\t{Tsplit[sim]:.5f}\t{Na[sim]}".replace(" ",""))
                     else:
                         print(f"{nsam_tot[locus]:.5f}\t{int(nSNPs[locus]):.5f}\t{rho[locus]:.5f}\t{L[locus]:.5f}\t{nsamA[locus]:.5f}\t{nsamB[locus]:.5f}\t{nsamC[locus]:.5f}\t{nsamD[locus]:.5f}\t\
                                 {N1[sim]:.5f}\t{N2[sim]:.5f}\t{N3[sim]:.5f}\t{N4[sim]:.5f}\t\
-                                {Tam_12[sim]:.5f}\t{M12[sim]:.5f}\t{M21[sim]:.5f}\t\
-                                {Tam_13[sim]:.5f}\t{M13[sim]:.5f}\t{M31[sim]:.5f}\t\
-                                {Tam_14[sim]:.5f}\t{M14[sim]:.5f}\t{M41[sim]:.5f}\t\
-                                {Tam_24[sim]:.5f}\t{M24[sim]:.5f}\t{M42[sim]:.5f}\t\
-                                {Tam_23[sim]:.5f}\t{M23[sim]:.5f}\t{M32[sim]:.5f}\t\
-                                {Tam_34[sim]:.5f}\t{M34[sim]:.5f}\t{M43[sim]:.5f}\t\
-                                {Tsplit_12[sim]:.5f}\t{Na_12[sim]:.5f}\t\
-                                {Tsplit_34[sim]:.5f}\t{Na_34[sim]:.5f}\t\
-                                {Tsplit[sim]:.5f}\t{Na[sim]}".replace(" ",""))
+                                {Tam_12[sim]:.5f}\t{M12[sim]:.5f}\t{Tam_12[sim]:.5f}\t{M21[sim]:.5f}\t\
+                                {Tam_13[sim]:.5f}\t{M13[sim]:.5f}\t{Tam_13[sim]:.5f}\t{M31[sim]:.5f}\t\
+                                {Tam_14[sim]:.5f}\t{M14[sim]:.5f}\t{Tam_14[sim]:.5f}\t{M41[sim]:.5f}\t\
+                                {Tam_24[sim]:.5f}\t{M24[sim]:.5f}\t{Tam_24[sim]:.5f}\t{M42[sim]:.5f}\t\
+                                {Tam_23[sim]:.5f}\t{M23[sim]:.5f}\t{Tam_23[sim]:.5f}\t{M32[sim]:.5f}\t\
+                                {Tam_34[sim]:.5f}\t{M34[sim]:.5f}\t{Tam_34[sim]:.5f}\t{M43[sim]:.5f}\t\
+                                {Tsplit_12[sim]:.5f}\t{Tsplit_12[sim]:.5f}\t{Na_12[sim]:.5f}\t\
+                                {Tsplit_34[sim]:.5f}\t{Tsplit_34[sim]:.5f}\t{Na_34[sim]:.5f}\t\
+                                {Tsplit[sim]:.5f}\t{Tsplit[sim]:.5f}\t{Na[sim]}".replace(" ",""))
 
             with gzip.open(f"{simulationpath}/priorfile.txt.gz", "wt" ) as outfile:
                 outfile.write(priorfile)
@@ -8746,15 +9307,15 @@ if model == "topo3":
                                 {Tbott_2[sim]:.5f}\t{N2_bott_vec[locus]:.5f}\t\
                                 {Tbott_3[sim]:.5f}\t{N3_bott_vec[locus]:.5f}\t\
                                 {Tbott_4[sim]:.5f}\t{N4_bott_vec[locus]:.5f}\t\
-                                {Tam_12[sim]:.5f}\t{M12_vec[locus]:.5f}\t{M21_vec[locus]:.5f}\t\
-                                {Tam_13[sim]:.5f}\t{M13_vec[locus]:.5f}\t{M31_vec[locus]:.5f}\t\
-                                {Tam_14[sim]:.5f}\t{M14_vec[locus]:.5f}\t{M41_vec[locus]:.5f}\t\
-                                {Tam_24[sim]:.5f}\t{M24_vec[locus]:.5f}\t{M42_vec[locus]:.5f}\t\
-                                {Tam_23[sim]:.5f}\t{M23_vec[locus]:.5f}\t{M32_vec[locus]:.5f}\t\
-                                {Tam_34[sim]:.5f}\t{M34_vec[locus]:.5f}\t{M43_vec[locus]:.5f}\t\
-                                {Tsplit_12[sim]:.5f}\t{Na_12_vec[locus]:.5f}\t\
-                                {Tsplit_34[sim]:.5f}\t{Na_34_vec[locus]:.5f}\t\
-                                {Tsplit[sim]:.5f}\t{Na_vec[locus]}".replace(" ",""))
+                                {Tam_12[sim]:.5f}\t{M12_vec[locus]:.5f}\t{Tam_12[sim]:.5f}\t{M21_vec[locus]:.5f}\t\
+                                {Tam_13[sim]:.5f}\t{M13_vec[locus]:.5f}\t{Tam_13[sim]:.5f}\t{M31_vec[locus]:.5f}\t\
+                                {Tam_14[sim]:.5f}\t{M14_vec[locus]:.5f}\t{Tam_14[sim]:.5f}\t{M41_vec[locus]:.5f}\t\
+                                {Tam_24[sim]:.5f}\t{M24_vec[locus]:.5f}\t{Tam_24[sim]:.5f}\t{M42_vec[locus]:.5f}\t\
+                                {Tam_23[sim]:.5f}\t{M23_vec[locus]:.5f}\t{Tam_23[sim]:.5f}\t{M32_vec[locus]:.5f}\t\
+                                {Tam_34[sim]:.5f}\t{M34_vec[locus]:.5f}\t{Tam_34[sim]:.5f}\t{M43_vec[locus]:.5f}\t\
+                                {Tsplit_12[sim]:.5f}\t{Tsplit_12[sim]:.5f}\t{Na_12_vec[locus]:.5f}\t\
+                                {Tsplit_34[sim]:.5f}\t{Tsplit_34[sim]:.5f}\t{Na_34_vec[locus]:.5f}\t\
+                                {Tsplit[sim]:.5f}\t{Tsplit[sim]:.5f}\t{Na_vec[locus]}".replace(" ",""))
                     else:
                         print(f"{nsam_tot[locus]:.5f}\t{int(nSNPs[locus]):.5f}\t{rho[locus]:.5f}\t{L[locus]:.5f}\t{nsamA[locus]:.5f}\t{nsamB[locus]:.5f}\t{nsamC[locus]:.5f}\t{nsamD[locus]:.5f}\t\
                                 {N1_vec[locus]:.5f}\t{N2_vec[locus]:.5f}\t{N3_vec[locus]:.5f}\t{N4_vec[locus]:.5f}\t\
@@ -8762,15 +9323,15 @@ if model == "topo3":
                                 {Tbott_2[sim]:.5f}\t{N2_bott_vec[locus]:.5f}\t\
                                 {Tbott_3[sim]:.5f}\t{N3_bott_vec[locus]:.5f}\t\
                                 {Tbott_4[sim]:.5f}\t{N4_bott_vec[locus]:.5f}\t\
-                                {Tam_12[sim]:.5f}\t{M12_vec[locus]:.5f}\t{M21_vec[locus]:.5f}\t\
-                                {Tam_13[sim]:.5f}\t{M13_vec[locus]:.5f}\t{M31_vec[locus]:.5f}\t\
-                                {Tam_14[sim]:.5f}\t{M14_vec[locus]:.5f}\t{M41_vec[locus]:.5f}\t\
-                                {Tam_24[sim]:.5f}\t{M24_vec[locus]:.5f}\t{M42_vec[locus]:.5f}\t\
-                                {Tam_23[sim]:.5f}\t{M23_vec[locus]:.5f}\t{M32_vec[locus]:.5f}\t\
-                                {Tam_34[sim]:.5f}\t{M34_vec[locus]:.5f}\t{M43_vec[locus]:.5f}\t\
-                                {Tsplit_12[sim]:.5f}\t{Na_12_vec[locus]:.5f}\t\
-                                {Tsplit_34[sim]:.5f}\t{Na_34_vec[locus]:.5f}\t\
-                                {Tsplit[sim]:.5f}\t{Na_vec[locus]}".replace(" ",""))
+                                {Tam_12[sim]:.5f}\t{M12_vec[locus]:.5f}\t{Tam_12[sim]:.5f}\t{M21_vec[locus]:.5f}\t\
+                                {Tam_13[sim]:.5f}\t{M13_vec[locus]:.5f}\t{Tam_13[sim]:.5f}\t{M31_vec[locus]:.5f}\t\
+                                {Tam_14[sim]:.5f}\t{M14_vec[locus]:.5f}\t{Tam_14[sim]:.5f}\t{M41_vec[locus]:.5f}\t\
+                                {Tam_24[sim]:.5f}\t{M24_vec[locus]:.5f}\t{Tam_24[sim]:.5f}\t{M42_vec[locus]:.5f}\t\
+                                {Tam_23[sim]:.5f}\t{M23_vec[locus]:.5f}\t{Tam_23[sim]:.5f}\t{M32_vec[locus]:.5f}\t\
+                                {Tam_34[sim]:.5f}\t{M34_vec[locus]:.5f}\t{Tam_34[sim]:.5f}\t{M43_vec[locus]:.5f}\t\
+                                {Tsplit_12[sim]:.5f}\t{Tsplit_12[sim]:.5f}\t{Na_12_vec[locus]:.5f}\t\
+                                {Tsplit_34[sim]:.5f}\t{Tsplit_34[sim]:.5f}\t{Na_34_vec[locus]:.5f}\t\
+                                {Tsplit[sim]:.5f}\t{Tsplit[sim]:.5f}\t{Na_vec[locus]}".replace(" ",""))
 
             with gzip.open(f"{simulationpath}/priorfile.txt.gz", "wt" ) as outfile:
                 outfile.write(priorfile)
@@ -8815,15 +9376,15 @@ if model == "topo3":
                                 {Tbott_2[sim]:.5f}\t{N2_bott_vec[locus]:.5f}\t\
                                 {Tbott_3[sim]:.5f}\t{N3_bott_vec[locus]:.5f}\t\
                                 {Tbott_4[sim]:.5f}\t{N4_bott_vec[locus]:.5f}\t\
-                                {Tam_12[sim]:.5f}\t{M12[sim]:.5f}\t{M21[sim]:.5f}\t\
-                                {Tam_13[sim]:.5f}\t{M13[sim]:.5f}\t{M31[sim]:.5f}\t\
-                                {Tam_14[sim]:.5f}\t{M14[sim]:.5f}\t{M41[sim]:.5f}\t\
-                                {Tam_24[sim]:.5f}\t{M24[sim]:.5f}\t{M42[sim]:.5f}\t\
-                                {Tam_23[sim]:.5f}\t{M23[sim]:.5f}\t{M32[sim]:.5f}\t\
-                                {Tam_34[sim]:.5f}\t{M34[sim]:.5f}\t{M43[sim]:.5f}\t\
-                                {Tsplit_12[sim]:.5f}\t{Na_12[sim]:.5f}\t\
-                                {Tsplit_34[sim]:.5f}\t{Na_34[sim]:.5f}\t\
-                                {Tsplit[sim]:.5f}\t{Na[sim]}".replace(" ",""))
+                                {Tam_12[sim]:.5f}\t{M12[sim]:.5f}\t{Tam_12[sim]:.5f}\t{M21[sim]:.5f}\t\
+                                {Tam_13[sim]:.5f}\t{M13[sim]:.5f}\t{Tam_13[sim]:.5f}\t{M31[sim]:.5f}\t\
+                                {Tam_14[sim]:.5f}\t{M14[sim]:.5f}\t{Tam_14[sim]:.5f}\t{M41[sim]:.5f}\t\
+                                {Tam_24[sim]:.5f}\t{M24[sim]:.5f}\t{Tam_24[sim]:.5f}\t{M42[sim]:.5f}\t\
+                                {Tam_23[sim]:.5f}\t{M23[sim]:.5f}\t{Tam_23[sim]:.5f}\t{M32[sim]:.5f}\t\
+                                {Tam_34[sim]:.5f}\t{M34[sim]:.5f}\t{Tam_34[sim]:.5f}\t{M43[sim]:.5f}\t\
+                                {Tsplit_12[sim]:.5f}\t{Tsplit_12[sim]:.5f}\t{Na_12_vec[locus]:.5f}\t\
+                                {Tsplit_34[sim]:.5f}\t{Tsplit_34[sim]:.5f}\t{Na_34_vec[locus]:.5f}\t\
+                                {Tsplit[sim]:.5f}\t{Tsplit[sim]:.5f}\t{Na_vec[locus]}".replace(" ",""))
                     else:
                         print(f"{nsam_tot[locus]:.5f}\t{int(nSNPs[locus]):.5f}\t{rho[locus]:.5f}\t{L[locus]:.5f}\t{nsamA[locus]:.5f}\t{nsamB[locus]:.5f}\t{nsamC[locus]:.5f}\t{nsamD[locus]:.5f}\t\
                                 {N1_vec[locus]:.5f}\t{N2_vec[locus]:.5f}\t{N3_vec[locus]:.5f}\t{N4_vec[locus]:.5f}\t\
@@ -8831,15 +9392,15 @@ if model == "topo3":
                                 {Tbott_2[sim]:.5f}\t{N2_bott_vec[locus]:.5f}\t\
                                 {Tbott_3[sim]:.5f}\t{N3_bott_vec[locus]:.5f}\t\
                                 {Tbott_4[sim]:.5f}\t{N4_bott_vec[locus]:.5f}\t\
-                                {Tam_12[sim]:.5f}\t{M12[sim]:.5f}\t{M21[sim]:.5f}\t\
-                                {Tam_13[sim]:.5f}\t{M13[sim]:.5f}\t{M31[sim]:.5f}\t\
-                                {Tam_14[sim]:.5f}\t{M14[sim]:.5f}\t{M41[sim]:.5f}\t\
-                                {Tam_24[sim]:.5f}\t{M24[sim]:.5f}\t{M42[sim]:.5f}\t\
-                                {Tam_23[sim]:.5f}\t{M23[sim]:.5f}\t{M32[sim]:.5f}\t\
-                                {Tam_34[sim]:.5f}\t{M34[sim]:.5f}\t{M43[sim]:.5f}\t\
-                                {Tsplit_12[sim]:.5f}\t{Na_12[sim]:.5f}\t\
-                                {Tsplit_34[sim]:.5f}\t{Na_34[sim]:.5f}\t\
-                                {Tsplit[sim]:.5f}\t{Na[sim]}".replace(" ",""))
+                                {Tam_12[sim]:.5f}\t{M12[sim]:.5f}\t{Tam_12[sim]:.5f}\t{M21[sim]:.5f}\t\
+                                {Tam_13[sim]:.5f}\t{M13[sim]:.5f}\t{Tam_13[sim]:.5f}\t{M31[sim]:.5f}\t\
+                                {Tam_14[sim]:.5f}\t{M14[sim]:.5f}\t{Tam_14[sim]:.5f}\t{M41[sim]:.5f}\t\
+                                {Tam_24[sim]:.5f}\t{M24[sim]:.5f}\t{Tam_24[sim]:.5f}\t{M42[sim]:.5f}\t\
+                                {Tam_23[sim]:.5f}\t{M23[sim]:.5f}\t{Tam_23[sim]:.5f}\t{M32[sim]:.5f}\t\
+                                {Tam_34[sim]:.5f}\t{M34[sim]:.5f}\t{Tam_34[sim]:.5f}\t{M43[sim]:.5f}\t\
+                                {Tsplit_12[sim]:.5f}\t{Tsplit_12[sim]:.5f}\t{Na_12_vec[locus]:.5f}\t\
+                                {Tsplit_34[sim]:.5f}\t{Tsplit_34[sim]:.5f}\t{Na_34_vec[locus]:.5f}\t\
+                                {Tsplit[sim]:.5f}\t{Tsplit[sim]:.5f}\t{Na_vec[locus]}".replace(" ",""))
 
             with gzip.open(f"{simulationpath}/priorfile.txt.gz", "wt" ) as outfile:
                 outfile.write(priorfile)
@@ -8993,15 +9554,15 @@ if model == "topo3":
                                 {Tbott_2[sim]:.5f}\t{N2_bott[sim]:.5f}\t\
                                 {Tbott_3[sim]:.5f}\t{N3_bott[sim]:.5f}\t\
                                 {Tbott_4[sim]:.5f}\t{N4_bott[sim]:.5f}\t\
-                                {Tam_12[sim]:.5f}\t{M12_vec[locus]:.5f}\t{M21_vec[locus]:.5f}\t\
-                                {Tam_13[sim]:.5f}\t{M13_vec[locus]:.5f}\t{M31_vec[locus]:.5f}\t\
-                                {Tam_14[sim]:.5f}\t{M14_vec[locus]:.5f}\t{M41_vec[locus]:.5f}\t\
-                                {Tam_24[sim]:.5f}\t{M24_vec[locus]:.5f}\t{M42_vec[locus]:.5f}\t\
-                                {Tam_23[sim]:.5f}\t{M23_vec[locus]:.5f}\t{M32_vec[locus]:.5f}\t\
-                                {Tam_34[sim]:.5f}\t{M34_vec[locus]:.5f}\t{M43_vec[locus]:.5f}\t\
-                                {Tsplit_12[sim]:.5f}\t{Na_12[sim]:.5f}\t\
-                                {Tsplit_34[sim]:.5f}\t{Na_34[sim]:.5f}\t\
-                                {Tsplit[sim]:.5f}\t{Na[sim]}".replace(" ",""))
+                                {Tam_12[sim]:.5f}\t{M12_vec[locus]:.5f}\t{Tam_12[sim]:.5f}\t{M21_vec[locus]:.5f}\t\
+                                {Tam_13[sim]:.5f}\t{M13_vec[locus]:.5f}\t{Tam_13[sim]:.5f}\t{M31_vec[locus]:.5f}\t\
+                                {Tam_14[sim]:.5f}\t{M14_vec[locus]:.5f}\t{Tam_14[sim]:.5f}\t{M41_vec[locus]:.5f}\t\
+                                {Tam_24[sim]:.5f}\t{M24_vec[locus]:.5f}\t{Tam_24[sim]:.5f}\t{M42_vec[locus]:.5f}\t\
+                                {Tam_23[sim]:.5f}\t{M23_vec[locus]:.5f}\t{Tam_23[sim]:.5f}\t{M32_vec[locus]:.5f}\t\
+                                {Tam_34[sim]:.5f}\t{M34_vec[locus]:.5f}\t{Tam_34[sim]:.5f}\t{M43_vec[locus]:.5f}\t\
+                                {Tsplit_12[sim]:.5f}\t{Tsplit_12[sim]:.5f}\t{Na_12[sim]:.5f}\t\
+                                {Tsplit_34[sim]:.5f}\t{Tsplit_34[sim]:.5f}\t{Na_34[sim]:.5f}\t\
+                                {Tsplit[sim]:.5f}\t{Tsplit[sim]:.5f}\t{Na[sim]}".replace(" ",""))
                     else:
                         print(f"{nsam_tot[locus]:.5f}\t{int(nSNPs[locus]):.5f}\t{rho[locus]:.5f}\t{L[locus]:.5f}\t{nsamA[locus]:.5f}\t{nsamB[locus]:.5f}\t{nsamC[locus]:.5f}\t{nsamD[locus]:.5f}\t\
                                 {N1[sim]:.5f}\t{N2[sim]:.5f}\t{N3[sim]:.5f}\t{N4[sim]:.5f}\t\
@@ -9009,15 +9570,15 @@ if model == "topo3":
                                 {Tbott_2[sim]:.5f}\t{N2_bott[sim]:.5f}\t\
                                 {Tbott_3[sim]:.5f}\t{N3_bott[sim]:.5f}\t\
                                 {Tbott_4[sim]:.5f}\t{N4_bott[sim]:.5f}\t\
-                                {Tam_12[sim]:.5f}\t{M12_vec[locus]:.5f}\t{M21_vec[locus]:.5f}\t\
-                                {Tam_13[sim]:.5f}\t{M13_vec[locus]:.5f}\t{M31_vec[locus]:.5f}\t\
-                                {Tam_14[sim]:.5f}\t{M14_vec[locus]:.5f}\t{M41_vec[locus]:.5f}\t\
-                                {Tam_24[sim]:.5f}\t{M24_vec[locus]:.5f}\t{M42_vec[locus]:.5f}\t\
-                                {Tam_23[sim]:.5f}\t{M23_vec[locus]:.5f}\t{M32_vec[locus]:.5f}\t\
-                                {Tam_34[sim]:.5f}\t{M34_vec[locus]:.5f}\t{M43_vec[locus]:.5f}\t\
-                                {Tsplit_12[sim]:.5f}\t{Na_12[sim]:.5f}\t\
-                                {Tsplit_34[sim]:.5f}\t{Na_34[sim]:.5f}\t\
-                                {Tsplit[sim]:.5f}\t{Na[sim]}".replace(" ",""))
+                                {Tam_12[sim]:.5f}\t{M12_vec[locus]:.5f}\t{Tam_12[sim]:.5f}\t{M21_vec[locus]:.5f}\t\
+                                {Tam_13[sim]:.5f}\t{M13_vec[locus]:.5f}\t{Tam_13[sim]:.5f}\t{M31_vec[locus]:.5f}\t\
+                                {Tam_14[sim]:.5f}\t{M14_vec[locus]:.5f}\t{Tam_14[sim]:.5f}\t{M41_vec[locus]:.5f}\t\
+                                {Tam_24[sim]:.5f}\t{M24_vec[locus]:.5f}\t{Tam_24[sim]:.5f}\t{M42_vec[locus]:.5f}\t\
+                                {Tam_23[sim]:.5f}\t{M23_vec[locus]:.5f}\t{Tam_23[sim]:.5f}\t{M32_vec[locus]:.5f}\t\
+                                {Tam_34[sim]:.5f}\t{M34_vec[locus]:.5f}\t{Tam_34[sim]:.5f}\t{M43_vec[locus]:.5f}\t\
+                                {Tsplit_12[sim]:.5f}\t{Tsplit_12[sim]:.5f}\t{Na_12[sim]:.5f}\t\
+                                {Tsplit_34[sim]:.5f}\t{Tsplit_34[sim]:.5f}\t{Na_34[sim]:.5f}\t\
+                                {Tsplit[sim]:.5f}\t{Tsplit[sim]:.5f}\t{Na[sim]}".replace(" ",""))
 
             with gzip.open(f"{simulationpath}/priorfile.txt.gz", "wt" ) as outfile:
                 outfile.write(priorfile)
@@ -9047,15 +9608,15 @@ if model == "topo3":
                                 {Tbott_2[sim]:.5f}\t{N2_bott[sim]:.5f}\t\
                                 {Tbott_3[sim]:.5f}\t{N3_bott[sim]:.5f}\t\
                                 {Tbott_4[sim]:.5f}\t{N4_bott[sim]:.5f}\t\
-                                {Tam_12[sim]:.5f}\t{M12[sim]:.5f}\t{M21[sim]:.5f}\t\
-                                {Tam_13[sim]:.5f}\t{M13[sim]:.5f}\t{M31[sim]:.5f}\t\
-                                {Tam_14[sim]:.5f}\t{M14[sim]:.5f}\t{M41[sim]:.5f}\t\
-                                {Tam_24[sim]:.5f}\t{M24[sim]:.5f}\t{M42[sim]:.5f}\t\
-                                {Tam_23[sim]:.5f}\t{M23[sim]:.5f}\t{M32[sim]:.5f}\t\
-                                {Tam_34[sim]:.5f}\t{M34[sim]:.5f}\t{M43[sim]:.5f}\t\
-                                {Tsplit_12[sim]:.5f}\t{Na_12[sim]:.5f}\t\
-                                {Tsplit_34[sim]:.5f}\t{Na_34[sim]:.5f}\t\
-                                {Tsplit[sim]:.5f}\t{Na[sim]}".replace(" ",""))
+                                {Tam_12[sim]:.5f}\t{M12[sim]:.5f}\t{Tam_12[sim]:.5f}\t{M21[sim]:.5f}\t\
+                                {Tam_13[sim]:.5f}\t{M13[sim]:.5f}\t{Tam_13[sim]:.5f}\t{M31[sim]:.5f}\t\
+                                {Tam_14[sim]:.5f}\t{M14[sim]:.5f}\t{Tam_14[sim]:.5f}\t{M41[sim]:.5f}\t\
+                                {Tam_24[sim]:.5f}\t{M24[sim]:.5f}\t{Tam_24[sim]:.5f}\t{M42[sim]:.5f}\t\
+                                {Tam_23[sim]:.5f}\t{M23[sim]:.5f}\t{Tam_23[sim]:.5f}\t{M32[sim]:.5f}\t\
+                                {Tam_34[sim]:.5f}\t{M34[sim]:.5f}\t{Tam_34[sim]:.5f}\t{M43[sim]:.5f}\t\
+                                {Tsplit_12[sim]:.5f}\t{Tsplit_12[sim]:.5f}\t{Na_12[sim]:.5f}\t\
+                                {Tsplit_34[sim]:.5f}\t{Tsplit_34[sim]:.5f}\t{Na_34[sim]:.5f}\t\
+                                {Tsplit[sim]:.5f}\t{Tsplit[sim]:.5f}\t{Na[sim]}".replace(" ",""))
                     else:
                         print(f"{nsam_tot[locus]:.5f}\t{int(nSNPs[locus]):.5f}\t{rho[locus]:.5f}\t{L[locus]:.5f}\t{nsamA[locus]:.5f}\t{nsamB[locus]:.5f}\t{nsamC[locus]:.5f}\t{nsamD[locus]:.5f}\t\
                                 {N1[sim]:.5f}\t{N2[sim]:.5f}\t{N3[sim]:.5f}\t{N4[sim]:.5f}\t\
@@ -9063,15 +9624,15 @@ if model == "topo3":
                                 {Tbott_2[sim]:.5f}\t{N2_bott[sim]:.5f}\t\
                                 {Tbott_3[sim]:.5f}\t{N3_bott[sim]:.5f}\t\
                                 {Tbott_4[sim]:.5f}\t{N4_bott[sim]:.5f}\t\
-                                {Tam_12[sim]:.5f}\t{M12[sim]:.5f}\t{M21[sim]:.5f}\t\
-                                {Tam_13[sim]:.5f}\t{M13[sim]:.5f}\t{M31[sim]:.5f}\t\
-                                {Tam_14[sim]:.5f}\t{M14[sim]:.5f}\t{M41[sim]:.5f}\t\
-                                {Tam_24[sim]:.5f}\t{M24[sim]:.5f}\t{M42[sim]:.5f}\t\
-                                {Tam_23[sim]:.5f}\t{M23[sim]:.5f}\t{M32[sim]:.5f}\t\
-                                {Tam_34[sim]:.5f}\t{M34[sim]:.5f}\t{M43[sim]:.5f}\t\
-                                {Tsplit_12[sim]:.5f}\t{Na_12[sim]:.5f}\t\
-                                {Tsplit_34[sim]:.5f}\t{Na_34[sim]:.5f}\t\
-                                {Tsplit[sim]:.5f}\t{Na[sim]}".replace(" ",""))
+                                {Tam_12[sim]:.5f}\t{M12[sim]:.5f}\t{Tam_12[sim]:.5f}\t{M21[sim]:.5f}\t\
+                                {Tam_13[sim]:.5f}\t{M13[sim]:.5f}\t{Tam_13[sim]:.5f}\t{M31[sim]:.5f}\t\
+                                {Tam_14[sim]:.5f}\t{M14[sim]:.5f}\t{Tam_14[sim]:.5f}\t{M41[sim]:.5f}\t\
+                                {Tam_24[sim]:.5f}\t{M24[sim]:.5f}\t{Tam_24[sim]:.5f}\t{M42[sim]:.5f}\t\
+                                {Tam_23[sim]:.5f}\t{M23[sim]:.5f}\t{Tam_23[sim]:.5f}\t{M32[sim]:.5f}\t\
+                                {Tam_34[sim]:.5f}\t{M34[sim]:.5f}\t{Tam_34[sim]:.5f}\t{M43[sim]:.5f}\t\
+                                {Tsplit_12[sim]:.5f}\t{Tsplit_12[sim]:.5f}\t{Na_12[sim]:.5f}\t\
+                                {Tsplit_34[sim]:.5f}\t{Tsplit_34[sim]:.5f}\t{Na_34[sim]:.5f}\t\
+                                {Tsplit[sim]:.5f}\t{Tsplit[sim]:.5f}\t{Na[sim]}".replace(" ",""))
 
             with gzip.open(f"{simulationpath}/priorfile.txt.gz", "wt" ) as outfile:
                 outfile.write(priorfile)
@@ -9237,15 +9798,27 @@ if model == "topo3":
                     if mutation=='mu':
                         print(f"{nsam_tot[locus]:.5f}\t{theta[locus]:.5f}\t{rho[locus]:.5f}\t{L[locus]:.5f}\t{nsamA[locus]:.5f}\t{nsamB[locus]:.5f}\t{nsamC[locus]:.5f}\t{nsamD[locus]:.5f}\t\
                                 {N1_vec[locus]:.5f}\t{N2_vec[locus]:.5f}\t{N3_vec[locus]:.5f}\t{N4_vec[locus]:.5f}\t\
-                                {M12_vec[locus]:.5f}\t{M21_vec[locus]:.5f}\t{M13_vec[locus]:.5f}\t{M31_vec[locus]:.5f}\t{M14_vec[locus]:.5f}\t{M41_vec[locus]:.5f}\t\
-                                {M23_vec[locus]:.5f}\t{M32_vec[locus]:.5f}\t{M24_vec[locus]:.5f}\t{M42_vec[locus]:.5f}\t{M34_vec[locus]:.5f}\t{M43_vec[locus]:.5f}\t\
-                                {Tsplit_12[sim]:.5f}\t{Na_12_vec[locus]:.5f}\t{Tsplit_34[sim]:.5f}\t{Na_34_vec[locus]:.5f}\t{Tsplit[sim]:.5f}\t{Na_vec[locus]}".replace(" ",""))
+                                {M12_vec[locus]:.5f}\t{M21_vec[locus]:.5f}\t\
+                                {M13_vec[locus]:.5f}\t{M31_vec[locus]:.5f}\t\
+                                {M14_vec[locus]:.5f}\t{M41_vec[locus]:.5f}\t\
+                                {M23_vec[locus]:.5f}\t{M32_vec[locus]:.5f}\t\
+                                {M24_vec[locus]:.5f}\t{M42_vec[locus]:.5f}\t\
+                                {M34_vec[locus]:.5f}\t{M43_vec[locus]:.5f}\t\
+                                {Tsplit_12[sim]:.5f}\t{Tsplit_12[sim]:.5f}\t{Na_12_vec[locus]:.5f}\t\
+                                {Tsplit_34[sim]:.5f}\t{Tsplit_34[sim]:.5f}\t{Na_34_vec[locus]:.5f}\t\
+                                {Tsplit[sim]:.5f}\t{Tsplit[sim]:.5f}\t{Na_vec[locus]}".replace(" ",""))
                     else:
                         print(f"{nsam_tot[locus]:.5f}\t{int(nSNPs[locus]):.5f}\t{rho[locus]:.5f}\t{L[locus]:.5f}\t{nsamA[locus]:.5f}\t{nsamB[locus]:.5f}\t{nsamC[locus]:.5f}\t{nsamD[locus]:.5f}\t\
                                 {N1_vec[locus]:.5f}\t{N2_vec[locus]:.5f}\t{N3_vec[locus]:.5f}\t{N4_vec[locus]:.5f}\t\
-                                {M12_vec[locus]:.5f}\t{M21_vec[locus]:.5f}\t{M13_vec[locus]:.5f}\t{M31_vec[locus]:.5f}\t{M14_vec[locus]:.5f}\t{M41_vec[locus]:.5f}\t\
-                                {M23_vec[locus]:.5f}\t{M32_vec[locus]:.5f}\t{M24_vec[locus]:.5f}\t{M42_vec[locus]:.5f}\t{M34_vec[locus]:.5f}\t{M43_vec[locus]:.5f}\t\
-                                {Tsplit_12[sim]:.5f}\t{Na_12_vec[locus]:.5f}\t{Tsplit_34[sim]:.5f}\t{Na_34_vec[locus]:.5f}\t{Tsplit[sim]:.5f}\t{Na_vec[locus]}".replace(" ",""))
+                                {M12_vec[locus]:.5f}\t{M21_vec[locus]:.5f}\t\
+                                {M13_vec[locus]:.5f}\t{M31_vec[locus]:.5f}\t\
+                                {M14_vec[locus]:.5f}\t{M41_vec[locus]:.5f}\t\
+                                {M23_vec[locus]:.5f}\t{M32_vec[locus]:.5f}\t\
+                                {M24_vec[locus]:.5f}\t{M42_vec[locus]:.5f}\t\
+                                {M34_vec[locus]:.5f}\t{M43_vec[locus]:.5f}\t\
+                                {Tsplit_12[sim]:.5f}\t{Tsplit_12[sim]:.5f}\t{Na_12_vec[locus]:.5f}\t\
+                                {Tsplit_34[sim]:.5f}\t{Tsplit_34[sim]:.5f}\t{Na_34_vec[locus]:.5f}\t\
+                                {Tsplit[sim]:.5f}\t{Tsplit[sim]:.5f}\t{Na_vec[locus]}".replace(" ",""))
 
             with gzip.open(f"{simulationpath}/priorfile.txt.gz", "wt" ) as outfile:
                 outfile.write(priorfile)
@@ -9274,10 +9847,6 @@ if model == "topo3":
                 Na_vec = [ Na[sim]*i/median_beta for i in scalar_N ]
                 Na_12_vec = [ Na_12[sim]*i/median_beta for i in scalar_N ]
                 Na_34_vec = [ Na_34[sim]*i/median_beta for i in scalar_N ]
-                N1_bott_vec = [ N1_bott[sim]*i/median_beta for i in scalar_N ]
-                N2_bott_vec = [ N2_bott[sim]*i/median_beta for i in scalar_N ]
-                N3_bott_vec = [ N3_bott[sim]*i/median_beta for i in scalar_N ]
-                N4_bott_vec = [ N4_bott[sim]*i/median_beta for i in scalar_N ]
 
 
                     # msnsam tbs nSIMULATIONS -t tbs -r tbs tbs -I 4 tbs tbs tbs tbs 0 -n 1 tbs -n 2 tbs -n 3 tbs -n 4 tbs -m 1 2 tbs -m 2 1 tbs -m 1 3 tbs -m 3 1 tbs -m 1 4 tbs -m 4 1 tbs -m 2 3 tbs -m 3 2 tbs -m 2 4 tbs -m 4 2 tbs -m 3 4 tbs -m 4 3 tbs -em tbs 1 2 0 -em tbs 2 1 0 -em tbs 1 3 0 -em tbs 3 1 0 -em tbs 1 4 0 -em tbs 4 1 0 -em tbs 2 3 0 -em tbs 3 2 0 -em tbs 2 4 0 -em tbs 4 2 0 -em tbs 3 4 0 -em tbs 4 3 0 -ej tbs 2 1 -en tbs 1 tbs -ej tbs 4 3 -en tbs 3 tbs -ej tbs 3 1 -eN tbs tbs        for locus in range(nLoci):
@@ -9285,19 +9854,28 @@ if model == "topo3":
                     if mutation=='mu':
                         print(f"{nsam_tot[locus]:.5f}\t{theta[locus]:.5f}\t{rho[locus]:.5f}\t{L[locus]:.5f}\t{nsamA[locus]:.5f}\t{nsamB[locus]:.5f}\t{nsamC[locus]:.5f}\t{nsamD[locus]:.5f}\t\
                               {N1_vec[locus]:.5f}\t{N2_vec[locus]:.5f}\t{N3_vec[locus]:.5f}\t{N4_vec[locus]:.5f}\t\
-                              {M12[sim]:.5f}\t{M21[sim]:.5f}\t{M13[sim]:.5f}\t{M31[sim]:.5f}\t{M14[sim]:.5f}\t{M41[sim]:.5f}\t\
-                              {M23[sim]:.5f}\t{M32[sim]:.5f}\t{M24[sim]:.5f}\t{M42[sim]:.5f}\t{M34[sim]:.5f}\t{M43[sim]:.5f}\t\
-                              {Tsplit_12[sim]:.5f}\t{Na_12[sim]:.5f}\t\
-                              {Tsplit_34[sim]:.5f}\t{Na_34[sim]:.5f}\t\
-                              {Tsplit[sim]:.5f}\t{Na[sim]}".replace(" ",""))
+                              {M12[sim]:.5f}\t{M21[sim]:.5f}\t\
+                              {M13[sim]:.5f}\t{M31[sim]:.5f}\t\
+                              {M14[sim]:.5f}\t{M41[sim]:.5f}\t\
+                              {M23[sim]:.5f}\t{M32[sim]:.5f}\t\
+                              {M24[sim]:.5f}\t{M42[sim]:.5f}\t\
+                              {M34[sim]:.5f}\t{M43[sim]:.5f}\t\
+                              {Tsplit_12[sim]:.5f}\t{Tsplit_12[sim]:.5f}\t{Na_12[sim]:.5f}\t\
+                              {Tsplit_34[sim]:.5f}\t{Tsplit_34[sim]:.5f}\t{Na_34[sim]:.5f}\t\
+                              {Tsplit[sim]:.5f}\t{Tsplit[sim]:.5f}\t{Na[sim]}".replace(" ",""))
+
                     else:
                         print(f"{nsam_tot[locus]:.5f}\t{int(nSNPs[locus]):.5f}\t{rho[locus]:.5f}\t{L[locus]:.5f}\t{nsamA[locus]:.5f}\t{nsamB[locus]:.5f}\t{nsamC[locus]:.5f}\t{nsamD[locus]:.5f}\t\
                               {N1_vec[locus]:.5f}\t{N2_vec[locus]:.5f}\t{N3_vec[locus]:.5f}\t{N4_vec[locus]:.5f}\t\
-                              {M12[sim]:.5f}\t{M21[sim]:.5f}\t{M13[sim]:.5f}\t{M31[sim]:.5f}\t{M14[sim]:.5f}\t{M41[sim]:.5f}\t\
-                              {M23[sim]:.5f}\t{M32[sim]:.5f}\t{M24[sim]:.5f}\t{M42[sim]:.5f}\t{M34[sim]:.5f}\t{M43[sim]:.5f}\t\
-                              {Tsplit_12[sim]:.5f}\t{Na_12[sim]:.5f}\t\
-                              {Tsplit_34[sim]:.5f}\t{Na_34[sim]:.5f}\t\
-                              {Tsplit[sim]:.5f}\t{Na[sim]}".replace(" ",""))
+                              {M12[sim]:.5f}\t{M21[sim]:.5f}\t\
+                              {M13[sim]:.5f}\t{M31[sim]:.5f}\t\
+                              {M14[sim]:.5f}\t{M41[sim]:.5f}\t\
+                              {M23[sim]:.5f}\t{M32[sim]:.5f}\t\
+                              {M24[sim]:.5f}\t{M42[sim]:.5f}\t\
+                              {M34[sim]:.5f}\t{M43[sim]:.5f}\t\
+                              {Tsplit_12[sim]:.5f}\t{Tsplit_12[sim]:.5f}\t{Na_12[sim]:.5f}\t\
+                              {Tsplit_34[sim]:.5f}\t{Tsplit_34[sim]:.5f}\t{Na_34[sim]:.5f}\t\
+                              {Tsplit[sim]:.5f}\t{Tsplit[sim]:.5f}\t{Na[sim]}".replace(" ",""))
 
             with gzip.open(f"{simulationpath}/priorfile.txt.gz", "wt" ) as outfile:
                 outfile.write(priorfile)
@@ -9451,9 +10029,10 @@ if model == "topo3":
                                 {M23_vec[locus]:.5f}\t{M32_vec[locus]:.5f}\t\
                                 {M24_vec[locus]:.5f}\t{M42_vec[locus]:.5f}\t\
                                 {M34_vec[locus]:.5f}\t{M43_vec[locus]:.5f}\t\
-                                {Tsplit_12[sim]:.5f}\t{Na_12[sim]:.5f}\t\
-                                {Tsplit_34[sim]:.5f}\t{Na_34[sim]:.5f}\t\
-                                {Tsplit[sim]:.5f}\t{Na[sim]}".replace(" ",""))
+                                {Tsplit_12[sim]:.5f}\t{Tsplit_12[sim]:.5f}\t{Na_12[sim]:.5f}\t\
+                                {Tsplit_34[sim]:.5f}\t{Tsplit_34[sim]:.5f}\t{Na_34[sim]:.5f}\t\
+                                {Tsplit[sim]:.5f}\t{Tsplit[sim]:.5f}\t{Na[sim]}".replace(" ",""))
+
                     else:
                         print(f"{nsam_tot[locus]:.5f}\t{int(nSNPs[locus]):.5f}\t{rho[locus]:.5f}\t{L[locus]:.5f}\t{nsamA[locus]:.5f}\t{nsamB[locus]:.5f}\t{nsamC[locus]:.5f}\t{nsamD[locus]:.5f}\t\
                                 {N1[sim]:.5f}\t{N2[sim]:.5f}\t{N3[sim]:.5f}\t{N4[sim]:.5f}\t\
@@ -9463,9 +10042,9 @@ if model == "topo3":
                                 {M23_vec[locus]:.5f}\t{M32_vec[locus]:.5f}\t\
                                 {M24_vec[locus]:.5f}\t{M42_vec[locus]:.5f}\t\
                                 {M34_vec[locus]:.5f}\t{M43_vec[locus]:.5f}\t\
-                                {Tsplit_12[sim]:.5f}\t{Na_12[sim]:.5f}\t\
-                                {Tsplit_34[sim]:.5f}\t{Na_34[sim]:.5f}\t\
-                                {Tsplit[sim]:.5f}\t{Na[sim]}".replace(" ",""))
+                                {Tsplit_12[sim]:.5f}\t{Tsplit_12[sim]:.5f}\t{Na_12[sim]:.5f}\t\
+                                {Tsplit_34[sim]:.5f}\t{Tsplit_34[sim]:.5f}\t{Na_34[sim]:.5f}\t\
+                                {Tsplit[sim]:.5f}\t{Tsplit[sim]:.5f}\t{Na[sim]}".replace(" ",""))
 
             with gzip.open(f"{simulationpath}/priorfile.txt.gz", "wt" ) as outfile:
                 outfile.write(priorfile)
@@ -9489,19 +10068,28 @@ if model == "topo3":
                     if mutation=='mu':
                         print(f"{nsam_tot[locus]:.5f}\t{theta[locus]:.5f}\t{rho[locus]:.5f}\t{L[locus]:.5f}\t{nsamA[locus]:.5f}\t{nsamB[locus]:.5f}\t{nsamC[locus]:.5f}\t{nsamD[locus]:.5f}\t\
                                 {N1[sim]:.5f}\t{N2[sim]:.5f}\t{N3[sim]:.5f}\t{N4[sim]:.5f}\t\
-                                {M12[sim]:.5f}\t{M21[sim]:.5f}\t{M13[sim]:.5f}\t{M31[sim]:.5f}\t{M14[sim]:.5f}\t{M41[sim]:.5f}\t\
-                                {M23[sim]:.5f}\t{M32[sim]:.5f}\t{M24[sim]:.5f}\t{M42[sim]:.5f}\t{M34[sim]:.5f}\t{M43[sim]:.5f}\t\
-                                {Tsplit_12[sim]:.5f}\t{Na_12[sim]:.5f}\t\
-                                {Tsplit_34[sim]:.5f}\t{Na_34[sim]:.5f}\t\
-                                {Tsplit[sim]:.5f}\t{Na[sim]}".replace(" ",""))
+                                {M12[sim]:.5f}\t{M21[sim]:.5f}\t\
+                                {M13[sim]:.5f}\t{M31[sim]:.5f}\t\
+                                {M14[sim]:.5f}\t{M41[sim]:.5f}\t\
+                                {M23[sim]:.5f}\t{M32[sim]:.5f}\t\
+                                {M24[sim]:.5f}\t{M42[sim]:.5f}\t\
+                                {M34[sim]:.5f}\t{M43[sim]:.5f}\t\
+                                {Tsplit_12[sim]:.5f}\t{Tsplit_12[sim]:.5f}\t{Na_12[sim]:.5f}\t\
+                                {Tsplit_34[sim]:.5f}\t{Tsplit_34[sim]:.5f}\t{Na_34[sim]:.5f}\t\
+                                {Tsplit[sim]:.5f}\t{Tsplit[sim]:.5f}\t{Na[sim]}".replace(" ",""))
+
                     else:
                         print(f"{nsam_tot[locus]:.5f}\t{int(nSNPs[locus]):.5f}\t{rho[locus]:.5f}\t{L[locus]:.5f}\t{nsamA[locus]:.5f}\t{nsamB[locus]:.5f}\t{nsamC[locus]:.5f}\t{nsamD[locus]:.5f}\t\
                                 {N1[sim]:.5f}\t{N2[sim]:.5f}\t{N3[sim]:.5f}\t{N4[sim]:.5f}\t\
-                                {M12[sim]:.5f}\t{M21[sim]:.5f}\t{M13[sim]:.5f}\t{M31[sim]:.5f}\t{M14[sim]:.5f}\t{M41[sim]:.5f}\t\
-                                {M23[sim]:.5f}\t{M32[sim]:.5f}\t{M24[sim]:.5f}\t{M42[sim]:.5f}\t{M34[sim]:.5f}\t{M43[sim]:.5f}\t\
-                                {Tsplit_12[sim]:.5f}\t{Na_12[sim]:.5f}\t\
-                                {Tsplit_34[sim]:.5f}\t{Na_34[sim]:.5f}\t\
-                                {Tsplit[sim]:.5f}\t{Na[sim]}".replace(" ",""))
+                                {M12[sim]:.5f}\t{M21[sim]:.5f}\t\
+                                {M13[sim]:.5f}\t{M31[sim]:.5f}\t\
+                                {M14[sim]:.5f}\t{M41[sim]:.5f}\t\
+                                {M23[sim]:.5f}\t{M32[sim]:.5f}\t\
+                                {M24[sim]:.5f}\t{M42[sim]:.5f}\t\
+                                {M34[sim]:.5f}\t{M43[sim]:.5f}\t\
+                                {Tsplit_12[sim]:.5f}\t{Tsplit_12[sim]:.5f}\t{Na_12[sim]:.5f}\t\
+                                {Tsplit_34[sim]:.5f}\t{Tsplit_34[sim]:.5f}\t{Na_34[sim]:.5f}\t\
+                                {Tsplit[sim]:.5f}\t{Tsplit[sim]:.5f}\t{Na[sim]}".replace(" ",""))
 
             with gzip.open(f"{simulationpath}/priorfile.txt.gz", "wt" ) as outfile:
                 outfile.write(priorfile)
@@ -9683,9 +10271,10 @@ if model == "topo3":
                                 {Tbott_2[sim]:.5f}\t{N2_bott_vec[locus]:.5f}\t\
                                 {Tbott_3[sim]:.5f}\t{N3_bott_vec[locus]:.5f}\t\
                                 {Tbott_4[sim]:.5f}\t{N4_bott_vec[locus]:.5f}\t\
-                                {Tsplit_12[sim]:.5f}\t{Na_12_vec[locus]:.5f}\t\
-                                {Tsplit_34[sim]:.5f}\t{Na_34_vec[locus]:.5f}\t\
-                                {Tsplit[sim]:.5f}\t{Na_vec[locus]}".replace(" ",""))
+                                {Tsplit_12[sim]:.5f}\t{Tsplit_12[sim]:.5f}\t{Na_12_vec[locus]:.5f}\t\
+                                {Tsplit_34[sim]:.5f}\t{Tsplit_34[sim]:.5f}\t{Na_34_vec[locus]:.5f}\t\
+                                {Tsplit[sim]:.5f}\t{Tsplit[sim]:.5f}\t{Na_vec[locus]}".replace(" ",""))
+
                     else:
                         print(f"{nsam_tot[locus]:.5f}\t{int(nSNPs[locus]):.5f}\t{rho[locus]:.5f}\t{L[locus]:.5f}\t{nsamA[locus]:.5f}\t{nsamB[locus]:.5f}\t{nsamC[locus]:.5f}\t{nsamD[locus]:.5f}\t\
                                 {N1_vec[locus]:.5f}\t{N2_vec[locus]:.5f}\t{N3_vec[locus]:.5f}\t{N4_vec[locus]:.5f}\t\
@@ -9699,9 +10288,9 @@ if model == "topo3":
                                 {Tbott_2[sim]:.5f}\t{N2_bott_vec[locus]:.5f}\t\
                                 {Tbott_3[sim]:.5f}\t{N3_bott_vec[locus]:.5f}\t\
                                 {Tbott_4[sim]:.5f}\t{N4_bott_vec[locus]:.5f}\t\
-                                {Tsplit_12[sim]:.5f}\t{Na_12_vec[locus]:.5f}\t\
-                                {Tsplit_34[sim]:.5f}\t{Na_34_vec[locus]:.5f}\t\
-                                {Tsplit[sim]:.5f}\t{Na_vec[locus]}".replace(" ",""))
+                                {Tsplit_12[sim]:.5f}\t{Tsplit_12[sim]:.5f}\t{Na_12_vec[locus]:.5f}\t\
+                                {Tsplit_34[sim]:.5f}\t{Tsplit_34[sim]:.5f}\t{Na_34_vec[locus]:.5f}\t\
+                                {Tsplit[sim]:.5f}\t{Tsplit[sim]:.5f}\t{Na_vec[locus]}".replace(" ",""))
 
             with gzip.open(f"{simulationpath}/priorfile.txt.gz", "wt" ) as outfile:
                 outfile.write(priorfile)
@@ -9743,24 +10332,35 @@ if model == "topo3":
                     if mutation=='mu':
                         print(f"{nsam_tot[locus]:.5f}\t{theta[locus]:.5f}\t{rho[locus]:.5f}\t{L[locus]:.5f}\t{nsamA[locus]:.5f}\t{nsamB[locus]:.5f}\t{nsamC[locus]:.5f}\t{nsamD[locus]:.5f}\t\
                                 {N1_vec[locus]:.5f}\t{N2_vec[locus]:.5f}\t{N3_vec[locus]:.5f}\t{N4_vec[locus]:.5f}\t\
-                                {M12[sim]:.5f}\t{M21[sim]:.5f}\t{M13[sim]:.5f}\t{M31[sim]:.5f}\t{M14[sim]:.5f}\t{M41[sim]:.5f}\t\
-                                {M23[sim]:.5f}\t{M32[sim]:.5f}\t{M24[sim]:.5f}\t{M42[sim]:.5f}\t{M34[sim]:.5f}\t{M43[sim]:.5f}\t\
+                                {M12[sim]:.5f}\t{M21[sim]:.5f}\t\
+                                {M13[sim]:.5f}\t{M31[sim]:.5f}\t\
+                                {M14[sim]:.5f}\t{M41[sim]:.5f}\t\
+                                {M23[sim]:.5f}\t{M32[sim]:.5f}\t\
+                                {M24[sim]:.5f}\t{M42[sim]:.5f}\t\
+                                {M34[sim]:.5f}\t{M43[sim]:.5f}\t\
                                 {Tbott_1[sim]:.5f}\t{N1_bott_vec[locus]:.5f}\t\
                                 {Tbott_2[sim]:.5f}\t{N2_bott_vec[locus]:.5f}\t\
                                 {Tbott_3[sim]:.5f}\t{N3_bott_vec[locus]:.5f}\t\
                                 {Tbott_4[sim]:.5f}\t{N4_bott_vec[locus]:.5f}\t\
-                                {Tsplit_12[sim]:.5f}\t{Na_12[sim]:.5f}\t{Tsplit_34[sim]:.5f}\t{Na_34[sim]:.5f}\t{Tsplit[sim]:.5f}\t{Na[sim]}".replace(" ",""))
+                                {Tsplit_12[sim]:.5f}\t{Tsplit_12[sim]:.5f}\t{Na_12_vec[locus]:.5f}\t\
+                                {Tsplit_34[sim]:.5f}\t{Tsplit_34[sim]:.5f}\t{Na_34_vec[locus]:.5f}\t\
+                                {Tsplit[sim]:.5f}\t{Tsplit[sim]:.5f}\t{Na_vec[locus]}".replace(" ",""))
                     else:
                         print(f"{nsam_tot[locus]:.5f}\t{int(nSNPs[locus]):.5f}\t{rho[locus]:.5f}\t{L[locus]:.5f}\t{nsamA[locus]:.5f}\t{nsamB[locus]:.5f}\t{nsamC[locus]:.5f}\t{nsamD[locus]:.5f}\t\
                                 {N1_vec[locus]:.5f}\t{N2_vec[locus]:.5f}\t{N3_vec[locus]:.5f}\t{N4_vec[locus]:.5f}\t\
-                                {M12[sim]:.5f}\t{M21[sim]:.5f}\t{M13[sim]:.5f}\t{M31[sim]:.5f}\t{M14[sim]:.5f}\t{M41[sim]:.5f}\t\
-                                {M23[sim]:.5f}\t{M32[sim]:.5f}\t{M24[sim]:.5f}\t{M42[sim]:.5f}\t{M34[sim]:.5f}\t{M43[sim]:.5f}\t\
+                                {M12[sim]:.5f}\t{M21[sim]:.5f}\t\
+                                {M13[sim]:.5f}\t{M31[sim]:.5f}\t\
+                                {M14[sim]:.5f}\t{M41[sim]:.5f}\t\
+                                {M23[sim]:.5f}\t{M32[sim]:.5f}\t\
+                                {M24[sim]:.5f}\t{M42[sim]:.5f}\t\
+                                {M34[sim]:.5f}\t{M43[sim]:.5f}\t\
                                 {Tbott_1[sim]:.5f}\t{N1_bott_vec[locus]:.5f}\t\
                                 {Tbott_2[sim]:.5f}\t{N2_bott_vec[locus]:.5f}\t\
                                 {Tbott_3[sim]:.5f}\t{N3_bott_vec[locus]:.5f}\t\
                                 {Tbott_4[sim]:.5f}\t{N4_bott_vec[locus]:.5f}\t\
-                                {Tsplit_12[sim]:.5f}\t{Na_12[sim]:.5f}\t{Tsplit_34[sim]:.5f}\t{Na_34[sim]:.5f}\t{Tsplit[sim]:.5f}\t{Na[sim]}".replace(" ",""))
-
+                                {Tsplit_12[sim]:.5f}\t{Tsplit_12[sim]:.5f}\t{Na_12_vec[locus]:.5f}\t\
+                                {Tsplit_34[sim]:.5f}\t{Tsplit_34[sim]:.5f}\t{Na_34_vec[locus]:.5f}\t\
+                                {Tsplit[sim]:.5f}\t{Tsplit[sim]:.5f}\t{Na_vec[locus]}".replace(" ",""))
             with gzip.open(f"{simulationpath}/priorfile.txt.gz", "wt" ) as outfile:
                 outfile.write(priorfile)
                 outfile.close()
@@ -9918,7 +10518,9 @@ if model == "topo3":
                                 {Tbott_2[sim]:.5f}\t{N2_bott[sim]:.5f}\t\
                                 {Tbott_3[sim]:.5f}\t{N3_bott[sim]:.5f}\t\
                                 {Tbott_4[sim]:.5f}\t{N4_bott[sim]:.5f}\t\
-                                {Tsplit_12[sim]:.5f}\t{Na_12[sim]:.5f}\t{Tsplit_34[sim]:.5f}\t{Na_34[sim]:.5f}\t{Tsplit[sim]:.5f}\t{Na[sim]}".replace(" ",""))
+                                {Tsplit_12[sim]:.5f}\t{Tsplit_12[sim]:.5f}\t{Na_12[sim]:.5f}\t\
+                                {Tsplit_34[sim]:.5f}\t{Tsplit_34[sim]:.5f}\t{Na_34[sim]:.5f}\t\
+                                {Tsplit[sim]:.5f}\t{Tsplit[sim]:.5f}\t{Na[sim]}".replace(" ",""))
                     else:
                         print(f"{nsam_tot[locus]:.5f}\t{int(nSNPs[locus]):.5f}\t{rho[locus]:.5f}\t{L[locus]:.5f}\t{nsamA[locus]:.5f}\t{nsamB[locus]:.5f}\t{nsamC[locus]:.5f}\t{nsamD[locus]:.5f}\t\
                                 {N1[sim]:.5f}\t{N2[sim]:.5f}\t{N3[sim]:.5f}\t{N4[sim]:.5f}\t\
@@ -9932,8 +10534,9 @@ if model == "topo3":
                                 {Tbott_2[sim]:.5f}\t{N2_bott[sim]:.5f}\t\
                                 {Tbott_3[sim]:.5f}\t{N3_bott[sim]:.5f}\t\
                                 {Tbott_4[sim]:.5f}\t{N4_bott[sim]:.5f}\t\
-                                {Tsplit_12[sim]:.5f}\t{Na_12[sim]:.5f}\t{Tsplit_34[sim]:.5f}\t{Na_34[sim]:.5f}\t{Tsplit[sim]:.5f}\t{Na[sim]}".replace(" ",""))
-
+                                {Tsplit_12[sim]:.5f}\t{Tsplit_12[sim]:.5f}\t{Na_12[sim]:.5f}\t\
+                                {Tsplit_34[sim]:.5f}\t{Tsplit_34[sim]:.5f}\t{Na_34[sim]:.5f}\t\
+                                {Tsplit[sim]:.5f}\t{Tsplit[sim]:.5f}\t{Na[sim]}".replace(" ",""))
             with gzip.open(f"{simulationpath}/priorfile.txt.gz", "wt" ) as outfile:
                 outfile.write(priorfile)
                 outfile.close()
@@ -9958,23 +10561,35 @@ if model == "topo3":
                     if mutation=='mu':
                         print(f"{nsam_tot[locus]:.5f}\t{theta[locus]:.5f}\t{rho[locus]:.5f}\t{L[locus]:.5f}\t{nsamA[locus]:.5f}\t{nsamB[locus]:.5f}\t{nsamC[locus]:.5f}\t{nsamD[locus]:.5f}\t\
                                 {N1[sim]:.5f}\t{N2[sim]:.5f}\t{N3[sim]:.5f}\t{N4[sim]:.5f}\t\
-                                {M12[sim]:.5f}\t{M21[sim]:.5f}\t{M13[sim]:.5f}\t{M31[sim]:.5f}\t{M14[sim]:.5f}\t{M41[sim]:.5f}\t\
-                                {M23[sim]:.5f}\t{M32[sim]:.5f}\t{M24[sim]:.5f}\t{M42[sim]:.5f}\t{M34[sim]:.5f}\t{M43[sim]:.5f}\t\
+                                {M12[sim]:.5f}\t{M21[sim]:.5f}\t\
+                                {M13[sim]:.5f}\t{M31[sim]:.5f}\t\
+                                {M14[sim]:.5f}\t{M41[sim]:.5f}\t\
+                                {M23[sim]:.5f}\t{M32[sim]:.5f}\t\
+                                {M24[sim]:.5f}\t{M42[sim]:.5f}\t\
+                                {M34[sim]:.5f}\t{M43[sim]:.5f}\t\
                                 {Tbott_1[sim]:.5f}\t{N1_bott[sim]:.5f}\t\
                                 {Tbott_2[sim]:.5f}\t{N2_bott[sim]:.5f}\t\
                                 {Tbott_3[sim]:.5f}\t{N3_bott[sim]:.5f}\t\
                                 {Tbott_4[sim]:.5f}\t{N4_bott[sim]:.5f}\t\
-                                {Tsplit_12[sim]:.5f}\t{Na_12[sim]:.5f}\t{Tsplit_34[sim]:.5f}\t{Na_34[sim]:.5f}\t{Tsplit[sim]:.5f}\t{Na[sim]}".replace(" ",""))
+                                {Tsplit_12[sim]:.5f}\t{Tsplit_12[sim]:.5f}\t{Na_12[sim]:.5f}\t\
+                                {Tsplit_34[sim]:.5f}\t{Tsplit_34[sim]:.5f}\t{Na_34[sim]:.5f}\t\
+                                {Tsplit[sim]:.5f}\t{Tsplit[sim]:.5f}\t{Na[sim]}".replace(" ",""))
                     else:
                         print(f"{nsam_tot[locus]:.5f}\t{int(nSNPs[locus]):.5f}\t{rho[locus]:.5f}\t{L[locus]:.5f}\t{nsamA[locus]:.5f}\t{nsamB[locus]:.5f}\t{nsamC[locus]:.5f}\t{nsamD[locus]:.5f}\t\
                                 {N1[sim]:.5f}\t{N2[sim]:.5f}\t{N3[sim]:.5f}\t{N4[sim]:.5f}\t\
-                                {M12[sim]:.5f}\t{M21[sim]:.5f}\t{M13[sim]:.5f}\t{M31[sim]:.5f}\t{M14[sim]:.5f}\t{M41[sim]:.5f}\t\
-                                {M23[sim]:.5f}\t{M32[sim]:.5f}\t{M24[sim]:.5f}\t{M42[sim]:.5f}\t{M34[sim]:.5f}\t{M43[sim]:.5f}\t\
+                                {M12[sim]:.5f}\t{M21[sim]:.5f}\t\
+                                {M13[sim]:.5f}\t{M31[sim]:.5f}\t\
+                                {M14[sim]:.5f}\t{M41[sim]:.5f}\t\
+                                {M23[sim]:.5f}\t{M32[sim]:.5f}\t\
+                                {M24[sim]:.5f}\t{M42[sim]:.5f}\t\
+                                {M34[sim]:.5f}\t{M43[sim]:.5f}\t\
                                 {Tbott_1[sim]:.5f}\t{N1_bott[sim]:.5f}\t\
                                 {Tbott_2[sim]:.5f}\t{N2_bott[sim]:.5f}\t\
                                 {Tbott_3[sim]:.5f}\t{N3_bott[sim]:.5f}\t\
                                 {Tbott_4[sim]:.5f}\t{N4_bott[sim]:.5f}\t\
-                                {Tsplit_12[sim]:.5f}\t{Na_12[sim]:.5f}\t{Tsplit_34[sim]:.5f}\t{Na_34[sim]:.5f}\t{Tsplit[sim]:.5f}\t{Na[sim]}".replace(" ",""))
+                                {Tsplit_12[sim]:.5f}\t{Tsplit_12[sim]:.5f}\t{Na_12[sim]:.5f}\t\
+                                {Tsplit_34[sim]:.5f}\t{Tsplit_34[sim]:.5f}\t{Na_34[sim]:.5f}\t\
+                                {Tsplit[sim]:.5f}\t{Tsplit[sim]:.5f}\t{Na[sim]}".replace(" ",""))
 
             with gzip.open(f"{simulationpath}/priorfile.txt.gz", "wt" ) as outfile:
                 outfile.write(priorfile)

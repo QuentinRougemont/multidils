@@ -1,4 +1,4 @@
-#!/shared/software/miniconda/envs/r-3.5.1/bin/Rscript
+#!/usr/bin/env Rscript
 
 #################################################################################################################################
 #################################################################################################################################
@@ -58,7 +58,7 @@ res.pca <- prcomp(input[, -ncol(input)],,  scale = TRUE)
 p <- fviz_pca_ind(res.pca, habillage=input$origin, geom='point')
 #                  addEllipses=TRUE, ellipse.level=0.95)
 
-pdf(file=paste0(timeStamp, '/pca.pdf'))
+pdf(file=paste0(timeStamp,sub_dir, '/pca.pdf'))
 p
 dev.off()
 

@@ -23,12 +23,15 @@ eval "$(conda shell.bash hook)"
 conda activate multidils
 #===============================================================================
 #get parameter from files and args
-source config3pop.sh
+#source config3pop.sh
+source config4pop.sh
 ncores=$1
 ntrees=$2 
 
 #Rscript 03_model_comp_3pop_allModels.R  nameA=zoro nameB=spider nameC=popo ncores=8  ntree=1000
-if [ -z ${pop4}     ] ; then fourpop=0 ; else fourpop=1 ; fi 
+#if [ -z ${pop4}     ] ; then fourpop=0 ; else fourpop=1 ; fi 
+if [ "$nspecies" == 3 ] ; then fourpop=0 ; elif [ "$nspecies" == 4 ] ; then fourpop=1 ; else echo "error you specified a wrong number of species {3/4}" ; exit ; fi 
+
 if [[ "$fourpop" = 0 ]] ; 
 then
     Rscript "$binpath"/Rscripts/03_model_comp_3pop_allModels.R \
@@ -42,6 +45,7 @@ else
         nameA=${nameA} \
         nameB=${nameB} \
         nameC=${nameC} \
+        nameD=${nameD} \
         ncores=$ncores \
         ntree=$ntrees 
 fi
