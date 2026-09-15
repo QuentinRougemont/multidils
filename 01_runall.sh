@@ -840,7 +840,6 @@ if [[ "${SLURM}" = "YES" ]] ; then
             p56=$("${submit_sim}" "${nReps}" SI topo2 Y 00_modelComp topo2_bott_SI_2N_1M 2N 1M  |awk '{print $4}' )
         fi
     fi
-    exit 
     if [[ "${topo3}" = "YES" ]] ; then
         if [[ "${bottleneck}" = "NO"  ]] ; then
             p57=$("${submit_sim}"  "${nReps}" IM topo3 N 00_modelComp topo3_constant_IM_1N_1M 1N 1M  |awk '{print $4}' )
@@ -1026,7 +1025,7 @@ if [[ "${SLURM}" = "NO" ]] ; then
     if [[  "${PIPESTATUS[0]}" -ne 0 ]] 
     then
         echo -e "error - simuls for paramEstim iter00 failed -check your settings and data"
-    exit 1
+        exit 1
     fi
     # 3.0.1 - paramEstim : Rcode
     #test if posterior_nnet.txt already exist, if yes, then skip
@@ -1078,7 +1077,7 @@ if [[ "${SLURM}" = "NO" ]] ; then
     if [[  "${PIPESTATUS[0]}" -ne 0 ]] 
     then
         echo -e "error - simuls for paramEstim iter03 failed -check your settings and data"
-    exit 1
+        exit 1
     fi
   
     # 3.3.1 - paramEstim : Rcode
@@ -1095,7 +1094,7 @@ if [[ "${SLURM}" = "NO" ]] ; then
     if [[  "${PIPESTATUS[0]}" -ne 0 ]] 
     then
         echo -e "error - simuls for paramEstim iter04 failed -check your settings and data"
-    exit 1
+        exit 1
     fi
     # 3.4.1 - paramEstim : Rcode
     "$submit_paramEstimR" "$ncores" iter04 "$best" "$nPosterior" "$binpath"/Rscripts/ 
@@ -1128,7 +1127,7 @@ if [[ "${SLURM}" = "NO" ]] ; then
     if [[  "${PIPESTATUS[0]}" -ne 0 ]] 
     then
         echo -e "error - simuls for goodness of fit failed -check your settings and data"
-    exit 1
+        exit 1
     fi
 
     # 4.1.0 - pca - gof : simuls
@@ -1137,7 +1136,7 @@ if [[ "${SLURM}" = "NO" ]] ; then
     if [[  "${PIPESTATUS[0]}" -ne 0 ]] 
     then
         echo -e "error - simuls for goodness of fit failed -check your settings and data"
-    exit 1
+        exit 1
     fi
  
     # 4.0.1 - pvals - gof : Rcode 
@@ -1145,7 +1144,7 @@ if [[ "${SLURM}" = "NO" ]] ; then
     if [[  "${PIPESTATUS[0]}" -ne 0 ]] 
     then
         echo -e "error - Rscode for goodness of fit failed -check your settings and data"
-    exit 1
+        exit 1
     fi
    
     # 4.1.1 - pca - gof : Rcode 
@@ -1153,7 +1152,7 @@ if [[ "${SLURM}" = "NO" ]] ; then
     if [[  "${PIPESTATUS[0]}" -ne 0 ]] 
     then
         echo -e "error - Rscode for goodness of fit failed -check your settings and data"
-    exit 1
+        exit 1
     fi
 
     #performing and plotting the PCA:
@@ -1161,7 +1160,7 @@ if [[ "${SLURM}" = "NO" ]] ; then
     if [[  "${PIPESTATUS[0]}" -ne 0 ]] 
     then
         echo -e "error - Rscode for pca faile -check your settings and data"
-    exit 1
+        exit 1
     fi
 
     #===============================================================================
