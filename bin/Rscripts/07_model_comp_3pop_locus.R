@@ -1,5 +1,4 @@
 #!/usr/bin/env Rscript
-
 #################################################################################################################################
 #################################################################################################################################
 #####                                                                                                                       #####
@@ -25,7 +24,6 @@
 #####                                                                                                                       #####
 #################################################################################################################################
 #################################################################################################################################
-
 library('abcrf')
 library('viridis')
 library('tidyverse')
@@ -50,7 +48,7 @@ sims <- do.call(rbind,
              cbind(read.table(x,h=T), modelname=strsplit(x,'/')[[1]][4])))
 
 modelname <- select(sims, modelname)
-modelname<- modelname |> separate(modelname, c("type","rep_id"), "_")
+modelname <- modelname |> separate(modelname, c("type","rep_id"), "_")
 #===============================================================================
 # remove uninformative statistics: those with no variation
 #colsd <- map_dbl(ss_obsLoci[,-1], sd)
@@ -91,23 +89,22 @@ submodel_demographic = best_model$IM.versus.SC[1]
 ### LOCUS SPECIFIC MODEL COMPARISON
 outfile = paste(timeStamp, '/04_locusComp/locus_specific_modelComp.txt', sep='')
 if(model_demographic == 'migration'){
-	model_genomic = best_model$M.homo.versus.M.hetero[1]
-		
-		mod_iso_mig = abcrf(modIndexes~., data = sims, ntree = ntree, paral = T, ncores = ncores)
-		predicted_model_iso_mig = predict(mod_iso_mig, data.frame(obs_loci), training=data.frame(modIndexes, sims), 
-                                          ntree = ntree, paral = T, ncores = ncores)
+    model_genomic = best_model$M.homo.versus.M.hetero[1]
 
-		allocation = predicted_model_iso_mig$allocation
-		post_proba = predicted_model_iso_mig$post.prob
-        vote = predicted_model_iso_mig$vote
-		res = data.frame(ss_obsLoci$dataset, obs_loci, allocation, vote, post_proba)
-		
-		write.table(res, outfile, col.names=T, row.names=F, quote=F, sep='\t', append=F)
+    mod_iso_mig = abcrf(modIndexes~., data = sims, ntree = ntree, paral = T, ncores = ncores)
+    predicted_model_iso_mig = predict(mod_iso_mig, data.frame(obs_loci), 
+        training=data.frame(modIndexes, sims), 
+        ntree = ntree, paral = T, ncores = ncores)
+
+    allocation = predicted_model_iso_mig$allocation
+    post_proba = predicted_model_iso_mig$post.prob
+    vote = predicted_model_iso_mig$vote
+    res = data.frame(ss_obsLoci$dataset, obs_loci, allocation, vote, post_proba)
+    write.table(res, outfile, col.names=T, row.names=F, quote=F, sep='\t', append=F)
 }else{
-	# change directory
-	allocation = rep('isolation', nrow(obs_loci))
-	post_proba = rep('1', nrow(obs_loci))
-	res = data.frame(obs_loci[, c(1, stats_obs)], allocation, post_proba)
-	write.table(res, outfile, col.names=T, row.names=F, quote=F, sep='\t', append=F)
+    # change directory
+    allocation = rep('isolation', nrow(obs_loci))
+    post_proba = rep('1', nrow(obs_loci))
+    res = data.frame(obs_loci[, c(1, stats_obs)], allocation, post_proba)
+    write.table(res, outfile, col.names=T, row.names=F, quote=F, sep='\t', append=F)
 }
-

@@ -56,7 +56,6 @@ sims <- sims |>
     group_by(modelname) |> 
     slice_max(modelname, n = nSims, with_ties=FALSE) 
 print(table(sims$modelname))
-#quit('no')
 
 #===============================================================================
 # remove uninformative summary statistics (ss): those with no variation

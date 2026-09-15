@@ -29,9 +29,11 @@ set -o nounset                              # Treat unset variables as an error
 
 #run Rscript
 subdir=$1  #02_gof_pvals or 03_gof_pca passed from main scripts
-writeDistribution=$2 #TRUE/FALSE
+model=$2   #bestModel
+writeDistribution=$3 #TRUE/FALSE
 #if [ -z ${pop4}     ] ; then fourpop=0 ; else fourpop=1 ; fi
-Rscript "$binpath"/Rscripts/05_gof.R \
+Rscript "$binpath"/Rscripts/05_gof3pop.R \
     timeStamp="$timeStamp" \
+    model=$model \
     subdir="$subdir" \
     writeDistribution="$writeDistribution"

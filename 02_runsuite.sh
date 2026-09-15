@@ -389,25 +389,25 @@ exit
 ## 2 - MODEL COMPARISON
 if [[ "${SLURM}" = "YES" ]] ; then
 	echo "using SLURM"
-# if "$topo1" = "YES" && "$topo2" = "YES" && "$bottleneck" = NO ; then
-#     deps=$(echo \p{01..14..1} \p{29..42..1}|sed 's/ /:/g')
-# elif "$topo1" = "YES" && "$topo2" = "YES" && "$bottleneck" = YES ; then
-#     deps=$(echo \$p{01..56..1} |sed 's/ /:/g')
-# elif "$topo1" = "YES" && "$topo3" = "YES" && "$bottleneck" = NO ; then
-#     deps=$(echo \p{01..14..1} \p{57..70..1}|sed 's/ /:/g')
-# elif "$topo1" = "YES" && "$topo3" = "YES" && "$bottleneck" = YES ; then
-#    deps=$(echo \p{01..28..1} \p{57..84..1}|sed 's/ /:/g')
-# elif "$topo2" = "YES" && "$topo3" = "YES" && "$bottleneck" = NO ; then
-#    deps=$(echo \p{29..42..1} \p{57..70..1}|sed 's/ /:/g')
-# elif "$topo2" = "YES" && "$topo3" = "YES" && "$bottleneck" = YES ; then
-#   deps=$(echo \p{29..85..1} |sed 's/ /:/g')
-# elif "$topo1" = "YES" && "$topo2" = "$YES" && "$topo3" = "YES" && "$bottleneck" = NO ; then
-#  deps=$(echo \p{01..14..1} \p{29..42..1} \p{57..70..1} |sed 's/ /:/g')
-# elif "$topo1" = "YES" && "$topo2" = "$YES" && "$topo3" = "YES" && "$bottleneck" = YES ; then
-#   deps=$(echo \p{01..85..1} |sed 's/ /:/g')
-# fi
+ if "$topo1" = "YES" && "$topo2" = "YES" && "$bottleneck" = NO ; then
+     deps=$(echo \p{01..14..1} \p{29..42..1}|sed 's/ /:/g')
+ elif "$topo1" = "YES" && "$topo2" = "YES" && "$bottleneck" = YES ; then
+     deps=$(echo \$p{01..56..1} |sed 's/ /:/g')
+ elif "$topo1" = "YES" && "$topo3" = "YES" && "$bottleneck" = NO ; then
+     deps=$(echo \p{01..14..1} \p{57..70..1}|sed 's/ /:/g')
+ elif "$topo1" = "YES" && "$topo3" = "YES" && "$bottleneck" = YES ; then
+    deps=$(echo \p{01..28..1} \p{57..84..1}|sed 's/ /:/g')
+ elif "$topo2" = "YES" && "$topo3" = "YES" && "$bottleneck" = NO ; then
+    deps=$(echo \p{29..42..1} \p{57..70..1}|sed 's/ /:/g')
+ elif "$topo2" = "YES" && "$topo3" = "YES" && "$bottleneck" = YES ; then
+   deps=$(echo \p{29..85..1} |sed 's/ /:/g')
+ elif "$topo1" = "YES" && "$topo2" = "$YES" && "$topo3" = "YES" && "$bottleneck" = NO ; then
+  deps=$(echo \p{01..14..1} \p{29..42..1} \p{57..70..1} |sed 's/ /:/g')
+ elif "$topo1" = "YES" && "$topo2" = "$YES" && "$topo3" = "YES" && "$bottleneck" = YES ; then
+   deps=$(echo \p{01..85..1} |sed 's/ /:/g')
+ fi
 #
-#comp0=$(sbatch "$DEPENDS""$deps" "$submit_modelCompR" "$ncores" "$ntrees"  | awk '{print $4}')
+comp0=$(sbatch "$DEPENDS""$deps" "$submit_modelCompR" "$ncores" "$ntrees"  | awk '{print $4}')
 #
 else 
 	echo "no SLURM"
@@ -474,15 +474,15 @@ if [[ "${SLURM}" = "YES" ]] ; then
         "$timeStamp"/01_paramEstim/"$best_model"_iter05/posterior_nnet.txt gof joint   |awk '{print $4}' )
     
     # 4.0.1 - pvals - gof : Rcode 
-    simul_gofR=$(sbatch "$DEPENDS""$simul_gof1" "$submit_gofR" "02_gof_pvals/" "FALSE" )
+    simul_gofR=$(sbatch "$DEPENDS""$simul_gof1" "$submit_gofR" "/02_gof_pval/" "FALSE" )
     
     # 4.1.0 - pca - gof : simuls
     simul_gof2=$(sbatch "$DEPENDS""$param_estim5" "${submit_gof}" "${nReps}" "$bestModel" "$bestTopo" "$bestBott" 03_gof_pca gof "$bestNe" "$bestMe" \
         "$timeStamp"/01_paramEstim/"$best_model"_iter05/posterior_nnet.txt gof joint  |awk '{print $4}' )
     # 4.1.1 - pca - gof : Rcode 
-    simul_gofPCA=$(sbatch "$DEPENDS""$simul_gof2" "$submit_gofR" "03_gof_pca/" "TRUE"  |awk '{print $4}' )
+    simul_gofPCA=$(sbatch "$DEPENDS""$simul_gof2" "$submit_gofR" "/03_gof_pca/" "TRUE"  |awk '{print $4}' )
     #performing and plotting the PCA:
-    sbatch "$DEPENDS""$simul_gofPCA" "${submit_PCA}" "03_gof_pca"  
+    sbatch "$DEPENDS""$simul_gofPCA" "${submit_PCA}" "/03_gof_pca/"  
 
     #===============================================================================
     # 5 monolocus comparison 
@@ -513,7 +513,7 @@ if [[ "${SLURM}" = "NO" ]] ; then
 
     # 3.1.0 - paramEstim : simul - iter01
     #test if simuls exists if yes; then skip
-    #"${submit_gof}" "${nReps}" "$bestModel" "$bestTopo" "$bestBott" 01_paramEstim "$best_model"_iter01 "$bestNe" "$bestMe" \
+    "${submit_gof}" "${nReps}" "$bestModel" "$bestTopo" "$bestBott" 01_paramEstim "$best_model"_iter01 "$bestNe" "$bestMe" \
     	$(pwd)/"$timeStamp"/01_paramEstim/"$best_model"_iter00/posterior_nnet.txt gof joint   
     
     # 3.1.1 - paramEstim : Rcode
@@ -558,12 +558,12 @@ if [[ "${SLURM}" = "NO" ]] ; then
         "$timeStamp"/01_paramEstim/"$best_model"_iter05/posterior_nnet.txt gof joint  
    
     # 4.0.1 - pvals - gof : Rcode 
-    "${submit_gofR}" "02_gof_pval/" "FALSE" 
+    "${submit_gofR}" "/02_gof_pval/" "$best_model"_iter05  "FALSE" 
     
     # 4.1.1 - pca - gof : Rcode 
-    "${submit_gofR}" "03_gof_pca/" "TRUE" 
+    "${submit_gofR}" "/03_gof_pca/" "$best_model"_iter05  "TRUE" 
     #performing and plotting the PCA:
-    "${submit_PCA}" "03_gof_pca" 
+    "${submit_PCA}" "/03_gof_pca/" 
     #===============================================================================
     #here run some option if user wants to compare a best model but different migration patterns
     # eg: m12 = 0 m21=0 m13=1, m31=1, m23=1, m32=1

@@ -1,4 +1,4 @@
-#!/usr/bin/env Rscript
+#!/shared/software/miniconda/envs/r-3.5.1/bin/Rscript
 
 #################################################################################################################################
 #################################################################################################################################
@@ -26,15 +26,19 @@
 #################################################################################################################################
 #################################################################################################################################
 
-library(FactoMineR)
-library(factoextra)
+libs <- c('FactoMineR','factoextra')
+install.packages(setdiff(libs, rownames(installed.packages())), repos="https://cloud.r-project.org" )
+invisible(lapply(libs, suppressWarnings(suppressMessages(suppressPackageStartupMessages(library))), character.only = TRUE))
 for(i in commandArgs()){
-    tmp = strsplit(i, '=')
+	tmp = strsplit(i, '=')
     if(tmp[[1]][1] == 'timeStamp'){ timeStamp = tmp[[1]][2] }
     if(tmp[[1]][1] == 'sub_dir'){ sub_dir = tmp[[1]][2] } # name of the directory where the simulations were run
 
 }
+
+
 input = read.table( paste( timeStamp, sub_dir, '/distribution_PCA.txt', sep=''), h=T, sep='\t')
+
 toRemove = c(1)
 for(i in 1:(ncol(input)-1)){
 	if(sd(input[,i]) < 0.00001){
@@ -58,7 +62,7 @@ res.pca <- prcomp(input[, -ncol(input)],,  scale = TRUE)
 p <- fviz_pca_ind(res.pca, habillage=input$origin, geom='point')
 #                  addEllipses=TRUE, ellipse.level=0.95)
 
-pdf(file=paste0(timeStamp,sub_dir, '/pca.pdf'))
+pdf(file=paste0(timeStamp, '/pca.pdf'))
 p
 dev.off()
 

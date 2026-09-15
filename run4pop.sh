@@ -521,13 +521,13 @@ if [[ "${SLURM}" = "NO" ]] ; then
         "$timeStamp"/01_paramEstim/"$best_model"_iter05/posterior_nnet.txt gof joint
     
     # 4.0.1 - pvals - gof : Rcode 
-    "${submit_gofR}" "02_gof_pvals/" "FALSE" 
+    "${submit_gofR}" "02_gof_pvals/"  "$best_model"_iter05 "FALSE" 
     
     # 4.1.0 - pca - gof : simuls
     "${submit_gof}" "${nReps}" "$bestModel" "$bestTopo" "$bestBott" 03_gof_pca gof "$bestNe" "$bestMe" \
         "$timeStamp"/01_paramEstim/"$best_model"_iter05/posterior_nnet.txt gof joint  
     # 4.1.1 - pca - gof : Rcode 
-    "${submit_gofR}" "03_gof_pca/" "TRUE" 
+    "${submit_gofR}" "03_gof_pca/"  "$best_model"_iter05 "TRUE" 
     #performing and plotting the PCA:
     "${submit_PCA}" "03_gof_pca" 
     #===============================================================================
