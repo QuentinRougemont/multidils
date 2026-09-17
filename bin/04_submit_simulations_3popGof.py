@@ -4,30 +4,33 @@
 #################################################################################################################################
 #####                                                                                                                       #####
 #####    This file is part of Demographic Inferences with Linked Selection : DILS.                                          #####
-#####                                                                                                                       #####   
+#####                                                                                                                       #####
 #####    DILS is free software: you can redistribute it and/or modify                                                       #####
 #####    it under the terms of the GNU General Public License as published by                                               #####
 #####    the Free Software Foundation, either version 3 of the License, or                                                  #####
 #####    (at your option) any later version.                                                                                #####
-#####                                                                                                                       #####    
+#####                                                                                                                       #####
 #####    DILS is distributed in the hope that it will be useful,                                                            #####
 #####    but WITHOUT ANY WARRANTY; without even the implied warranty of                                                     #####
 #####    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the                                                      #####
 #####    GNU General Public License for more details.                                                                       #####
-#####                                                                                                                       #####    
+#####                                                                                                                       #####
 #####    You should have received a copy of the GNU General Public License                                                  #####
 #####    along with DILS.  If not, see <https://www.gnu.org/licenses/>.                                                     #####
-#####                                                                                                                       #####    
+#####                                                                                                                       #####
 #####    Please send bugreports with examples or suggestions to                                                             #####
 #####    camille.roux@univ-lille.fr                                                                                         #####
-#####                                                                                                                       #####    
+#####                                                                                                                       #####
 #####    Or write a post on https://groups.google.com/forum/#!forum/dils---demographic-inferences-with-linked-selection     #####
 #####                                                                                                                       #####
 #################################################################################################################################
 #################################################################################################################################
+'''
+submit priorgen, pipe to ms models and compute summary statistics on the fly
+'''
+
 import sys
 import os
-import time
 
 #seq 1 10 |parallel -j 2 ./04_submit_simulations_3popGof.py 1 1000 {} SC topo1 N 01_paramEstim/ topo1_contant_SC_2N_1M_iter0 2N 1M 1 1 1 1 1 1 $(pwd)/posterior_nnet.txt gof disjoint binpath
 
@@ -52,55 +55,57 @@ migCA= sys.argv[14]
 migBC= sys.argv[15]
 migCB= sys.argv[16]
 posteriorFile= sys.argv[17] #name of the posteriorFile (posterior_nnet.txt)
-target=sys.argv[18]         #opti1/opti2/opti3/opti4/opti5/gof 
+target=sys.argv[18]         #opti1/opti2/opti3/opti4/opti5/gof
 modePrior=sys.argv[19]      #joint of disjoint
 binpath=sys.argv[20] #binpath = "/home/quentin/.software/bin/" #to be pass in configfile.yaml
 
-timeStamp='01_results/' 
-path = os.getcwd() + '/{0}'.format(timeStamp)
-sub_path= os.getcwd() + '/01_results/' + '{0}'.format(sub_dir_sim)
+timeStamp='/01_results/'
+path = os.getcwd() + timeStamp
+sub_path= os.getcwd() + timeStamp + sub_dir_sim
+test_bpfile = os.path.isfile( path + '/bpfile')
+#print(test_bpfile)
 
-test_bpfile = os.path.isfile('{0}/bpfile'.format(path))
-if test_bpfile == False:
-	sys.exit('\n\tERROR in submit_simulations_2pop.py : the file {0}/bpfile is not found\n'.format(path))
+if test_bpfile is False:
+    sys.exit(print(f'\n\tERROR in 04_submit_simulations_3popGof.py : the file {path}/bpfile is not found\n'))
 else:
-	infile = open('{0}/bpfile'.format(path), 'r')
-	tmp = infile.readline()
-	tmp = infile.readline().strip().split('\t')
-	nlocus = len(tmp)
-	infile.close()
+    #infile = open( path + '/bpfile', 'r', encoding='utf-8')
+    with open( path + '/bpfile', 'r', encoding='utf-8') as infile:
+        tmp = infile.readline()
+        tmp = infile.readline().strip().split('\t')
+        nlocus = len(tmp)
+        infile.close()
 
-test_yaml = os.path.isfile('{0}/config3pop.yaml'.format(path))
-if test_yaml == False:
-	sys.exit('\n\tERROR in submit_simulations_2pop.py : the file {0}/config3pop.yaml is not found\n'.format(path))
+test_yaml = os.path.isfile(path + '/config3pop.yaml')
+if test_yaml is False:
+    print(f'\n\tERROR in 04_submit_simulations_3popGof.py : the file {path}/config3pop.yaml is not found\n')
+    sys.exit()
 
-datapath = sub_path + '/{0}/{1}_{2}'.format(sub_dir_model, sub_dir_model, iteration ) 
+datapath = sub_path + '/' + sub_dir_model + '/' + sub_dir_model + '_' + str(iteration)
 
-create = "mkdir -p {0};".format(datapath)
-create += "cp {0}/bpfile {1}; ".format(path, datapath)
-create += "cp {0}/config3pop.yaml {1}; ".format(path, datapath)
+create = 'mkdir -p ' + datapath + '; '
+create += 'cp ' + path + '/bpfile  ' + datapath + '; '
+create += 'cp ' + path + '/config3pop.yaml  ' + datapath + '; ' #  {1}; ".format(path, datapath)
 os.system(create)
 
 #datapath=" "
 priorcommand=" "
-priorcommand=" datapath={0}".format(path)
-priorcommand+=" simulationpath={0}".format(datapath)
-priorcommand+=" model={0} ".format(model)
-priorcommand+=" topology={0} ".format(topology)
-#priorcommand+=" mutation={0} ".format(mutation)
-priorcommand+=" nMultilocus={0} ".format(nmultilocus)
-priorcommand+=" bottleneck={0} ".format(bottleneck)
-priorcommand+=" AB={0}".format(migAB) 
-priorcommand+=" BA={0}".format(migBA) 
-priorcommand+=" BC={0}".format(migBC) 
-priorcommand+=" CB={0}".format(migCB) 
-priorcommand+=" AC={0}".format(migAC) 
-priorcommand+=" CA={0}".format(migCA) 
-priorcommand+=" Ne={0}".format(genomicNe) 
-priorcommand+=" MigType={0}".format(MigType) 
-priorcommand+=" posteriorFile={0}".format(posteriorFile)
-priorcommand+=" target={0}".format(target)
-priorcommand+=" modePrior={0}".format(modePrior)
+priorcommand=" datapath=" + path
+priorcommand+=" simulationpath=" + datapath
+priorcommand+=" model=" + model
+priorcommand+=" topology=" + topology
+priorcommand+=" nMultilocus=" + nmultilocus
+priorcommand+=" bottleneck=" + bottleneck
+priorcommand+=" AB=" + migAB
+priorcommand+=" BA=" + migBA
+priorcommand+=" BC=" + migBC
+priorcommand+=" CB=" + migCB
+priorcommand+=" AC=" + migAC
+priorcommand+=" CA=" + migCA
+priorcommand+=" Ne=" + genomicNe
+priorcommand+=" MigType=" + MigType
+priorcommand+=" posteriorFile=" + posteriorFile
+priorcommand+=" target=" + target
+priorcommand+=" modePrior=" + modePrior
 
 mscommand = ""
 if "AM" in model:
@@ -173,10 +178,8 @@ if mscommand == "":
     print("You specified a wrong model: SI_x, AM_x, AM_x or SC_x\n")
     sys.exit()
 
-tmp = "cd {0}; ".format(datapath)
+tmp = "cd " +datapath+" ; "
 #tmp += "python3 {0}priorgen3pop.py {1} | {0}msnsam tbs {2} {3} |pypy {0}mscalc_3pop.py {4}".format(binpath, priorcommand , nmultilocus*nlocus, mscommand, outgroup )
-tmp += "python3 {0}priorgen3pop.py {1} | {0}msnsam tbs {2} {3} |pypy {0}mscalc_3pop.py {4}".format(binpath, priorcommand , nmultilocus*nlocus, mscommand, outgroup )
-
+tmp += 'python3 '+binpath+'/priorgen3pop.py '+priorcommand+' |'+binpath+'/msnsam tbs '+str(nmultilocus*nlocus)+' '+mscommand+'|pypy'+binpath+'/mscalc_3pop.py '+str(outgroup)
 #print(tmp)
 os.system(tmp) # to submit the job using slurm
-

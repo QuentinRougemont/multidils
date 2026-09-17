@@ -3,27 +3,31 @@
 #################################################################################################################################
 #####                                                                                                                       #####
 #####    This file is part of Demographic Inferences with Linked Selection : DILS.                                          #####
-#####                                                                                                                       #####   
+#####                                                                                                                       #####
 #####    DILS is free software: you can redistribute it and/or modify                                                       #####
 #####    it under the terms of the GNU General Public License as published by                                               #####
 #####    the Free Software Foundation, either version 3 of the License, or                                                  #####
 #####    (at your option) any later version.                                                                                #####
-#####                                                                                                                       #####    
+#####                                                                                                                       #####
 #####    DILS is distributed in the hope that it will be useful,                                                            #####
 #####    but WITHOUT ANY WARRANTY; without even the implied warranty of                                                     #####
 #####    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the                                                      #####
 #####    GNU General Public License for more details.                                                                       #####
-#####                                                                                                                       #####    
+#####                                                                                                                       #####
 #####    You should have received a copy of the GNU General Public License                                                  #####
 #####    along with DILS.  If not, see <https://www.gnu.org/licenses/>.                                                     #####
-#####                                                                                                                       #####    
+#####                                                                                                                       #####
 #####    Please send bugreports with examples or suggestions to                                                             #####
 #####    camille.roux@univ-lille.fr                                                                                         #####
-#####                                                                                                                       #####    
+#####                                                                                                                       #####
 #####    Or write a post on https://groups.google.com/forum/#!forum/dils---demographic-inferences-with-linked-selection     #####
 #####                                                                                                                       #####
 #################################################################################################################################
 #################################################################################################################################
+
+'''
+converts fasta 2 bpfile and computes summary statistics on the fasta
+'''
 
 import sys
 import os
@@ -47,11 +51,11 @@ if len(sys.argv) != 15:
     print("\t\targ11 =\tsize of the reference population, arbitrary fixed. i.e: Nref=100000")
     print("\t\targ12 =\tmutation rate by bp and by generation. example: 0.00000002")
     print("\t\targ13 =\tratio of the recombination rate over mutation. example: 1")
-    print("\t\targ14 =\tpathway to the binary files of DILS: /shared/mfs/data/home/croux/softwares/ABConline/bin")
-    if(len(sys.argv)<15):
-        sys.exit("\n\033[1;31m ERROR in fasta2ABC_3pops.py: 14 arguments are required: {0} missing\033[0m\n".format(15-len(sys.argv)))
-    if(len(sys.argv)>15):
-        sys.exit("\n\033[1;31m ERROR in fasta2ABC_3pops.py: 14 arguments are required: {0} too much\033[0m\n".format(len(sys.argv)-15))
+    print("\t\targ14 =\tpathway to the binary files of DILS: /home/quentin/software/bin")
+    if len(sys.argv)<15:
+        sys.exit(f"\n\033[1;31m ERROR in fasta2ABC_3pops.py: 14 arguments are required: {15-len(sys.argv)} missing\033[0m\n")
+    if len(sys.argv)>15:
+        sys.exit(f"\n\033[1;31m ERROR in fasta2ABC_3pops.py: 14 arguments are required: {len(sys.argv)-15} too much\033[0m\n")
 
 fileName = sys.argv[1] # example: all_loci.fasta
 timeStamp = sys.argv[2] # example: timeStamp used as directory for the project
@@ -69,37 +73,48 @@ rho_over_theta = float(sys.argv[13]) # ratio of the recombination rate over muta
 binpath = sys.argv[14] # pathway to the directory of DILS (fastABC / ABConline) containing all executable files
 
 test = os.path.isfile(fileName)
-if test == False:
-    sys.exit("\n\t\033[1;31m ERROR in fasta2ABC_2pops.py: alignement '{0}' is not found\033[0m\n".format(fileName))
-
+if test is False:
+    print(f"\n\t\033[1;31m ERROR in 01_fasta2ABC_4pops.py: alignement '{fileName}' is not found\033[0m\n")
+    sys.exit(0)
 if nameA == nameB:
-    sys.exit("\n\t\033[1;31m ERROR in fasta2ABC_2pops.py: argument #2 ({0} provided here) and arugment #3 ({1}) have to be different\033[0m\n".format(nameA, nameB))
-    
+    print(f"\n\t\033[1;31m ERROR in 01_fasta2ABC_4pops.py: argument #2 ({nameA} provided here) and arugment #3 ({nameB}) have to be different\033[0m\n")
+    sys.exit(0)
+if nameA == nameC:
+    print(f"\n\t\033[1;31m ERROR in 01_fasta2ABC_4pops.py: argument #2 ({nameA} provided here) and arugment #4 ({nameC}) have to be different\033[0m\n")
+    sys.exit(0)
+if nameB == nameC:
+    print(f"\n\t\033[1;31m ERROR in 01_fasta2ABC_4pops.py: argument #3 ({nameB} provided here) and arugment #4 ({nameC}) have to be different\033[0m\n")
+    sys.exit(0)
 if region not in ['coding', 'noncoding']:
-    sys.exit("\n\t\033[1;31m ERROR in fasta2ABC_2pops.py: '{0}' is not an expected argument. 'coding' or 'noncoding' are expected here\033[0m\n".format(region))
+    print(f"\n\t\033[1;31m ERROR in fasta2ABC_2pops.py: '{region}' is not an expected argument. 'coding' or 'noncoding' are expected here\033[0m\n")
+    sys.exit(0)
 
-if os.path.isdir('{0}'.format(timeStamp)) == True:
-    commande = 'rm -rf {0}'.format(timeStamp)
+if os.path.isdir(timeStamp) is True:
+    commande = 'rm -rf '+timeStamp
     os.system(commande)
-commande = 'mkdir {0}'.format(timeStamp)
+commande = 'mkdir '+timeStamp
 os.system(commande)
 
 def coloredSeq(seq):
+    '''
     # print sequences with the standard color code
+    '''
     seq = seq.replace("A", '\x1b[5;30;41m' + 'A' + '\x1b[0m')
     seq = seq.replace("T", '\x1b[5;30;44m' + 'T' + '\x1b[0m')
     seq = seq.replace("G", '\x1b[6;30;43m' + 'G' + '\x1b[0m')
     seq = seq.replace("C", '\x1b[5;30;42m' + 'C' + '\x1b[0m')
-    return(seq)
+    return seq
 
 
 def trunc2triplets(size):
+    '''
     # trunc a value to its closest and smaller multiple of 3
+    '''
     size = int(size)
-    for i in range(2):
-        if size%3 != 0:
-            size -= 1
-    return(size)
+    #for i in range(2): I don't think the for is used
+    if size%3 != 0:
+        size -= 1
+    return size
 
 
 # nN = number of non-synonymous sites in the codon i: example for CGG -> nN = 2/3 + 3/3 + 0/3
@@ -120,6 +135,9 @@ codonTable = {'AAA': {'aa': 'K', 'nN': 2.6666666666666665, 'nS': 0.3333333333333
 #alignB = fasta2dic(seqB)
 
 def fasta2list(fastaFile, nameA, nameB, nameC, nameOut, nMin, max_N_tolerated):
+    '''
+    create a list from fasta
+    '''
     L = {}
     res = {} # res[species][locus]['seq', 'id']
     res[nameA] = {}
@@ -130,6 +148,10 @@ def fasta2list(fastaFile, nameA, nameB, nameC, nameOut, nMin, max_N_tolerated):
     fasta = open(fastaFile).readlines()
     seqName = [x.split(" ")[0].rstrip().replace('>','') for x in fasta if x[0] == '>']
     seq = ''.join([x.rstrip() if x[0]!='>' else '@' for x in fasta])[1:].split('@')
+    #to test:
+    #with open(fastaFile).readlines() as fasta:
+    #    seqName = [x.split(" ")[0].rstrip().replace('>','') for x in fasta if x[0] == '>']
+    #    seq = ''.join([x.rstrip() if x[0]!='>' else '@' for x in fasta])[1:].split('@')
 
     nsam = {} # number of individuals in both species
 
@@ -137,8 +159,9 @@ def fasta2list(fastaFile, nameA, nameB, nameC, nameOut, nMin, max_N_tolerated):
         list_species = [nameA, nameB, nameC]
     else:
         list_species = [nameA, nameB, nameC, nameOut]
-    for i in range(len(seqName)): # loop over loci
-        tmp = seqName[i].split('|') # split a string similar to : Hmel219002_6|flo|flo.CS12|allele1
+    #for i in range(len(seqName)): # loop over loci
+    for i,item in enumerate(seqName): # loop over loci
+        tmp = item.split('|') # split a string similar to : Hmel219002_6|flo|flo.CS12|allele1
         locus = tmp[0]
         species = tmp[1]
         if locus not in nsam:
@@ -158,10 +181,12 @@ def fasta2list(fastaFile, nameA, nameB, nameC, nameOut, nMin, max_N_tolerated):
                 nsam[locus][species] += 1
 
     # remove loci not found in sufficient individuals in both species
+    #line 185, 189 and 220: C0206: Consider iterating with .items() (consider-using-dict-items)
     for i in nsam: # loop along loci
         if nameOut == 'NA':
             if nsam[i][nameA] < nMin or nsam[i][nameB] < nMin or nsam[i][nameC] < nMin:
-                for j in res.keys(): # loop over species
+                #for j in res.keys(): # loop over species
+                for j in res: # loop over species
                     if i in res[j]:
                         del res[j][i] # delete locus i
             else:
@@ -191,7 +216,8 @@ def fasta2list(fastaFile, nameA, nameB, nameC, nameOut, nMin, max_N_tolerated):
 
         else:
             if nsam[i][nameA] < nMin or nsam[i][nameB] < nMin or nsam[i][nameC] < nMin or nsam[i][nameOut]==0:
-                for j in res.keys(): # loop over species
+                #for j in res.keys(): # loop over species
+                for j in res: # loop over species
                     if i in res[j]:
                         del res[j][i] # delete locus i
             else:
@@ -223,6 +249,9 @@ def fasta2list(fastaFile, nameA, nameB, nameC, nameOut, nMin, max_N_tolerated):
 
 
 def getConsensus(align, L):
+    '''
+    obtain consensus sequence
+    '''
     # align[locus]['seq', 'id']
     # L[locus] = n nucleotides
     consensus = {}
@@ -239,13 +268,16 @@ def getConsensus(align, L):
                 consensus[locus] += 'N'
             else:
                 consensus[locus] += random.sample(position, 1)[0]
-    return(consensus)
+    return consensus
 
 
 def getScalar(align, L, consensus, region, nameA, nameB, nameC):
+    '''
+    compute scalar: scalar[locus] = divergence_of_the_locus / mean(divergence)
     # align[species][locus]['seq', 'id']
     # L[locus]
     # consensus[locus]
+    '''
     scalar = {} # scalar[locus] = divergence_of_the_locus / mean(divergence)
     divergence = [] # array containing all of the divergence_i of all loci. Used to compute de the mean(divergence)
     nLocus = 0
@@ -300,25 +332,25 @@ def getScalar(align, L, consensus, region, nameA, nameB, nameC):
 
     # attribute a scalar of mutation rate for each locus
     for locus in scalar:
-            scalar[locus] /= mean 
-            # to constrain the range of mutation rates in [0.1 - 10] x mean(divergence)
-            if scalar[locus]<0.1:
-                scalar[locus] = 0.1
-            if scalar[locus]>10:
-                scalar[locus] = 10
-
-    return(scalar)
+        scalar[locus] /= mean
+        # to constrain the range of mutation rates in [0.1 - 10] x mean(divergence)
+        if scalar[locus]<0.1:
+            scalar[locus] = 0.1
+        if scalar[locus]>10:
+            scalar[locus] = 10
+    return scalar
 
 
 # read the input file
 align = fasta2list(fileName, nameA, nameB, nameC, nameOut, nMin, max_N_tolerated)  # align[species][locus]['id', 'seq']
 
 
+#TO BE CORRECTED:
 if len(align['align'][nameA]) == 0 or len(align['align'][nameB]) == 0 or len(align['align'][nameC]) == 0:
-    sys.exit('\n\tERROR in fasta2ABC_3pops.py: no locus found in file {0} corresponding to a correct alignement between {1} , {2} and {3}\n'.format(fileName, nameA, nameB, nameC))
-    if nameOut != 'NA':
-        if len(align['align'][nameOut]) == 0:
-            sys.exit('\n\tERROR in fasta2ABC_3pops.py: no locus found in file {0} corresponding {1}\n'.format(fileName, nameOut))
+    sys.exit(f'\n\tERROR in fasta2ABC_3pops.py: no locus found in file {fileName} corresponding to a correct alignement between {nameA} , {nameB} and {nameC}\n')
+if nameOut != 'NA':
+    if len(align['align'][nameOut]) == 0:
+        sys.exit(f'\n\tERROR in fasta2ABC_3pops.py: no locus found in file {fileName} corresponding {nameOut}\n')
 
 
 # if there is an outgroup -> make a concensus
@@ -332,7 +364,7 @@ else:
 
 
 # treat the input file
-bpfile_L1 = '# spA={0} spB={1} spC={2} Nref={3} mu={4}'.format(nameA, nameB, nameC, Nref, mu)
+bpfile_L1 = f'# spA={nameA} spB={nameB} spC={nameC} Nref={Nref} mu={mu}'
 bpfile_L2 = [] # L
 bpfile_L3 = [] # nA
 bpfile_L4 = [] # nB
@@ -341,23 +373,29 @@ bpfile_L6 = [] # theta
 bpfile_L7 = [] # rho
 
 output_ms = "./msnsam tbs 20 -t tbs -r tbs tbs -I 3 tbs tbs tbs 0 -m 1 2 tbs -m 2 1 tbs -m 1 3 tbs -m 3 1 tbs -n 1 tbs -n 2 tbs -n 3 tbs -ej tbs 3 1 -en tbs 1 tbs -ej tbs 1 2 -eN tbs tbs\n3579 27011 59243\n\n"
-outfile_ms = open('{0}/{1}_{2}_{3}.ms'.format(timeStamp, nameA, nameB, nameC), 'w')
+#outfile_ms = open(timeStamp+'/'+nameA+'_'+nameB+'_'+nameC+'.ms','w',encoding='utf-8') # {0}/{1}_{2}_{3}.ms'.format(timeStamp, nameA, nameB, nameC), 'w')
+#with open(timeStamp+'/'+nameA+'_'+nameB+'_'+nameC+'.ms','w',encoding='utf-8') as outfile_ms: # {0}/{1}_{2}_{3}.ms'.format(timeStamp, nameA, nameB, nameC), 'w')
+#    outfile_ms.write(output_ms)
+outfile_ms = open(timeStamp+'/'+nameA+'_'+nameB+'_'+nameC+'.ms','w',encoding='utf-8') # {0}/{1}_{2}_{3}.ms'.format(timeStamp, nameA, nameB, nameC), 'w')
 outfile_ms.write(output_ms)
 
 if nameOut == 'NA':
     # For coding loci
     if region == 'coding':
         output_info = "locusName\tL_including_N\tLsyno\tnSynSegSite\tnsamA\tnsamB\tnsamC\n"
-        outfile_info = open('{0}/{1}_{2}_{3}_infos.txt'.format(timeStamp, nameA, nameB, nameC), 'w')
+        outfile_info = open(timeStamp+'/'+nameA+'_'+nameB+'_'+nameC+'_infos.txt', 'w', encoding='utf-8')
         outfile_info.write(output_info)
-        for locus_i in align['L'].keys():
+        #with open(timeStamp+'/'+nameA+'_'+nameB+'_'+nameC+'_infos.txt', 'w', encoding='utf-8') as outfile_info :
+        #    outfile_info.write(output_info)
+        #for locus_i in align['L'].keys():
+        for locus_i in align['L']: #to validate
             geneName = locus_i
 
             nA = len(align['align'][nameA][locus_i]['id'])
             nB = len(align['align'][nameB][locus_i]['id'])
             nC = len(align['align'][nameC][locus_i]['id'])
 
-            L = align['L'][locus_i] 
+            L = align['L'][locus_i]
             interspe = [] # contains the interspecific alignment
             interspeName = [] # contains the id of sequences in the interspecific alignment
             for i in range(nA):
@@ -390,7 +428,7 @@ if nameOut == 'NA':
                     pos1 = interspe[ind][pos]
                     pos2 = interspe[ind][pos + 1]
                     pos3 = interspe[ind][pos + 2]
-                    base = pos1 + pos2 + pos3 
+                    base = pos1 + pos2 + pos3
                     alignmentOfCodons.append(base)
 
                 polyMcodons = list(set(alignmentOfCodons)) # list of codons found in the alignment
@@ -405,7 +443,7 @@ if nameOut == 'NA':
                         testStopCodon = True
 
                 # if: 1) a maximum of 2 polymorphic codons, and, 2) no codon with 'N', and, 3) all codons effectively code for an amino acid
-                if nCodons <= 2 and testN==False and testStopCodon==False: 
+                if nCodons <= 2 and testN is False and testStopCodon is False:
                     nSites_pos = 0.0
                     for i in alignmentOfCodons:
                         nSites_pos += codonTable[i]['nS']
@@ -433,10 +471,11 @@ if nameOut == 'NA':
             if nSites >= Lmin: # if the locus is big enough to be considered
                 # ms_like output files
                 locus_ms = ''
-                locus_ms = locus_ms + "//{0}\n".format(geneName)
-                locus_ms = locus_ms + "segsites: {0}\n".format(int(nSynSegSite))
+                locus_ms = locus_ms + "//"+geneName+"\n"
+                locus_ms = locus_ms + "segsites: "+str(int(nSynSegSite))+"\n"
                 if nSynSegSite != 0:
-                    locus_ms += "positions: {0}\n".format( " ".join([ str(round((1.0*i)/L, 4)) for i in positions ]))
+                    #locus_ms += "positions: {0}\n".format( " ".join([ str(round((1.0*i)/L, 4)) for i in positions ]))
+                    locus_ms += "positions: " +"".join([ str(round((1.0*i)/L, 4)) for i in positions ])+"\n"
                     for i in msStyle:
                         locus_ms = locus_ms + "".join( [ str(j) for j in i ] ) + "\n"
 
@@ -450,8 +489,10 @@ if nameOut == 'NA':
                 bpfile_L7.append(4*Nref*mu*nSites*rho_over_theta)
 
                 # informations about locus
-                res = "{0}\t{1}\t{2}\t{3}\t{4}\t{5}\t{6}\n".format(geneName, L, nSites, nSynSegSite, nA, nB, nC)
-                outfile_info.write(res)
+                #res = "{0}\t{1}\t{2}\t{3}\t{4}\t{5}\t{6}\n".format(geneName, L, nSites, nSynSegSite, nA, nB, nC)
+                result = f"{geneName}\t{L}\t{nSites}\t{nSynSegSite}\t{nA}\t{nB}\t{nC}"
+
+                outfile_info.write(result)
 
             #    res = ""
             #    for i in range(len(interspe)):
@@ -470,27 +511,31 @@ if nameOut == 'NA':
         bpfile += '\t'.join([ str(i) for i in bpfile_L6 ]) + '\n'
         bpfile += '\t'.join([ str(i) for i in bpfile_L7 ]) + '\n'
 
-        outfile = open('{0}/nLoci.txt'.format(timeStamp), 'w')
-        outfile.write('{0}'.format(len(bpfile_L2)))
-        outfile.close()
+        with open(timeStamp+'/nLoci.txt', 'w', encoding='utf-8') as outfile:
+            outfile.write(str(len(bpfile_L2)))
+            outfile.close()
 
-        outfile = open('{0}/bpfile'.format(timeStamp), 'w')
-        outfile.write(bpfile)
-        outfile.close()
+        with open(timeStamp+'/bpfile', 'w', encoding='utf-8') as outfile:
+            outfile.write(bpfile)
+            outfile.close()
 
     # For non coding loci
     if region == 'noncoding':
         output_info = "locusName\tL_including_N\tL\tnSegSite\tnsamA\tnsamB\tnsamC\n"
-        outfile_info = open('{0}/{1}_{2}_{3}_infos.txt'.format(timeStamp, nameA, nameB, nameC), 'w')
+        outfile_info = open(timeStamp+'/'+nameA+'_'+nameB+'_'+nameC+'_infos.txt', 'w', encoding='utf-8')
         outfile_info.write(output_info)
-        for locus_i in align['L'].keys():
+
+        #with open(timeStamp+'/'+nameA+'_'+nameB+'_'+nameC+'_infos.txt', 'w', encoding='utf-8') as outfile_info:
+        #    outfile_info.write(output_info)
+        #for locus_i in align['L'] #.keys():
+        for locus_i in align['L']:
             geneName = locus_i
 
             nA = len(align['align'][nameA][locus_i]['id'])
             nB = len(align['align'][nameB][locus_i]['id'])
             nC = len(align['align'][nameC][locus_i]['id'])
 
-            L = align['L'][locus_i] 
+            L = align['L'][locus_i]
             interspe = [] # contains the interspecific alignment
             interspeName = [] # contains the id of sequences in the interspecific alignment
             for i in range(nA):
@@ -522,7 +567,7 @@ if nameOut == 'NA':
                 # get all pos in the alignment
                 for ind in range(nA + nB + nC):
                     pos1 = interspe[ind][pos]
-                    base = pos1 
+                    base = pos1
                     alignmentOfPos.append(base)
 
                 polyMpos = list(set(alignmentOfPos)) # list of pos found in the alignment
@@ -534,7 +579,7 @@ if nameOut == 'NA':
                         testN = True
 
                 # if: 1) a maximum of 2 polymorphic pos, and, 2) no codon with 'N'
-                if nPos <= 2 and testN==False: 
+                if nPos <= 2 and testN is False:
                     nSites += 1
 
                     # if two pos --> there is a polymorphism
@@ -552,10 +597,11 @@ if nameOut == 'NA':
             if nSites >= Lmin: # if the locus is big enough to be considered
                 # ms_like output files
                 locus_ms = ''
-                locus_ms = locus_ms + "//{0}\n".format(geneName)
-                locus_ms = locus_ms + "segsites: {0}\n".format(int(nSegSite))
+                locus_ms = locus_ms + "//"+geneName+"\n"
+                locus_ms = locus_ms + "segsites: "+str(int(nSegSite))+"\n"
                 if nSegSite != 0:
-                    locus_ms += "positions: {0}\n".format( " ".join([ str(round((1.0*i)/L, 4)) for i in positions ]))
+                    #locus_ms += "positions: {0}\n".format( " ".join([ str(round((1.0*i)/L, 4)) for i in positions ]))
+                    locus_ms += "positions: " +"".join([ str(round((1.0*i)/L, 4)) for i in positions ])+"\n"
                     for i in msStyle:
                         locus_ms = locus_ms + "".join( [ str(j) for j in i ] ) + "\n"
 
@@ -569,8 +615,8 @@ if nameOut == 'NA':
                 bpfile_L7.append(4*Nref*mu*nSites*rho_over_theta)
 
                 # informations about locus
-                res = "{0}\t{1}\t{2}\t{3}\t{4}\t{5}\t{6}\n".format(geneName, L, nSites, nSegSite, nA, nB, nC)
-                outfile_info.write(res)
+                result = f"{geneName}\t{L}\t{nSites}\t{nSegSite}\t{nA}\t{nB}\t{nC}"
+                outfile_info.write(result)
             #    res = ""
             #    for i in range(len(interspe)):
             #        res += ">{0}\n{1}\n".format(interspeName[i], interspe[i])
@@ -588,27 +634,30 @@ if nameOut == 'NA':
         bpfile += '\t'.join([ str(i) for i in bpfile_L6 ]) + '\n'
         bpfile += '\t'.join([ str(i) for i in bpfile_L7 ]) + '\n'
 
-        outfile = open('{0}/nLoci.txt'.format(timeStamp), 'w')
-        outfile.write('{0}'.format(len(bpfile_L2)))
-        outfile.close()
+        with open(timeStamp+'/nLoci.txt', 'w', encoding='utf-8') as outfile:
+            outfile.write(str(len(bpfile_L2)))
+            outfile.close()
 
-        outfile = open('{0}/bpfile'.format(timeStamp), 'w')
-        outfile.write(bpfile)
-        outfile.close()
+        with open(timeStamp+'/bpfile', 'w', encoding='utf-8') as outfile:
+            outfile.write(bpfile)
+            outfile.close()
 else: # if there is an outgroup
     # For coding loci
     if region == 'coding':
         output_info = "locusName\tL_including_N\tLsyno\tnSynSegSite\tnsamA\tnsamB\tnameC\tmutation_scalar\n"
-        outfile_info = open('{0}/{1}_{2}_{3}_infos.txt'.format(timeStamp, nameA, nameB, nameC), 'w')
+        outfile_info = open(timeStamp+'/'+nameA+'_'+nameB+'_'+nameC+'_infos.txt', 'w', encoding='utf-8')
         outfile_info.write(output_info)
-        for locus_i in align['L'].keys():
+        #with open(f"{timeStamp}/_{nameA}_{nameB}_{nameC}_infos.txt", 'w',encoding = 'utf-8') as outfile_info:
+        #    outfile_info.write(output_info)
+#       for locus_i in align['L'].keys():
+        for locus_i in align['L']:
             if locus_i in consensus:
                 geneName = locus_i
 
                 nA = len(align['align'][nameA][locus_i]['id'])
                 nB = len(align['align'][nameB][locus_i]['id'])
                 nC = len(align['align'][nameC][locus_i]['id'])
-                L = align['L'][locus_i] 
+                L = align['L'][locus_i]
                 interspe = [] # contains the interspecific alignment
                 interspeName = [] # contains the id of sequences in the interspecific alignment
                 for i in range(nA):
@@ -642,7 +691,7 @@ else: # if there is an outgroup
                         pos1 = interspe[ind][pos]
                         pos2 = interspe[ind][pos + 1]
                         pos3 = interspe[ind][pos + 2]
-                        base = pos1 + pos2 + pos3 
+                        base = pos1 + pos2 + pos3
                         alignmentOfCodons.append(base)
 
                     polyMcodons = list(set(alignmentOfCodons)) # list of codons found in the alignment
@@ -658,7 +707,7 @@ else: # if there is an outgroup
                             testStopCodon = True
 
                     # if: 1) a maximum of 2 polymorphic codons, and, 2) no codon with 'N', and, 3) all codons effectively code for an amino acid
-                    if nCodons <= 2 and codon_outgroup in polyMcodons and testN==False and testStopCodon==False: 
+                    if nCodons <= 2 and codon_outgroup in polyMcodons and testN is False and testStopCodon is False:
                         nSites_pos = 0.0
                         for i in alignmentOfCodons:
                             nSites_pos += codonTable[i]['nS']
@@ -688,10 +737,10 @@ else: # if there is an outgroup
                 if nSites >= Lmin: # if the locus is big enough to be considered
                     # ms_like output files
                     locus_ms = ''
-                    locus_ms = locus_ms + "//{0}\n".format(geneName)
-                    locus_ms = locus_ms + "segsites: {0}\n".format(int(nSynSegSite))
+                    locus_ms = locus_ms + "//"+geneName+"\n"
+                    locus_ms = locus_ms + "segsites: "+str(int(nSynSegSite))+"\n"
                     if nSynSegSite != 0:
-                        locus_ms += "positions: {0}\n".format( " ".join([ str(round((1.0*i)/L, 4)) for i in positions ]))
+                        locus_ms += "positions: " +"".join([ str(round((1.0*i)/L, 4)) for i in positions ])+"\n"
                         for i in msStyle:
                             locus_ms = locus_ms + "".join( [ str(j) for j in i ] ) + "\n"
 
@@ -704,8 +753,9 @@ else: # if there is an outgroup
                     bpfile_L7.append(4*Nref*mu*nSites*rho_over_theta*scalar[locus_i])
 
                     # informations about locus
-                    res = "{0}\t{1}\t{2}\t{3}\t{4}\t{5}\t{6}\t{7}\n".format(geneName, L, nSites, nSynSegSite, nA, nB, nC, scalar[locus_i])
-                    outfile_info.write(res)
+                    #res = "{0}\t{1}\t{2}\t{3}\t{4}\t{5}\t{6}\t{7}\n".format(geneName, L, nSites, nSynSegSite, nA, nB, nC, scalar[locus_i])
+                    result = f"{geneName}\t{L}\t{nSites}\t{nSynSegSite}\t{nA}\t{nB}\t{nC}\t{scalar[locus_i]}"
+                    outfile_info.write(result)
 
                 #    res = ""
                 #    for i in range(len(interspe)):
@@ -724,20 +774,23 @@ else: # if there is an outgroup
         bpfile += '\t'.join([ str(i) for i in bpfile_L6 ]) + '\n'
         bpfile += '\t'.join([ str(i) for i in bpfile_L7 ]) + '\n'
 
-        outfile = open('{0}/nLoci.txt'.format(timeStamp), 'w')
-        outfile.write('{0}'.format(len(bpfile_L2)))
-        outfile.close()
+        with open(timeStamp+'/nLoci.txt', 'w', encoding='utf-8') as outfile:
+            outfile.write(str(len(bpfile_L2)))
+            outfile.close()
 
-        outfile = open('{0}/bpfile'.format(timeStamp), 'w')
-        outfile.write(bpfile)
-        outfile.close()
+        with open(timeStamp+'/bpfile', 'w', encoding='utf-8') as outfile:
+            outfile.write(bpfile)
+            outfile.close()
 
     # For non coding loci
     if region == 'noncoding':
         output_info = "locusName\tL_including_N\tL\tnSegSite\tnsamA\tnsamB\tnsamC\tmutation_scalar\n"
-        outfile_info = open('{0}/{1}_{2}_{3}_infos.txt'.format(timeStamp, nameA, nameB, nameC), 'w')
+        outfile_info = open(timeStamp+'/'+nameA+'_'+nameB+'_'+nameC+'_infos.txt', 'w', encoding='utf-8')
         outfile_info.write(output_info)
-        for locus_i in align['L'].keys():
+        #with open(f"{timeStamp}/_{nameA}_{nameB}_{nameC}_infos.txt", 'w', encoding = 'utf-8') as  outfile_info :
+        #    outfile_info.write(output_info)
+#        for locus_i in align['L'].keys():
+        for locus_i in align['L']:
             if locus_i in consensus:
                 geneName = locus_i
 
@@ -745,7 +798,7 @@ else: # if there is an outgroup
                 nB = len(align['align'][nameB][locus_i]['id'])
                 nC = len(align['align'][nameC][locus_i]['id'])
 
-                L = align['L'][locus_i] 
+                L = align['L'][locus_i]
                 interspe = [] # contains the interspecific alignment
                 interspeName = [] # contains the id of sequences in the interspecific alignment
                 for i in range(nA):
@@ -789,7 +842,7 @@ else: # if there is an outgroup
                             testN = True
 
                     # if: 1) a maximum of 2 segregating alleles, and, 2) no 'N' allele
-                    if nPos <= 2 and testN==False and pos_outgroup!='N' and pos_outgroup in polyMpos: 
+                    if nPos <= 2 and testN is False and pos_outgroup!='N' and pos_outgroup in polyMpos:
                         nSites += 1
 
                         # if two alleles --> there is a polymorphism
@@ -807,10 +860,10 @@ else: # if there is an outgroup
                 if nSites >= Lmin: # if the locus is big enough to be considered
                     # ms_like output files
                     locus_ms = ''
-                    locus_ms = locus_ms + "//{0}\n".format(geneName)
-                    locus_ms = locus_ms + "segsites: {0}\n".format(int(nSegSite))
+                    locus_ms = locus_ms + "//"+geneName+"\n"
+                    locus_ms = locus_ms + "segsites: "+str(int(nSegSite))+"\n"
                     if nSegSite != 0:
-                        locus_ms += "positions: {0}\n".format( " ".join([ str(round((1.0*i)/L, 4)) for i in positions ]))
+                        locus_ms += "positions: " +"".join([ str(round((1.0*i)/L, 4)) for i in positions ])+"\n"
                         for i in msStyle:
                             locus_ms = locus_ms + "".join( [ str(j) for j in i ] ) + "\n"
 
@@ -824,8 +877,8 @@ else: # if there is an outgroup
                     bpfile_L7.append(4*Nref*mu*nSites*rho_over_theta*scalar[locus_i])
 
                     # informations about locus
-                    res = "{0}\t{1}\t{2}\t{3}\t{4}\t{5}\t{6}\t{7}\n".format(geneName, L, nSites, nSegSite, nA, nB, nC, scalar[locus_i])
-                    outfile_info.write(res)
+                    result = f"{geneName}\t{L}\t{nSites}\t{nSegSite}\t{nA}\t{nB}\t{nC}\t{scalar[locus_i]}"
+                    outfile_info.write(result)
 
         outfile_ms.close()
         outfile_info.close()
@@ -838,25 +891,27 @@ else: # if there is an outgroup
         bpfile += '\t'.join([ str(i) for i in bpfile_L6 ]) + '\n'
         bpfile += '\t'.join([ str(i) for i in bpfile_L7 ]) + '\n'
 
-        outfile = open('{0}/nLoci.txt'.format(timeStamp), 'w')
-        outfile.write('{0}'.format(len(bpfile_L2)))
-        outfile.close()
-        outfile = open('{0}/bpfile'.format(timeStamp), 'w')
-        outfile.write(bpfile)
-        outfile.close()
+        with open(timeStamp+'/nLoci.txt', 'w', encoding='utf-8') as outfile:
+            outfile.write(str(len(bpfile_L2)))
+            outfile.close()
 
+        with open(timeStamp+'/bpfile', 'w', encoding='utf-8') as outfile:
+            outfile.write(bpfile)
+            outfile.close()
 
 # compute the summary statistics for ABC
 if nameOut == 'NA':
     outgroup_present = 0
 else:
     outgroup_present = 1
-commande = 'cat {0}/{1}_{2}_{3}.ms | pypy {5}/mscalc_2pop_observedDataset_SFS.py {0} {4}'.format(timeStamp, nameA, nameB, nameC, outgroup_present, binpath)
+#commande = 'cat {0}/{1}_{2}_{3}.ms | pypy {5}/mscalc_2pop_observedDataset_SFS.py {0} {4}'.format(timeStamp, nameA, nameB, nameC, outgroup_present, binpath)
+commande = 'cat '+timeStamp+'/'+nameA+'_'+nameB+'_'+nameC+'.ms | pypy '+binpath+'/mscalc_2pop_observedDataset_SFS.py '+timeStamp+' '+binpath
+
 print(commande)
 #os.system(commande)
 
 # remove the useless ms file
-commande = 'rm {0}/{1}_{2}_{3}.ms'.format(timeStamp, nameA, nameB, nameC)
+#commande = 'rm {0}/{1}_{2}_{3}.ms'.format(timeStamp, nameA, nameB, nameC)
+commande = 'rm '+timeStamp+'/'+nameA+'_'+nameB+'_'+nameC+'.ms'
 #print(commande)
 #os.system(commande)
-

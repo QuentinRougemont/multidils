@@ -43,7 +43,7 @@ echo "nreps is $nReps"
 #paths and slurm scripts:
 if [[ "${SLURM}" = "NO" ]] ; then
     NOSLURMPATH=$binpath/noslurm/
-    submit_fa2bp="$NOSLURMPATH"/"00_fa2bpfile.sh"
+    submit_fa2bp="$NOSLURMPATH"/"00_submit_fasta2bp.sh"
     submit_sim="$NOSLURMPATH"/"01_submit_sims.sh"                  #to submit as a job-array of 10
     submit_modelCompR="$NOSLURMPATH"/"02_model_comp.sh"           #lanceur Rscript 
     submit_paramEstimR="$NOSLURMPATH"/"03_paramEstim.sh"          #lanceur Rscript
@@ -55,7 +55,7 @@ if [[ "${SLURM}" = "NO" ]] ; then
     submit_corrparam="$NOSLURMPATH"/"09_submit_corr.sh"           #correlation bw RF and nnet
 else #assumes SLURM cluster:
     SLURMPATH=$binpath/slurm/
-    submit_fa2bp="$SLURMPATH"/"00_fa2bpfile.sh"
+    submit_fa2bp="$SLURMPATH"/"00_submit_fasta2bp.sh" 
     submit_sim="$SLURMPATH"/"01_submit_sims.sh"                  #to submit as a job-array of 10
     submit_modelCompR="$SLURMPATH"/"02_model_comp.sh"           #lanceur Rscript 
     submit_paramEstimR="$SLURMPATH"/"03_paramEstim.sh"          #lanceur Rscript
@@ -90,14 +90,65 @@ trap 'failure ${LINENO} "$BASH_COMMAND"' ERR
 #step 00 - vcf2fasta 
 #to insert here
 #===============================================================================
-#step 0 - fasta2stats
-#mkdir "$timeStamp" #01_results
-#fasta2ABC_3pops.py "$infile" "$timeStamp"_$len"_"$miss" hel_AM hel_AT hel_CA ach_AM noncoding 4000 0.6 20 100000 0.00000001 1 pwd
-#createfile=$(sbatch $submit_fa2bp "$Nref" |awk '{print $4}' ) #other parameter will be source from config file  
-#fasta2ABC_3pops.py "$infile" "$timeStamp"_"$len"_"$miss" "$nameA" "$nameB" "$nameC" "$outgp" "$region" "$Lmin" "$max_N_tolerated" "$Nmin" "$Nref" "$mu" 1 pwd
+#step 0 - fasta2bpfile and stats
+if [[ "${SLURM}" = "YES" ]] ; then
+createfile=$(sbatch $submit_fa2bp |awk '{print $4}' ) #other parameter will be source from config file  
+fi
+if [[ "${SLURM}" = "NO" ]] ; then
+#use parameter from config file
+if [ $nspecies == 3 ] ; then 
+fasta2ABC_3pops.py "$infile" \
+                    "$timeStamp"_$len"_"$miss" \
+                    "$nameA" \
+                    "$nameB" \
+                    "$nameC" \
+                    "$region" \
+                    "$Lmin" \
+                    "$max_N_tolerated" \
+                    "$nMin" \
+                    $Nref" \
+                    "$mu" \
+                    "$rho_over_theta" \
+                    "$binpath"
 
+fi
+if [ $nspecies == 4 ] ; then
+fasta2ABC_3pops.py "$infile" \
+                    "$timeStamp"_$len"_"$miss" \
+                    "$nameA" \
+                    "$nameB" \
+                    "$nameC" \
+                    "$nameD" \
+                    "$region" \
+                    "$Lmin" \
+                    "$max_N_tolerated" \
+                    "$nMin" \
+                    $Nref" \
+                    "$mu" \
+                    "$rho_over_theta" \
+                    "$binpath"
+fi
 #===============================================================================
 if [[ "${SLURM}" = "NO" ]] ; then
+#run the short way:
+#for model in IM AM SI SC ; do
+#    for topo in "${list_topo[@]}" ; do
+#        for bottleneck in "${list_bottleneck[@]}" ; do
+#            for migType in 1M 2M ; do
+#               for NeType in 1N 2N ; do
+#                 if [ "$bottleneck" == "Y" ] ; then b="bott" ; else b="constant" ; fi
+#                  echo -e " "${submit_sim}" "${nReps}" "$model" "$topo" "$bottleneck" 00_modelComp "$topo"_"$b"_"$model"_"$NeType"_"$migType" "$NeType" "$migType" ";
+#	                if [[  "${PIPESTATUS[0]}" -ne 0 ]] ; then 
+#	                    printf "error "$topo"_"$b"_"$model"_"$NeType"_"$migType" failed\ncheck your setting/data/cluster\n"
+#                        exit   1
+#	                fi 
+#               done
+#           done
+#       done
+#      done
+#done
+
+#run the loong loooooooooong way:
     if [[ "${topo1}" = "YES" ]] ; then
         if [[ "${bottleneck}" = "NO"  ]] ; then
            "${submit_sim}" "${nReps}" IM topo1 N 00_modelComp topo1_constant_IM_1N_1M 1N 1M  

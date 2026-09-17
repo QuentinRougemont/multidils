@@ -4,30 +4,33 @@
 #################################################################################################################################
 #####                                                                                                                       #####
 #####    This file is part of Demographic Inferences with Linked Selection : DILS.                                          #####
-#####                                                                                                                       #####   
+#####                                                                                                                       #####
 #####    DILS is free software: you can redistribute it and/or modify                                                       #####
 #####    it under the terms of the GNU General Public License as published by                                               #####
 #####    the Free Software Foundation, either version 3 of the License, or                                                  #####
 #####    (at your option) any later version.                                                                                #####
-#####                                                                                                                       #####    
+#####                                                                                                                       #####
 #####    DILS is distributed in the hope that it will be useful,                                                            #####
 #####    but WITHOUT ANY WARRANTY; without even the implied warranty of                                                     #####
 #####    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the                                                      #####
 #####    GNU General Public License for more details.                                                                       #####
-#####                                                                                                                       #####    
+#####                                                                                                                       #####
 #####    You should have received a copy of the GNU General Public License                                                  #####
 #####    along with DILS.  If not, see <https://www.gnu.org/licenses/>.                                                     #####
-#####                                                                                                                       #####    
+#####                                                                                                                       #####
 #####    Please send bugreports with examples or suggestions to                                                             #####
 #####    camille.roux@univ-lille.fr                                                                                         #####
-#####                                                                                                                       #####    
+#####                                                                                                                       #####
 #####    Or write a post on https://groups.google.com/forum/#!forum/dils---demographic-inferences-with-linked-selection     #####
 #####                                                                                                                       #####
 #################################################################################################################################
 #################################################################################################################################
+'''
+submit priorgen monolocus, pipe to ms models and compute summary statistics on the fly
+'''
+
 import sys
 import os
-import time
 
 #seq 1 10 |parallel -j 2 ./04_submit_simulations_3popGof_monolocus.py 1 1000 {} SC topo1 N 04_locusComp/ topo1_contant_SC_2N_1M 2N 1M 1 1 1 1 1 1 $(pwd)/posterior_nnet.txt migration / isolation binpath
 #seq 1 10 |parallel -j 2 ./04_submit_simulations_3popGof_monolocus.py 1 1000 {} SC topo1 N 04_locusComp/ $best_model 2N 1M 1 1 1 1 1 1 $(pwd)/posterior_nnet.txt gof disjoint
@@ -35,7 +38,7 @@ import time
 if len(sys.argv) != 20:
     print("\n\tsubmit_simulations_3pop.py [outgroup] [nmultilocus] [iteration] [model: SI_x AM_x IM_x SC_x ] [topology: 1 or 2 or 3 ] [bottleneck: Y or N][sub_dir_sim] [sud_dir_model] [genomicNe] [migType] [migAB] [migBA] [migAC] [migCA] [migBC] [migCB] [posteriorFile] [locusType: migration or isolation] [/bin/path]  ")
     sys.exit(0)
-    
+
 outgroup = int(sys.argv[1])
 nmultilocus = int(sys.argv[2]) # 10000
 iteration = int(sys.argv[3]) # 2
@@ -53,62 +56,56 @@ migCA= sys.argv[14]
 migBC= sys.argv[15]
 migCB= sys.argv[16]
 posteriorFile= sys.argv[17] #name of the posteriorFile (posterior_nnet.txt)
-locusType=sys.argv[18]         #opti1/opti2/opti3/opti4/opti5/gof 
+locusType=sys.argv[18]         #opti1/opti2/opti3/opti4/opti5/gof
 binpath=sys.argv[19] #binpath = "/home/quentin/.software/bin/" #to be pass in configfile.yaml
 
-print(outgroup)
-print(posteriorFile)
-print(locusType)
+timeStamp='/01_results/'
+path = os.getcwd() + timeStamp
+sub_path= os.getcwd() + timeStamp + sub_dir_sim
+test_bpfile = os.path.isfile( path + '/bpfile')
+#print(test_bpfile)
 
-timeStamp='01_results/' 
-path = os.getcwd() + '/{0}'.format(timeStamp)
-sub_path= os.getcwd() + '/01_results/' + '/{0}'.format(sub_dir_sim)
-sub_path = sub_path + '/{0}'.format(locusType)
-
-test_bpfile = os.path.isfile('{0}/bpfile'.format(path))
-if test_bpfile == False:
-	sys.exit('\n\tERROR in submit_simulations_2pop.py : the file {0}/bpfile is not found\n'.format(path))
+if test_bpfile is False:
+    sys.exit(print(f'\n\tERROR in 04_submit_simulations_3popGof.py : the file {path}/bpfile is not found\n'))
 else:
-	infile = open('{0}/bpfile'.format(path), 'r')
-	tmp = infile.readline()
-	tmp = infile.readline().strip().split('\t')
-	nlocus = len(tmp)
-	infile.close()
+    #infile = open( path + '/bpfile', 'r', encoding='utf-8')
+    with open( path + '/bpfile', 'r', encoding='utf-8') as infile:
+        tmp = infile.readline()
+        tmp = infile.readline().strip().split('\t')
+        nlocus = len(tmp)
+        infile.close()
 
-test_yaml = os.path.isfile('{0}/config3pop.yaml'.format(path))
-if test_yaml == False:
-	sys.exit('\n\tERROR in submit_simulations_2pop.py : the file {0}/config3pop.yaml is not found\n'.format(path))
+test_yaml = os.path.isfile(path + '/config3pop.yaml')
+if test_yaml is False:
+    print(f'\n\tERROR in 04_submit_simulations_3popGof.py : the file {path}/config3pop.yaml is not found\n')
+    sys.exit()
 
-datapath = sub_path + '/{0}_{1}'.format(locusType, iteration ) 
+datapath = sub_path+'/'+locusType+'_rep'+str(iteration)
 
-create = "mkdir -p {0};".format(datapath)
-create += "cp {0}/bpfile {1}; ".format(path, datapath)
-create += "cp {0}/config3pop.yaml {1}; ".format(path, datapath)
+create = 'mkdir -p ' + datapath + '; '
+create += 'cp '+path+'/bpfile  '+datapath+'; '
+create += 'cp '+path+'/config3pop.yaml  '+datapath+'; '
 os.system(create)
-
-
-print(path)
-print(datapath)
 
 #datapath=" "
 priorcommand=" "
-priorcommand=" datapath={0}".format(path)
-priorcommand+=" simulationpath={0}".format(datapath)
-priorcommand+=" model={0} ".format(model)
-priorcommand+=" topology={0} ".format(topology)
-#priorcommand+=" mutation={0} ".format(mutation)
-priorcommand+=" nMultilocus={0} ".format(nmultilocus)
-priorcommand+=" bottleneck={0} ".format(bottleneck)
-priorcommand+=" AB={0}".format(migAB) 
-priorcommand+=" BA={0}".format(migBA) 
-priorcommand+=" BC={0}".format(migBC) 
-priorcommand+=" CB={0}".format(migCB) 
-priorcommand+=" AC={0}".format(migAC) 
-priorcommand+=" CA={0}".format(migCA) 
-priorcommand+=" Ne={0}".format(genomicNe) 
-priorcommand+=" MigType={0}".format(MigType) 
-priorcommand+=" posteriorFile={0}".format(posteriorFile)
-priorcommand+=" locusType={0}".format(locusType)
+priorcommand=" datapath=" + path
+priorcommand+=" simulationpath=" + datapath
+priorcommand+=" model=" + model
+priorcommand+=" topology=" + topology
+#priorcommand+=" mutation= " + mutation
+priorcommand+=" nMultilocus=" + str(nmultilocus)
+priorcommand+=" bottleneck=" + bottleneck
+priorcommand+=" AB=" + migAB
+priorcommand+=" BA=" + migBA
+priorcommand+=" BC=" + migBC
+priorcommand+=" CB=" + migCB
+priorcommand+=" AC=" + migAC
+priorcommand+=" CA=" + migCA
+priorcommand+=" Ne=" + genomicNe
+priorcommand+=" MigType=" + MigType
+priorcommand+=" posteriorFile=" + posteriorFile
+priorcommand+=" locusType=" + locusType
 
 mscommand = ""
 if "SC" in model:
@@ -149,20 +146,19 @@ if mscommand == "":
 else:
     if locusType == "migration":
         #migration
-        #sub_dir_model='migration'
-        tmp_migration = "cp {0}/bpfile  {1}/; ".format(path, datapath)
-        tmp_migration += "cd {0}/; ".format(datapath)
-        tmp_migration += "python3 {0}/priorgen3pop_monolocus.py {1} | {0}/msnsam tbs {2} {3} >tmp.ms ;".format(binpath, priorcommand, nmultilocus*nlocus, mscommand, outgroup)
-        tmp_migration += "cat tmp.ms | pypy {0}/mscalc_3pop.py {1}; ".format(binpath, outgroup)
-        print(tmp_migration)
-        #os.system(tmp_migration)
+        sub_dir_model='migration'
+        tmp_migration = 'cp '+path+'/bpfile  '+datapath+'/ ;'
+        tmp_migration += 'cd '+datapath+'/ ;'
+        tmp_migration += 'python3 '+binpath+'/priorgen3pop_monolocus.py '+priorcommand+' | '+binpath+'/msnsam tbs '+str(nmultilocus*nlocus)+ mscommand+' >tmp.ms ;'
+        tmp_migration += 'cat tmp.ms | pypy '+binpath+'/mscalc_3pop.py '+outgroup+';'
+        #print(tmp_migration)
+        os.system(tmp_migration)
     else:
-        # isolation 
+        # isolation
         sub_dir_model='isolation'
-        tmp_isolation = "cp {0}/bpfile {1}/; ".format(path, datapath)
-        tmp_isolation += "cd {0}/ ".format(datapath) #, sub_dir_model)
-        tmp_isolation += "python3 {0}/priorgen3pop_monolocus.py {1} | {0}/msnsam tbs {2} {3} >tmp.ms ;".format(binpath, priorcommand, nmultilocus*nlocus, mscommand, outgroup)
-        tmp_isolation += "cat tmp.ms | pypy {0}/mscalc_3pop.py {1}; ".format(binpath, outgroup)
-        print(tmp_isolation)
-        #os.system(tmp_isolation)
-
+        tmp_isolation = 'cp '+path+'/bpfile  '+datapath+'/ ;'
+        tmp_isolation += 'cd '+datapath+'/ ;'
+        tmp_isolation += 'python3 '+binpath+'/priorgen3pop_monolocus.py '+priorcommand+' | '+binpath+'/msnsam tbs '+str(nmultilocus*nlocus)+ mscommand+' >tmp.ms ;'
+        tmp_isolation += 'cat tmp.ms | pypy '+binpath+'/mscalc_3pop.py '+outgroup+';'
+        #print(tmp_isolation)
+        os.system(tmp_isolation)

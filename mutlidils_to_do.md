@@ -2,14 +2,19 @@
 
 ## GLOBAL
 
-[] 1 - add checks if simuls readily exists
+[X] 1 - add checks if simuls readily exists
 
-[] 2 - rewrite mscalc : vmprof: 
+[]  2 - add options for comparing models with different directions of migration
+
+[]  3 - add possibility of ghost introgression.
+
+[] 4 - rewrite mscalc : vmprof: 
     2.1. compDiv is the slowest : remove nested for loop
     2.2. compFreq
     2.3. sites
 
-[X] modelComp monolocus 
+
+[X] 5 - modelComp monolocus 
 
 ## 3POP: 
 
@@ -23,6 +28,9 @@
 
 ## 4 POPs
 
+[] fasta2abc4pop.y : 
+Consider using 'with' for resource-allocating operations (consider-using-with)
+Formatting a regular string which could be an f-string (consider-using-f-string)
 
 [x] validate topo3 constant
 
@@ -30,6 +38,6 @@
 
 [] launch test on 10 loci file and paramEstim
 
-
+ pypy3 -m vmprof --jitlog ../z.py <2000.ms
 
 
