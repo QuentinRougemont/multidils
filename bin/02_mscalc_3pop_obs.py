@@ -1,197 +1,216 @@
 #!/usr/bin/env pypy
-# assumes three populations with the following species tree:
-# ((A,B),C)
+
+'''
+Compute summary statistics from observed data (reformatted in ms-like shape).
+input : bpfile and ms-like empirical data
+'''
 import os
 import sys
 
-
+timeStamp=sys.argv[1] #01_results in general 
 def cr_sqrt(x):
+    '''
     # returns the square root of a list of variables [x]
+    '''
+    T = 1
     if x == 0.0:
         return 0.0
-    else:
-        M = 1.0
-        xN = x 
-        while xN >= 2.0:
-            xN = 0.25*xN
-            M = 2.0*M
-        while xN < 0.5:
-            xN = 4.0*xN
-            M = 0.5*M
-        A = xN
-        B = 1.0-xN
-        while 1==1:
-            A = A*(1.0+0.5*B)
-            B = 0.25*(3.0+B)*B*B
-            if B < 1.0E-15:
-                return A*M
+    M = 1.0
+    xN = x
+    while xN >= 2.0:
+        xN = 0.25*xN
+        M = 2.0*M
+    while xN < 0.5:
+        xN = 4.0*xN
+        M = 0.5*M
+    A = xN
+    B = 1.0-xN
+    while T==1:
+        A = A*(1.0+0.5*B)
+        B = 0.25*(3.0+B)*B*B
+        if B < 1.0E-15:
+            return A*M
 
 
 def cr_sum(x):
+    '''
     # returns the sum of a list by removing 'na' values (-9)
+    '''
     x2 = [ i for i in x if i!=-9 ]
     if len(x2) != 0:
-        return(sum(x2))
-    else:
-        return(-9)
+        return sum(x2)
+    return -9
 
 
 def cr_mean(x):
+    '''
     # returns the mean of a list
     # removes the 'na' values from the list (-9)
+    '''
     x2 = [ i for i in x if i!=-9 ] # -9 = 'na' value
     nElement = len(x2)
     if nElement == 0:
-        return(-9)
-    else:
-        return(sum(x2)/(1.0 * nElement))
+        return -9
+    return(sum(x2)/(1.0 * nElement))
 
 def cr_std(x, exp_X):
+    '''
     # returns the standard variation of a list
     # removes the 'na' values from the list (-9)
+    '''
     x2 = [ i for i in x if i!=-9 ] # -9 = 'na' value
     nElement = len(x2)
     if nElement == 0:
-        return(-9)
-    else:
-        if sum(x2) == 0:
-            return(0)
-        else:
-            A = sum( [ i**2 for i in x2 ] )
-            A = A/(1.0 * nElement)
-            return(cr_sqrt(A-exp_X**2))
-
+        return -9
+    if sum(x2) == 0:
+        return 0
+    A = sum( i**2 for i in x2  )
+    A = A/(1.0 * nElement)
+    return cr_sqrt(A-exp_X**2)
 
 def cr_pearsonR(x, y):
+    '''
     # computes correlation between arrays x and y
     ## removes 'na' values (-9)
+    '''
     x2 = [ x[i] for i in range(len(x)) if x[i]!=-9 and y[i]!=-9 ]
     y2 = [ y[i] for i in range(len(y)) if x[i]!=-9 and y[i]!=-9 ]
-    
+
     sumXi = 0.0
     sumYi = 0.0
     sumSquareX = 0.0
     sumSquareY = 0.0
     sumXiYi = 0.0
-    
+
     nX = len(x2)
 
     if nX!=0:
         for i in range(nX):
-            sumXi += x2[i];
-            sumYi += y2[i];
-            sumSquareX += x2[i]*x2[i];
-            sumSquareY += y2[i]*y2[i];
-            sumXiYi += x2[i]*y2[i];
-        
+            sumXi += x2[i]
+            sumYi += y2[i]
+            sumSquareX += x2[i]*x2[i]
+            sumSquareY += y2[i]*y2[i]
+            sumXiYi += x2[i]*y2[i]
+
         numerator = nX*sumXiYi - sumXi * sumYi
         denom1 = cr_sqrt(nX*sumSquareX - sumXi*sumXi)
         denom2 = cr_sqrt(nX*sumSquareY - sumYi*sumYi)
         if denom1 == 0 or denom2 == 0:
-            return(0)
-        else:
-            return(numerator/(denom1*denom2))
-    else:
-        return(-9)
+            return 0
+        return numerator/(denom1*denom2)
+    return -9
 
 
-def compFreq(sequences, segsites):
+def compFreq(sequences, segSites):
+    '''
     # returns derived allele frequency for a number of 'segsites' positions
+    '''
     nDerAll = []
     nInd = len(sequences)
     nPair = nInd*(nInd-1)/2.0
-    for i in range(segsites):
+    for i in range(segSites):
         nDerAll.append(0)
         for j in sequences:
             if j[i] == "1":
                 nDerAll[i] += 1.0
     pi = [ i * (nInd-i) / nPair for i in nDerAll ]
     freq = [ i/(1.0 * nInd) for i in nDerAll ]
-    res = {}
-    res['nDer'] = nDerAll # list of the number of occurence of the derived allele at each position
-    res['pi_SNPs'] = pi # list of pi measured at each position
-    res['pi'] = sum(pi) # total pi = sum of the pi = total number of differences over all positions + over pairwise comparisons between species
-    res['freq'] = freq # frequencies of the derived allele at each position
-    res['nSNPs'] = len([ i for i in freq if i>0.0 and i<1.0 ]) # number of SNPs (with frequencies in ]0, 1[) in the alignement
-    return(res)
+    result = {}
+    result['nDer'] = nDerAll # list of the number of occurence of the derived allele at each position
+    result['pi_SNPs'] = pi # list of pi measured at each position
+    result['pi'] = sum(pi) # total pi = sum of the pi = total number of differences over all positions + over pairwise comparisons between species
+    result['freq'] = freq # frequencies of the derived allele at each position
+    result['nSNPs'] = len([ i for i in freq if 0.0 < i <1.0 ]) # number of SNPs (with frequencies in ]0, 1[) in the alignement
+    return result
 
 
-def piTot(nDerA, nDerB, nSamA, nSamB, segsites):
+def piTot(nDerA, nDerB, nSampA, nSampB, segSites):
+    '''
     # returns pi tot for the pooled populations from two vectors of allele count per locus
+    '''
     piT = []
-    nTot = nSamA + nSamB
-    for i in range(segsites):
-        if nDerA==nSamA and nDerB==nSamB:
+    nTot = nSampA + nSampB
+    for i in range(segSites):
+        if nDerA==nSampA and nDerB==nSampB:
             piT.append(-9)
         if nDerA==0 and nDerB==0:
             piT.append(-9)
         else:
-            tmp = nDerA[i] + nDerB[i]
-            tmp = (nTot - tmp) * tmp / (nTot*(nTot-1)/2.0) # "n ancesral" x "n derived" / C(2,k)
-            piT.append(tmp)
-    return(piT)
+            piTmp = nDerA[i] + nDerB[i]
+            piTmp = (nTot - piTmp) * piTmp / (nTot*(nTot-1)/2.0) # "n ancesral" x "n derived" / C(2,k)
+            piT.append(piTmp)
+    return piT
 
 
-def Fst(piA, piB, piT):
+def Fst(pi_A, pi_B, piT):
+    '''
     # returns Fst as: 1 - mean_pi_over_populations / pi_in_the_whole_alignment
+    '''
     if piT==0:
-        res = -9
+        result = -9
     else:
-        res = 1.0 - (piA+piB)/(2.0*piT)
-    return(res)
+        result = 1.0 - (pi_A+pi_B)/(2.0*piT)
+    return result
 
 
-def sites(freqA, freqB, segsites):
+def sites(FreqA, FreqB, segSites):
+    '''
     # test whether the SNP is a polymorphism specific to species A (sxA), species B (sxB), is found in both species (Ss) or differentialy fixed among species (Sf)
+    '''
     sxA, sxB, ss, sf, same = 0, 0, 0, 0, 0
     successive_ss = [0]
     previous_site = ""
-    for i in range(segsites):
-        if freqA[i] == 0:
-            if freqB[i] == 0:
+    for i in range(segSites):
+        if FreqA[i] == 0:
+            if FreqB[i] == 0:
                 same += 1
-            if freqB[i] == 1:
+            if FreqB[i] == 1:
                 sf += 1
-                if previous_site == "ss" or previous_site == "":
+                if previous_site in("ss",''):
                     successive_ss.append(0)
                 previous_site = "sf"
-            if freqB[i] < 1:
+            if FreqB[i] < 1:
                 sxB += 1
-                if previous_site == "ss" or previous_site == "":
+#                if previous_site == "ss" or previous_site == "":
+                if previous_site in("ss",''):
                     successive_ss.append(0)
                 previous_site = "sxB"
             continue
-        if freqA[i] == 1:
-            if freqB[i] == 1:
+        if FreqA[i] == 1:
+            if FreqB[i] == 1:
                 same += 1
-            if freqB[i] == 0:
+            if FreqB[i] == 0:
                 sf += 1
-                if previous_site == "ss" or previous_site == "":
+#                if previous_site == "ss" or previous_site == "":
+                if previous_site in("ss",''):
                     successive_ss.append(0)
                 previous_site = "sf"
-            if freqB[i] > 0:
+            if FreqB[i] > 0:
                 sxB += 1
-                if previous_site == "ss" or previous_site == "":
+#                if previous_site == "ss" or previous_site == "":
+                if previous_site in("ss",''):
                     successive_ss.append(0)
                 previous_site = "sxB"
             continue
+        if FreqB[i] == 0 or FreqB[i] == 1:
+            sxA += 1
+#            if previous_site == "ss" or previous_site == "":
+            if previous_site in("ss",''):
+                successive_ss.append(0)
+            previous_site = "sxA"
         else:
-            if freqB[i] == 0 or freqB[i] == 1:
-                sxA += 1
-                if previous_site == "ss" or previous_site == "":
-                    successive_ss.append(0)
-                previous_site = "sxA"
-            else:
-                ss += 1
-                if previous_site == "ss" or previous_site == "":
-                    successive_ss[len(successive_ss)-1] += 1
-                previous_site = "ss"
-            continue
-    res = {'sxA':sxA, 'sxB':sxB, 'sf':sf, 'ss':ss, 'same':same, 'successive_ss':max(successive_ss)}
-    return(res)
+            ss += 1
+#            if previous_site == "ss" or previous_site == "":
+            if previous_site in("ss",''):
+                successive_ss[len(successive_ss)-1] += 1
+            previous_site = "ss"
+        continue
+    result = {'sxA':sxA, 'sxB':sxB, 'sf':sf, 'ss':ss, 'same':same, 'successive_ss':max(successive_ss)}
+    return result
 
 
 def tajD(pi, theta, n, S, a1, a2):
+    '''
     # returns Tajima D
     # pi = pi for a locus
     # theta = theta for a locus
@@ -199,6 +218,7 @@ def tajD(pi, theta, n, S, a1, a2):
     # S = number of polymorphic positions
     # a1 = sum(1/i)
     # a2 = sum(1/i**2)
+    '''
     b1 = (n + 1.0) / (3*(n-1))
     b2 = 2.0 * (n**2 + n + 3) / (9*n*(n-1.0))
     c1 = b1 - 1.0/a1
@@ -210,38 +230,42 @@ def tajD(pi, theta, n, S, a1, a2):
         D = (pi - theta) / denom
     else:
         D = -9
-    return(D)
+    return D
 
 
-def compDiv(spA, spB, segsites):
-    # spA and spB are list of haplotypes sequenced from species A and from species B
-    div = [] # vector of divergence between A and B: length = number of pairwise comparisons. Contains the number of differences between individuals spA_i and spB_j
-    nPair = 0    
-    for i in spA:
-        for j in spB:
+def compDiv(sp_A, sp_B, segSites):
+    '''
+    # sp_A and sp_B are list of haplotypes sequenced from species A and from species B
+    '''
+    div = [] # vector of divergence between A and B: length = number of pairwise comparisons. Contains the number of differences between individuals sp_A_i and sp_B_j
+    nPair = 0
+    for i in sp_A:
+        for j in sp_B:
             nPair += 1
             div.append(0)
-            for k in range(segsites):
+            for k in range(segSites):
                 if i[k]!=j[k]:
                     div[nPair - 1] += 1
-    res = {}
-    res['div'] = cr_mean(div) # div = average of the raw divergence between individuals from A and those from B
-    res['minDiv'] = min(div) # minimum div among all pairwises between A and B
-    res['maxDiv'] = max(div)
-    if res['div'] > 0:
-        res['Gmin'] = res['minDiv']/res['div'] # Gmin = smallest divergence measured throughout all pairwise comp. / average div
-        res['Gmax'] = res['maxDiv']/res['div']
+    result = {}
+    result['div'] = cr_mean(div) # div = average of the raw divergence between individuals from A and those from B
+    result['minDiv'] = min(div) # minimum div among all pairwises between A and B
+    result['maxDiv'] = max(div)
+    if result['div'] > 0:
+        result['Gmin'] = result['minDiv']/result['div'] # Gmin = smallest divergence measured throughout all pairwise comp. / average div
+        result['Gmax'] = result['maxDiv']/result['div']
     else:
-        res['Gmin'] = -9
-        res['Gmax'] = -9
-    return(res)    
+        result['Gmin'] = -9
+        result['Gmax'] = -9
+    return result
 
 
 def nSs_nSf(ss, sf):
+    '''
     # returns the number of loci with ss and sf, with ss but no sf, etc ...
-    nLoci = len(ss)
+    '''
+    nLocii = len(ss)
     ss_sf, noSs_sf, ss_noSf, noSs_noSf = 0, 0, 0, 0
-    for i in range(nLoci):
+    for i in range(nLocii):
         if ss[i] == 0:
             if sf[i] == 0:
                 noSs_noSf += 1
@@ -252,42 +276,40 @@ def nSs_nSf(ss, sf):
                 ss_noSf += 1
             if sf[i] > 0:
                 ss_sf += 1
-    res = {'ss_sf': ss_sf, 'ss_noSf': ss_noSf, 'noSs_sf': noSs_sf, 'noSs_noSf': noSs_noSf}
-    return(res)
+    result = {'ss_sf': ss_sf, 'ss_noSf': ss_noSf, 'noSs_sf': noSs_sf, 'noSs_noSf': noSs_noSf}
+    return result
 
 
-# read information about loci from the bpfile 
-if os.path.isfile("bpfile") == False:
+# read information about loci from the bpfile
+if os.path.isfile(timeStamp + "/bpfile") is False:
     sys.exit("\n\t\033[1;31;40mERROR: bpfile was not found\n\033[0m\n")
 
-infile = open("bpfile", "r")
-
-
-tmp = infile.readline() # first empty line
-L = [ float(i) for i in infile.readline().strip().split("\t") ]
-# (((A, B), (C, D)), outgroup)
-nSamA = [ int(i) for i in infile.readline().strip().split("\t") ]
-nSamB = [ int(i) for i in infile.readline().strip().split("\t") ]
-nSamC = [ int(i) for i in infile.readline().strip().split("\t") ]
-nLoci = len(L) 
-infile.close()
+with open(timeStamp +"/bpfile", "r", encoding='utf-8') as infile:
+    tmp = infile.readline() # first empty line
+    L = [ float(i) for i in infile.readline().strip().split("\t") ]
+    # (((A, B), (C, D)), outgroup)
+    nSamA = [ int(i) for i in infile.readline().strip().split("\t") ]
+    nSamB = [ int(i) for i in infile.readline().strip().split("\t") ]
+    nSamC = [ int(i) for i in infile.readline().strip().split("\t") ]
+    nLoci = len(L)
+    infile.close()
 
 a1_spA, a1_spB, a2_spA, a2_spB= [], [], [], []
 a1_spC,  a2_spC = [], [] #a1_spD, a2_spD, [], []
 for nsam in nSamA:
-    a1_spA.append(sum([ 1.0/i for i in range(1, nsam) ]))
-    a2_spA.append(sum([ 1.0/(i**2) for i in range(1, nsam) ]))
+    a1_spA.append(sum( 1.0/i for i in range(1, nsam) ))
+    a2_spA.append(sum( 1.0/(i**2) for i in range(1, nsam) ))
 for nsam in nSamB:
-    a1_spB.append(sum([ 1.0/i for i in range(1, nsam) ]))
-    a2_spB.append(sum([ 1.0/(i**2) for i in range(1, nsam) ]))
+    a1_spB.append(sum( 1.0/i for i in range(1, nsam) ))
+    a2_spB.append(sum( 1.0/(i**2) for i in range(1, nsam) ))
 for nsam in nSamC:
-    a1_spC.append(sum([ 1.0/i for i in range(1, nsam) ]))
-    a2_spC.append(sum([ 1.0/(i**2) for i in range(1, nsam) ]))
+    a1_spC.append(sum( 1.0/i for i in range(1, nsam) ))
+    a2_spC.append(sum( 1.0/(i**2) for i in range(1, nsam) ))
 
 ## ms' output file
-outfile = open("ABCstat.txt", "w")
+outfile = open("ABCstat.txt", "w", encoding = 'utf-8')
 
-outfile_loci = open("ABCstat_loci.txt", "w")
+outfile_loci = open("ABCstat_loci.txt", "w", encoding = 'utf-8')
 # header
 res = "dataset\tbialsites_avg\tbialsites_std\t"
 
@@ -394,7 +416,7 @@ res += "FST_AC_avg\t"
 res += "FST_BC_avg\n"
 outfile_loci.write(res)
 
-test = 0 
+test = 0
 nSim_cnt = 0 # count the number of treated multilocus simulations
 nLoci_cnt = 0 # count the number of treated loci within a simulation
 
@@ -405,7 +427,7 @@ dataset = [] # vector containing the loci names
 for line in sys.stdin: # read the ms's output from the stdin
     line = line.strip()
     if '//' in line:
-            dataset.append(line.split('//')[1])
+        dataset.append(line.split('//')[1])
 
     if "segsites" in line:
         if nLoci_cnt == 0:
@@ -428,7 +450,7 @@ for line in sys.stdin: # read the ms's output from the stdin
             #D_AB_C, D_BA_C = [], []
             #fd_AB_C, fd_BA_C = [], []
             #fhom_AB_C, fhom_BA_C = [], []
-        
+
         nLoci_cnt += 1
         nSam_cnt = 0 # count the number of treated individuals within a locus
         test = 1
@@ -442,58 +464,58 @@ for line in sys.stdin: # read the ms's output from the stdin
             sfAB.append(0)
             sfAC.append(0)
             sfBC.append(0)
-            
+
             sxA.append(0)
             sxB.append(0)
             sxC.append(0)
-            
+
             ssAB.append(0)
             ssAC.append(0)
             ssBC.append(0)
-            
+
             #successive_ss.append(0)
             piA.append(0)
             piB.append(0)
             piC.append(0)
-            
+
             thetaA.append(0)
             thetaB.append(0)
             thetaC.append(0)
-            
+
             DtajA.append(-9)
             DtajB.append(-9)
             DtajC.append(-9)
-            
+
             divAB.append(0)
             divAC.append(0)
             divBC.append(0)
-            
+
             netdivAB.append(0)
             netdivAC.append(0)
             netdivBC.append(0)
-            
+
             minDivAB.append(0)
             minDivAC.append(0)
             minDivBC.append(0)
-            
+
             maxDivAB.append(0)
             maxDivAC.append(0)
             maxDivBC.append(0)
-            
+
             #GminAB.append(0)
             #GminAC.append(0)
             #GminBC.append(0)
-            
+
             FST_AB.append(-9)
             FST_AC.append(-9)
             FST_BC.append(-9)
-            
+
             #D_AB_C.append(0)
             #D_BA_C.append(0)
-            
+
             #fd_AB_C.append(0)
             #fd_BA_C.append(0)
-            
+
             #fhom_AB_C.append(0)
             #fhom_BA_C.append(0)
             #noSs_noSf += 1
@@ -502,11 +524,12 @@ for line in sys.stdin: # read the ms's output from the stdin
                 nSam_cnt += 1
                 if nSam_cnt <= nSamA[nLoci_cnt - 1]:
                     spA.append(line.strip())
-                if nSam_cnt > nSamA[nLoci_cnt - 1] and nSam_cnt <= (nSamA[nLoci_cnt - 1] + nSamB[nLoci_cnt - 1]):
+                #if nSam_cnt > nSamA[nLoci_cnt - 1] wnd nSam_cnt <= (nSamA[nLoci_cnt - 1] + nSamB[nLoci_cnt - 1]):
+                if  nSamA[nLoci_cnt - 1] < nSam_cnt <= (nSamA[nLoci_cnt - 1] + nSamB[nLoci_cnt - 1]):
                     spB.append(line.strip())
-                if nSam_cnt > (nSamA[nLoci_cnt - 1] + nSamB[nLoci_cnt - 1]) and nSam_cnt <= (nSamA[nLoci_cnt - 1] + nSamB[nLoci_cnt - 1] + nSamC[nLoci_cnt - 1]):
+                #if nSam_cnt > (nSamA[nLoci_cnt - 1] + nSamB[nLoci_cnt - 1]) and nSam_cnt <= (nSamA[nLoci_cnt - 1] + nSamB[nLoci_cnt - 1] + nSamC[nLoci_cnt - 1]):
                     spC.append(line.strip())
-                    
+
                 # end of the block of sequences -> start the calculations of various statistics
                 if nSam_cnt == (nSamA[nLoci_cnt - 1] + nSamB[nLoci_cnt - 1] + nSamC[nLoci_cnt - 1]):
                     #print("locus {0}".format(nLoci_cnt))
@@ -514,15 +537,15 @@ for line in sys.stdin: # read the ms's output from the stdin
                     tmpA = compFreq(spA, segsites)
                     freqA = tmpA['freq']
                     piA.append(tmpA['pi']/L[nLoci_cnt - 1])
-                    
+
                     tmpB = compFreq(spB, segsites)
                     freqB = tmpB['freq']
                     piB.append(tmpB['pi']/L[nLoci_cnt - 1])
-                    
+
                     tmpC = compFreq(spC, segsites)
                     freqC = tmpC['freq']
                     piC.append(tmpC['pi']/L[nLoci_cnt - 1])
-                    
+
                     ## Sx
                     tmpAB = compFreq(spA+spB, segsites)
                     freqAB = tmpAB['freq']
@@ -530,7 +553,7 @@ for line in sys.stdin: # read the ms's output from the stdin
                     freqAC = tmpAC['freq']
                     tmpBC = compFreq(spB+spC, segsites)
                     freqBC = tmpBC['freq']
-                    
+
                     # SxA
                     tmp_A_BC = sites(freqA, freqBC, segsites)
                     sxA.append(tmp_A_BC['sxA']/(1.0*L[nLoci_cnt - 1]))
@@ -540,24 +563,22 @@ for line in sys.stdin: # read the ms's output from the stdin
                     # SxC
                     tmp_C_AB = sites(freqC, freqAB, segsites)
                     sxC.append(tmp_C_AB['sxA']/(1.0*L[nLoci_cnt - 1]))
-                    
+
                     # AB
                     tmp_AB = sites(freqA, freqB, segsites) # determines the # of sxA, sxB, ss, sf
                     sfAB.append(tmp_AB['sf']/(1.0*L[nLoci_cnt - 1]))
-                    #sxA.append(tmp_AB['sxA']/(1.0*L[nLoci_cnt - 1]))
-                    #sxB.append(tmp_AB['sxB']/(1.0*L[nLoci_cnt - 1]))
                     ssAB.append(tmp_AB['ss']/(1.0*L[nLoci_cnt - 1]))
 
                     # AC
                     tmp_AC = sites(freqA, freqC, segsites) # determines the # of sxA, sxC, ss, sf
                     sfAC.append(tmp_AC['sf']/(1.0*L[nLoci_cnt - 1]))
                     ssAC.append(tmp_AC['ss']/(1.0*L[nLoci_cnt - 1]))
-                    
+
                     #BC                    # BC
                     tmp_BC = sites(freqB, freqC, segsites) # determines the # of sxB, sxC, ss, sf
                     sfBC.append(tmp_BC['sf']/(1.0*L[nLoci_cnt - 1]))
                     ssBC.append(tmp_BC['ss']/(1.0*L[nLoci_cnt - 1]))
-                    
+
                     #successive_ss.append(tmp['successive_ss'])
                     # test if loci has both ss, sf, or only one of two, etc ...
                     #if tmp['sf'] > 0:
@@ -570,7 +591,7 @@ for line in sys.stdin: # read the ms's output from the stdin
                     #        ss_noSf += 1
                     #    if tmp['ss'] == 0:
                     #        noSs_noSf += 1
-                    
+
                     # theta = sx + ss
 #                    thetaA_locus = (tmp['sxA']+tmp['ss'])/a1_spA[nLoci_cnt - 1]
 #                    thetaB_locus = (tmp['sxB']+tmp['ss'])/a1_spB[nLoci_cnt - 1]
@@ -580,7 +601,7 @@ for line in sys.stdin: # read the ms's output from the stdin
                     thetaA.append(thetaA_locus/L[nLoci_cnt - 1 ])
                     thetaB.append(thetaB_locus/L[nLoci_cnt - 1 ])
                     thetaC.append(thetaC_locus/L[nLoci_cnt - 1 ])
-                    
+
                     # Taj
 #                    DtajA.append(tajD(tmpA['pi'], thetaA_locus, nSamA[nLoci_cnt - 1], tmp['sxA']+tmp['ss'], a1_spA[nLoci_cnt-1], a2_spA[nLoci_cnt-1]))
 #                    DtajB.append(tajD(tmpB['pi'], thetaB_locus, nSamB[nLoci_cnt - 1], tmp['sxB']+tmp['ss'], a1_spB[nLoci_cnt-1], a2_spB[nLoci_cnt-1]))
@@ -589,8 +610,8 @@ for line in sys.stdin: # read the ms's output from the stdin
                     DtajA.append(tajD(tmpA['pi'], thetaA_locus, nSamA[nLoci_cnt - 1], tmpA['nSNPs'], a1_spA[nLoci_cnt-1], a2_spA[nLoci_cnt-1]))
                     DtajB.append(tajD(tmpB['pi'], thetaB_locus, nSamB[nLoci_cnt - 1], tmpB['nSNPs'], a1_spB[nLoci_cnt-1], a2_spB[nLoci_cnt-1]))
                     DtajC.append(tajD(tmpC['pi'], thetaC_locus, nSamC[nLoci_cnt - 1], tmpC['nSNPs'], a1_spC[nLoci_cnt-1], a2_spC[nLoci_cnt-1]))
-                    
-                    ## divergences AB, AC, BC                    
+
+                    ## divergences AB, AC, BC
                     # divAB
                     divAB_tmp = compDiv(spA, spB, segsites)
                     divAB.append(divAB_tmp['div']/L[nLoci_cnt - 1 ])
@@ -599,7 +620,7 @@ for line in sys.stdin: # read the ms's output from the stdin
                     maxDivAB.append(divAB_tmp['maxDiv']/L[nLoci_cnt - 1 ])
                     #GminAB.append(divAB_tmp['Gmin'])
                     #GmaxAB.append(divAB_tmp['Gmax'])
-                    
+
                     # divAC
                     divAC_tmp = compDiv(spA, spC, segsites)
                     divAC.append(divAC_tmp['div']/L[nLoci_cnt - 1 ])
@@ -608,7 +629,7 @@ for line in sys.stdin: # read the ms's output from the stdin
                     maxDivAC.append(divAC_tmp['maxDiv']/L[nLoci_cnt - 1 ])
                     #GminAC.append(divAC_tmp['Gmin'])
                     #GmaxAC.append(divAC_tmp['Gmax'])
-                    
+
                     # divBC
                     divBC_tmp = compDiv(spB, spC, segsites)
                     divBC.append(divBC_tmp['div']/L[nLoci_cnt - 1 ])
@@ -617,18 +638,18 @@ for line in sys.stdin: # read the ms's output from the stdin
                     maxDivBC.append(divBC_tmp['maxDiv']/L[nLoci_cnt - 1 ])
                     #GminBC.append(divBC_tmp['Gmin'])
                     #GmaxBC.append(divBC_tmp['Gmax'])
-                    
+
                     # Fst
                     # vector of piT over segsites
                     piT_AB = piTot(tmpA['nDer'], tmpB['nDer'], nSamA[nLoci_cnt - 1], nSamB[nLoci_cnt - 1], segsites)
                     piT_AC = piTot(tmpA['nDer'], tmpC['nDer'], nSamA[nLoci_cnt - 1], nSamC[nLoci_cnt - 1], segsites)
                     piT_BC = piTot(tmpB['nDer'], tmpC['nDer'], nSamB[nLoci_cnt - 1], nSamC[nLoci_cnt - 1], segsites)
-                    
+
                     # mean Fst
                     FST_AB.append(Fst(cr_sum(tmpA['pi_SNPs']), cr_sum(tmpB['pi_SNPs']), cr_sum(piT_AB)))
                     FST_AC.append(Fst(cr_sum(tmpA['pi_SNPs']), cr_sum(tmpC['pi_SNPs']), cr_sum(piT_AC)))
                     FST_BC.append(Fst(cr_sum(tmpB['pi_SNPs']), cr_sum(tmpC['pi_SNPs']), cr_sum(piT_BC)))
-                    
+
                     # ABBA_BABA
                     #ABBA_BABA_res = ABBA_BABA(spA, spB, spC, spD)
                     #D_AB_C.append(ABBA_BABA_res['D_AB_C'])
@@ -648,26 +669,26 @@ for line in sys.stdin: # read the ms's output from the stdin
                     #fd_CD_B.append(ABBA_BABA_res['fd_CD_B'])
                     #fd_DC_A.append(ABBA_BABA_res['fd_DC_A'])
                     #fd_DC_B.append(ABBA_BABA_res['fd_DC_B'])
-                    
-                        
+
+
                 #    ABBA_BABA_AB_C = ABBA_BABA_v2(tmpA['freq'], tmpB['freq'], tmpC['freq'])
                 #    ABBA_BABA_BA_C = ABBA_BABA_v2(tmpB['freq'], tmpA['freq'], tmpC['freq'])
-                    
+
                 #    D_AB_C.append(ABBA_BABA_AB_C['D'])
                 #    D_BA_C.append(ABBA_BABA_BA_C['D'])
-                    
+
                 #    fd_AB_C.append(ABBA_BABA_AB_C['fd'])
                 #    fd_BA_C.append(ABBA_BABA_BA_C['fd'])
-                    
+
                 #    fhom_AB_C.append(ABBA_BABA_AB_C['fhom'])
                 #    fhom_BA_C.append(ABBA_BABA_BA_C['fhom'])
-                    
+
     # compute average and std over of statistics over loci
     if nLoci_cnt != 0 and len(sxA) == nLoci:
         test = 0
         nSim_cnt += 1
         nLoci_cnt = 0
-        
+
         # statistics
         bialsites_avg = cr_mean(bialsites)
         bialsites_std = cr_std(bialsites, bialsites_avg)
@@ -677,198 +698,184 @@ for line in sys.stdin: # read the ms's output from the stdin
         sfAC_std = cr_std(sfAC, sfAC_avg)
         sfBC_avg = cr_mean(sfBC)
         sfBC_std = cr_std(sfBC, sfBC_avg)
-        
+
         sxA_avg = cr_mean(sxA)
         sxA_std = cr_std(sxA, sxA_avg)
         sxB_avg = cr_mean(sxB)
         sxB_std = cr_std(sxB, sxB_avg)
         sxC_avg = cr_mean(sxC)
         sxC_std = cr_std(sxC, sxC_avg)
-        
+
         ssAB_avg = cr_mean(ssAB)
         ssAB_std = cr_std(ssAB, ssAB_avg)
         ssAC_avg = cr_mean(ssAC)
         ssAC_std = cr_std(ssAC, ssAC_avg)
         ssBC_avg = cr_mean(ssBC)
         ssBC_std = cr_std(ssBC, ssBC_avg)
-        
+
         #successive_ss_avg = cr_mean(successive_ss)
         #successive_ss_std = cr_std(successive_ss, successive_ss_avg)
-        
+
         piA_avg = cr_mean(piA)
         piA_std = cr_std(piA, piA_avg)
         piB_avg = cr_mean(piB)
         piB_std = cr_std(piB, piB_avg)
         piC_avg = cr_mean(piC)
         piC_std = cr_std(piC, piC_avg)
-        
+
         pearson_r_pi_AB = cr_pearsonR(piA, piB)
         pearson_r_pi_AC = cr_pearsonR(piA, piC)
         pearson_r_pi_BC = cr_pearsonR(piB, piC)
-        
+
         thetaA_avg = cr_mean(thetaA)
         thetaA_std = cr_std(thetaA, thetaA_avg)
         thetaB_avg = cr_mean(thetaB)
         thetaB_std = cr_std(thetaB, thetaB_avg)
         thetaC_avg = cr_mean(thetaC)
         thetaC_std = cr_std(thetaC, thetaC_avg)
-        
+
         pearson_r_theta_AB = cr_pearsonR(thetaA, thetaB)
         pearson_r_theta_AC = cr_pearsonR(thetaA, thetaC)
         pearson_r_theta_BC = cr_pearsonR(thetaB, thetaC)
-        
+
         DtajA_avg = cr_mean(DtajA)
         DtajA_std = cr_std(DtajA, DtajA_avg)
         DtajB_avg = cr_mean(DtajB)
         DtajB_std = cr_std(DtajB, DtajB_avg)
         DtajC_avg = cr_mean(DtajC)
         DtajC_std = cr_std(DtajC, DtajC_avg)
-        
+
         divAB_avg = cr_mean(divAB)
         divAB_std = cr_std(divAB, divAB_avg)
         divAC_avg = cr_mean(divAC)
         divAC_std = cr_std(divAC, divAC_avg)
         divBC_avg = cr_mean(divBC)
         divBC_std = cr_std(divBC, divBC_avg)
-        
+
         netdivAB_avg = cr_mean(netdivAB)
         netdivAB_std = cr_std(netdivAB, netdivAB_avg)
         netdivAC_avg = cr_mean(netdivAC)
         netdivAC_std = cr_std(netdivAC, netdivAC_avg)
         netdivBC_avg = cr_mean(netdivBC)
         netdivBC_std = cr_std(netdivBC, netdivBC_avg)
-        
+
         minDivAB_avg = cr_mean(minDivAB)
         minDivAB_std = cr_std(minDivAB, minDivAB_avg)
         minDivAC_avg = cr_mean(minDivAC)
         minDivAC_std = cr_std(minDivAC, minDivAC_avg)
         minDivBC_avg = cr_mean(minDivBC)
         minDivBC_std = cr_std(minDivBC, minDivBC_avg)
-        
+
         maxDivAB_avg = cr_mean(maxDivAB)
         maxDivAB_std = cr_std(maxDivAB, maxDivAB_avg)
         maxDivAC_avg = cr_mean(maxDivAC)
         maxDivAC_std = cr_std(maxDivAC, maxDivAC_avg)
         maxDivBC_avg = cr_mean(maxDivBC)
         maxDivBC_std = cr_std(maxDivBC, maxDivBC_avg)
-        
+
         #GminAB_avg = cr_mean(GminAB)
         #GminAB_std = cr_std(GminAB, GminAB_avg)
         #GminAC_avg = cr_mean(GminAC)
         #GminAC_std = cr_std(GminAC, GminAC_avg)
         #GminBC_avg = cr_mean(GminBC)
         #GminBC_std = cr_std(GminBC, GminBC_avg)
-        
+
         #GmaxAB_avg = cr_mean(GmaxAB)
         #GmaxAB_std = cr_std(GmaxAB, GmaxAB_avg)
         #GmaxAC_avg = cr_mean(GmaxAC)
         #GmaxAC_std = cr_std(GmaxAC, GmaxAC_avg)
         #GmaxBC_avg = cr_mean(GmaxBC)
         #GmaxBC_std = cr_std(GmaxBC, GmaxBC_avg)
-        
+
         FST_AB_avg = cr_mean(FST_AB)
         FST_AB_std = cr_std(FST_AB, FST_AB_avg)
         FST_AC_avg = cr_mean(FST_AC)
         FST_AC_std = cr_std(FST_AC, FST_AC_avg)
         FST_BC_avg = cr_mean(FST_BC)
         FST_BC_std = cr_std(FST_BC, FST_BC_avg)
-        
+
         #D_AB_C_avg = cr_mean(D_AB_C)
         #D_AB_C_std = cr_std(D_AB_C, D_AB_C_avg)
         #D_BA_C_avg = cr_mean(D_BA_C)
         #D_BA_C_std = cr_std(D_BA_C, D_BA_C_avg)
-        
+
         #fd_AB_C_avg = cr_mean(fd_AB_C)
         #fd_AB_C_std = cr_std(fd_AB_C, fd_AB_C_avg)
         #fd_BA_C_avg = cr_mean(fd_BA_C)
         #fd_BA_C_std = cr_std(fd_BA_C, fd_BA_C_avg)
-        
+
         #fhom_AB_C_avg = cr_mean(fhom_AB_C)
         #fhom_AB_C_std = cr_std(fhom_AB_C, fhom_AB_C_avg)
         #fhom_BA_C_avg = cr_mean(fhom_BA_C)
         #fhom_BA_C_std = cr_std(fhom_BA_C, fhom_BA_C_avg)
         #pearson_r_div_netDiv = cr_pearsonR(divAB, netdivAB)
         #pearson_r_div_FST = cr_pearsonR(divAB, FST)
+
         #pearson_r_netDiv_FST = cr_pearsonR(netdivAB, FST)
-        
+
         #print("dataset {0}: {1} loci".format(nSim_cnt-1, len(ss)))
         res = ""
-        res += "{0}\t{1:.5f}\t{2:.5f}\t".format(nSim_cnt-1, bialsites_avg, bialsites_std)
-        res += "{0:.5f}\t{1:.5f}\t".format(sfAB_avg, sfAB_std)
-        res += "{0:.5f}\t{1:.5f}\t".format(sfAC_avg, sfAC_std)
-        res += "{0:.5f}\t{1:.5f}\t".format(sfBC_avg, sfBC_std)
-        
-        res += "{0:.5f}\t{1:.5f}\t".format(sxA_avg, sxA_std)
-        res += "{0:.5f}\t{1:.5f}\t".format(sxB_avg, sxB_std)
-        res += "{0:.5f}\t{1:.5f}\t".format(sxC_avg, sxC_std)
-        
-        res += "{0:.5f}\t{1:.5f}\t".format(ssAB_avg, ssAB_std)
-        res += "{0:.5f}\t{1:.5f}\t".format(ssAC_avg, ssAC_std)
-        res += "{0:.5f}\t{1:.5f}\t".format(ssBC_avg, ssBC_std)
-        #res += "{0:.5f}\t{1:.5f}\t".format(successive_ss_avg, successive_ss_std)
+        res += f"{nSim_cnt-1}\t{bialsites_avg}\t{bialsites_std}\t"
+        res += f"{sfAB_avg:.5f}\t{sfAB_std:.5f}\t"
+        res += f"{sfAC_avg:.5f}\t{sfAC_std:.5f}\t"
+        res += f"{sfBC_avg:.5f}\t{sfBC_std:.5f}\t"
+        res += f"{sxA_avg:.5f}\t{sxA_std:.5f}\t"
+        res += f"{sxB_avg:.5f}\t{sxB_std:.5f}\t"
+        res += f"{sxC_avg:.5f}\t{sxC_std:.5f}\t"
+        res += f"{ssAB_avg:.5f}\t{ssAB_std:.5f}\t"
+        res += f"{ssAC_avg:.5f}\t{ssAC_std:.5f}\t"
+        res += f"{ssBC_avg:.5f}\t{ssBC_std:.5f}\t"
+        #res += f"{successive_ss_avg:.5f}\t{successive_ss_std:.5f}\t"
+        res += f"{piA_avg:.5f}\t{piA_std:.5f}\t"
+        res += f"{piB_avg:.5f}\t{piB_std:.5f}\t"
+        res += f"{piC_avg:.5f}\t{piC_std:.5f}\t"
+        res += f"{pearson_r_pi_AB:.5f}\t"
+        res += f"{pearson_r_pi_AC:.5f}\t"
+        res += f"{pearson_r_pi_BC:.5f}\t"
+        res += f"{thetaA_avg:.5f}\t{thetaA_std:.5f}\t"
+        res += f"{thetaB_avg:.5f}\t{thetaB_std:.5f}\t"
+        res += f"{thetaC_avg:.5f}\t{thetaC_std:.5f}\t"
+        res += f"{pearson_r_theta_AB:.5f}\t"
+        res += f"{pearson_r_theta_AC:.5f}\t"
+        res += f"{pearson_r_theta_BC:.5f}\t"
+        res += f"{DtajA_avg:.5f}\t{DtajA_std:.5f}\t"
+        res += f"{DtajB_avg:.5f}\t{DtajB_std:.5f}\t"
+        res += f"{DtajC_avg:.5f}\t{DtajC_std:.5f}\t"
+        res += f"{divAB_avg:.5f}\t{divAB_std:.5f}\t"
+        res += f"{divAC_avg:.5f}\t{divAC_std:.5f}\t"
+        res += f"{divBC_avg:.5f}\t{divBC_std:.5f}\t"
+        res += f"{netdivAB_avg:.5f}\t{netdivAB_std:.5f}\t"
+        res += f"{netdivAC_avg:.5f}\t{netdivAC_std:.5f}\t"
+        res += f"{netdivBC_avg:.5f}\t{netdivBC_std:.5f}\t"
+        res += f"{minDivAB_avg:.5f}\t{minDivAB_std:.5f}\t"
+        res += f"{minDivAC_avg:.5f}\t{minDivAC_std:.5f}\t"
+        res += f"{minDivBC_avg:.5f}\t{minDivBC_std:.5f}\t"
+        res += f"{maxDivAB_avg:.5f}\t{maxDivAB_std:.5f}\t"
+        res += f"{maxDivAC_avg:.5f}\t{maxDivAC_std:.5f}\t"
+        res += f"{maxDivBC_avg:.5f}\t{maxDivBC_std:.5f}\t"
+        #res += f"{GminAB_avg:.5f}\t{GminAB_std:.5f}\t"
+        #res += f"{GminAC_avg:.5f}\t{GminAC_std:.5f}\t"
+        #res += f"{GminBC_avg:.5f}\t{GminBC_std:.5f}\t"
+        #res += f"{GmaxAB_avg:.5f}\t{GmaxAB_std:.5f}\t"
+        #res += f"{GmaxAC_avg:.5f}\t{GmaxAC_std:.5f}\t"
+        #res += f"{GmaxBC_avg:.5f}\t{GmaxBC_std:.5f}\t"
+        res += f"{FST_AB_avg:.5f}\t{FST_AB_std:.5f}\t"
+        res += f"{FST_AC_avg:.5f}\t{FST_AC_std:.5f}\t"
+        res += f"{FST_BC_avg:.5f}\t{FST_BC_std:.5f}\t"
+        #res += f"{D_AB_C_avg:.5f}\t{D_AB_C_std:.5f}\t"
+        #res += f"{D_AB_C.count(-1):.5f}\t{D_AB_C.count(1):.5f}\t"
+        #res += f"{fd_AB_C_avg:.5f}\t{fd_AB_C_std:.5f}\t"
+        #res += f"{fhom_AB_C_avg:.5f}\t{fhom_AB_C_std:.5f}\t"
+        #res += f"{D_BA_C_avg:.5f}\t{D_BA_C_std:.5f}\t"
+        #res += f"{D_BA_C.count(-1):.5f}\t{D_BA_C.count(1):.5f}\t"
+        #res += f"{fd_BA_C_avg:.5f}\t{fd_BA_C_std:.5f}\t"
+        #res += f"{fhom_BA_C_avg:.5f}\t{fhom_BA_C_std:.5f}\t"
 
-        res += "{0:.5f}\t{1:.5f}\t".format(piA_avg, piA_std)
-        res += "{0:.5f}\t{1:.5f}\t".format(piB_avg, piB_std)
-        res += "{0:.5f}\t{1:.5f}\t".format(piC_avg, piC_std)
-        
-        res += "{0:.5f}\t".format(pearson_r_pi_AB)
-        res += "{0:.5f}\t".format(pearson_r_pi_AC)
-        res += "{0:.5f}\t".format(pearson_r_pi_BC)
-        
-        res += "{0:.5f}\t{1:.5f}\t".format(thetaA_avg, thetaA_std)
-        res += "{0:.5f}\t{1:.5f}\t".format(thetaB_avg, thetaB_std)
-        res += "{0:.5f}\t{1:.5f}\t".format(thetaC_avg, thetaC_std)
-        
-        res += "{0:.5f}\t".format(pearson_r_theta_AB)
-        res += "{0:.5f}\t".format(pearson_r_theta_AC)
-        res += "{0:.5f}\t".format(pearson_r_theta_BC)
-        
-        res += "{0:.5f}\t{1:.5f}\t".format(DtajA_avg, DtajA_std)
-        res += "{0:.5f}\t{1:.5f}\t".format(DtajB_avg, DtajB_std)
-        res += "{0:.5f}\t{1:.5f}\t".format(DtajC_avg, DtajC_std)
-        
-        res += "{0:.5f}\t{1:.5f}\t".format(divAB_avg, divAB_std)
-        res += "{0:.5f}\t{1:.5f}\t".format(divAC_avg, divAC_std)
-        res += "{0:.5f}\t{1:.5f}\t".format(divBC_avg, divBC_std)
-        
-        res += "{0:.5f}\t{1:.5f}\t".format(netdivAB_avg, netdivAB_std)
-        res += "{0:.5f}\t{1:.5f}\t".format(netdivAC_avg, netdivAC_std)
-        res += "{0:.5f}\t{1:.5f}\t".format(netdivBC_avg, netdivBC_std)
-        
-        res += "{0:.5f}\t{1:.5f}\t".format(minDivAB_avg, minDivAB_std)
-        res += "{0:.5f}\t{1:.5f}\t".format(minDivAC_avg, minDivAC_std)
-        res += "{0:.5f}\t{1:.5f}\t".format(minDivBC_avg, minDivBC_std)
-        
-        res += "{0:.5f}\t{1:.5f}\t".format(maxDivAB_avg, maxDivAB_std)
-        res += "{0:.5f}\t{1:.5f}\t".format(maxDivAC_avg, maxDivAC_std)
-        res += "{0:.5f}\t{1:.5f}\t".format(maxDivBC_avg, maxDivBC_std)
-        
-        #res += "{0:.5f}\t{1:.5f}\t".format(GminAB_avg, GminAB_std)
-        #res += "{0:.5f}\t{1:.5f}\t".format(GminAC_avg, GminAC_std)
-        #res += "{0:.5f}\t{1:.5f}\t".format(GminBC_avg, GminBC_std)
-        
-        #res += "{0:.5f}\t{1:.5f}\t".format(GmaxAB_avg, GmaxAB_std)
-        #res += "{0:.5f}\t{1:.5f}\t".format(GmaxAC_avg, GmaxAC_std)
-        #res += "{0:.5f}\t{1:.5f}\t".format(GmaxBC_avg, GmaxBC_std)
-        
-        res += "{0:.5f}\t{1:.5f}\t".format(FST_AB_avg, FST_AB_std)
-        res += "{0:.5f}\t{1:.5f}\t".format(FST_AC_avg, FST_AC_std)
-        res += "{0:.5f}\t{1:.5f}\t".format(FST_BC_avg, FST_BC_std)
-        
-        #res += "{0:.5f}\t{1:.5f}\t".format(D_AB_C_avg, D_AB_C_std)
-        #res += "{0:.5f}\t{1:.5f}\t".format(D_AB_C.count(-1), D_AB_C.count(1))
-        #res += "{0:.5f}\t{1:.5f}\t".format(fd_AB_C_avg, fd_AB_C_std)
-        #res += "{0:.5f}\t{1:.5f}\t".format(fhom_AB_C_avg, fhom_AB_C_std)
-        #res += "{0:.5f}\t{1:.5f}\t".format(D_BA_C_avg, D_BA_C_std)
-        #res += "{0:.5f}\t{1:.5f}\t".format(D_BA_C.count(-1), D_BA_C.count(1))
-        #res += "{0:.5f}\t{1:.5f}\t".format(fd_BA_C_avg, fd_BA_C_std)
-        #res += "{0:.5f}\t{1:.5f}\t".format(fhom_BA_C_avg, fhom_BA_C_std)
-        
-        #res += "{0:.5f}\t".format(pearson_r_div_netDiv)
-        #res += "{0:.5f}\t".format(pearson_r_div_FST)
-        #res += "{0:.5f}\t".format(pearson_r_netDiv_FST)
-        #res += "{0:.5f}\t{1:.5f}\t{2:.5f}\t{3:.5f}".format(ss_sf, ss_noSf, noSs_sf, noSs_noSf) # total number of ss_sf, ss_noSf and noSs_sf noSs_noSf loci
-        #res += "{0:.5f}\t{1:.5f}\t{2:.5f}\t{3:.5f}".format(ss_sf/(1.0*nLoci), ss_noSf/(1.0*nLoci), noSs_sf/(1.0*nLoci), noSs_noSf/(1.0*nLoci)) # proportion of ss_sf, ss_noSf, etc ... loci
+        #res += "{0:.5f:.5f}\t".format(pearson_r_div_netDiv:.5f}\t"
+        #res += "{0:.5f:.5f}\t".format(pearson_r_div_FST:.5f}\t"
+        #res += "{0:.5f:.5f}\t".format(pearson_r_netDiv_FST:.5f}\t"
+        #res += "{0:.5f}\t{1:.5f}\t{2:.5f}\t{3:.5f}\t".format(ss_sf}\t{ss_noSf, noSs_sf, noSs_noSf) # total number of ss_sf, ss_noSf and noSs_sf noSs_noSf loci
+        #res += "{0:.5f}\t{1:.5f}\t{2:.5f}\t{3:.5f}\t".format(ss_sf/(1.0*nLoci)}\t{ss_noSf/(1.0*nLoci), noSs_sf/(1.0*nLoci), noSs_noSf/(1.0*nLoci)) # proportion of ss_sf, ss_noSf, etc ... loci
         res += "\n"
         outfile.write(res)
 
@@ -914,46 +921,45 @@ for line in sys.stdin: # read the ms's output from the stdin
             FST_AB_avg = FST_AB[locus_tmp]
             FST_AC_avg = FST_AC[locus_tmp]
             FST_BC_avg = FST_BC[locus_tmp]
-            
+
             #print("dataset {0}: {1} loci".format(nSim_cnt-1, len(ss)))
             res = ""
-            res += "{0}\t{1:.5f}\t".format(dataset[locus_tmp], bialsites_avg)
-            res += "{0:.5f}\t".format(sfAB_avg)
-            res += "{0:.5f}\t".format(sfAC_avg)
-            res += "{0:.5f}\t".format(sfBC_avg)
-            res += "{0:.5f}\t".format(sxA_avg)
-            res += "{0:.5f}\t".format(sxB_avg)
-            res += "{0:.5f}\t".format(sxC_avg)
-            res += "{0:.5f}\t".format(ssAB_avg)
-            res += "{0:.5f}\t".format(ssAC_avg)
-            res += "{0:.5f}\t".format(ssBC_avg)
-            res += "{0:.5f}\t".format(piA_avg)
-            res += "{0:.5f}\t".format(piB_avg)
-            res += "{0:.5f}\t".format(piC_avg)
-            res += "{0:.5f}\t".format(thetaA_avg)
-            res += "{0:.5f}\t".format(thetaB_avg)
-            res += "{0:.5f}\t".format(thetaC_avg)
-            res += "{0:.5f}\t".format(DtajA_avg)
-            res += "{0:.5f}\t".format(DtajB_avg)
-            res += "{0:.5f}\t".format(DtajC_avg)
-            res += "{0:.5f}\t".format(divAB_avg)
-            res += "{0:.5f}\t".format(divAB_avg)
-            res += "{0:.5f}\t".format(divAB_avg)
-            res += "{0:.5f}\t".format(netdivAB_avg)
-            res += "{0:.5f}\t".format(netdivAC_avg)
-            res += "{0:.5f}\t".format(netdivBC_avg)
-            res += "{0:.5f}\t".format(minDivAB_avg)
-            res += "{0:.5f}\t".format(minDivAC_avg)
-            res += "{0:.5f}\t".format(minDivBC_avg)
-            res += "{0:.5f}\t".format(maxDivAB_avg)
-            res += "{0:.5f}\t".format(maxDivAC_avg)
-            res += "{0:.5f}\t".format(maxDivBC_avg)
-            res += "{0:.5f}\t".format(FST_AB_avg)
-            res += "{0:.5f}\t".format(FST_AC_avg)
-            res += "{0:.5f}\t".format(FST_BC_avg)
+            res += f"{dataset[locus_tmp]}\t{bialsites_avg}\t"
+            res += f"{sfAB_avg:.5f}\t"
+            res += f"{sfAC_avg:.5f}\t"
+            res += f"{sfBC_avg:.5f}\t"
+            res += f"{sxA_avg:.5f}\t"
+            res += f"{sxB_avg:.5f}\t"
+            res += f"{sxC_avg:.5f}\t"
+            res += f"{ssAB_avg:.5f}\t"
+            res += f"{ssAC_avg:.5f}\t"
+            res += f"{ssBC_avg:.5f}\t"
+            res += f"{piA_avg:.5f}\t"
+            res += f"{piB_avg:.5f}\t"
+            res += f"{piC_avg:.5f}\t"
+            res += f"{thetaA_avg:.5f}\t"
+            res += f"{thetaB_avg:.5f}\t"
+            res += f"{thetaC_avg:.5f}\t"
+            res += f"{DtajA_avg:.5f}\t"
+            res += f"{DtajB_avg:.5f}\t"
+            res += f"{DtajC_avg:.5f}\t"
+            res += f"{divAB_avg:.5f}\t"
+            res += f"{divAB_avg:.5f}\t"
+            res += f"{divAB_avg:.5f}\t"
+            res += f"{netdivAB_avg:.5f}\t"
+            res += f"{netdivAC_avg:.5f}\t"
+            res += f"{netdivBC_avg:.5f}\t"
+            res += f"{minDivAB_avg:.5f}\t"
+            res += f"{minDivAC_avg:.5f}\t"
+            res += f"{minDivBC_avg:.5f}\t"
+            res += f"{maxDivAB_avg:.5f}\t"
+            res += f"{maxDivAC_avg:.5f}\t"
+            res += f"{maxDivBC_avg:.5f}\t"
+            res += f"{FST_AB_avg:.5f}\t"
+            res += f"{FST_AC_avg:.5f}\t"
+            res += f"{FST_BC_avg:.5f}\t"
             res += "\n"
             outfile_loci.write(res)
-
 
 infile.close()
 outfile.close()

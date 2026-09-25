@@ -17,7 +17,6 @@ set -o nounset                              # Treat unset variables as an error
 #===============================================================================
 # Global variables:
 source config.sh
-binpath="$binpath"              #imported from config3pop.sh 
 timeStamp="01_results"          #imported from config3pop.sh
 
 #===============================================================================
@@ -68,11 +67,17 @@ else #assumes SLURM cluster:
 fi
 echo " "
 mkdir "$timeStamp" 2>/dev/null
-if [ $nspecies == 3 ] ; then cp config3pop.yaml "$timeStamp" ; fi
-if [ $nspecies == 4 ] ; then cp config4pop.yaml "$timeStamp" ; fi
+if [ $nspecies == 3 ] ; then  
+	sed 's/=/: /' config.sh |sed 's/ #.*$//' > config3pop.yaml 
+	cp config3pop.yaml "$timeStamp" ; 
+fi
+if [ $nspecies == 4 ] ; then 
+	sed 's/=/: /' config.sh |sed 's/ #.*$//' > config4pop.yaml
+	config4pop.yaml "$timeStamp" ; 
+fi
+cp config.sh "$timeStamp" 
 
-cp config.sh bpfile "$timeStamp" 
-
+echo "here"
 #create help file here??
 #Help
 #===============================================================================
@@ -96,38 +101,42 @@ createfile=$(sbatch $submit_fa2bp |awk '{print $4}' ) #other parameter will be s
 fi
 if [[ "${SLURM}" = "NO" ]] ; then
 #use parameter from config file
-if [ $nspecies == 3 ] ; then 
-fasta2ABC_3pops.py "$infile" \
-                    "$timeStamp"_$len"_"$miss" \
-                    "$nameA" \
-                    "$nameB" \
-                    "$nameC" \
-                    "$region" \
-                    "$Lmin" \
-                    "$max_N_tolerated" \
-                    "$nMin" \
-                    $Nref" \
-                    "$mu" \
-                    "$rho_over_theta" \
-                    "$binpath"
+    if [ "$nspecies" == 3 ] ; then 
+        ${binpath}/01_fasta2ABC_3pops.py "$infile" \
+            "$timeStamp" \
+            "$nameA" \
+            "$nameB" \
+            "$nameC" \
+	    "$outgroup" \
+            "$region" \
+            "$Lmin" \
+            "$max_N_tolerated" \
+            "$nMin" \
+            "$Nref" \
+            "$mu" \
+            "$rho_over_theta" \
+            "$binpath"
 
+     fi
+     if [ "$nspecies" == 4 ] ; then
+         ${binpath}/01_fasta2ABC_4pops.py "$infile" \
+            "$timeStamp" \
+            "$nameA" \
+            "$nameB" \
+            "$nameC" \
+            "$nameD" \
+	    "$outgroup" \
+            "$region" \
+            "$Lmin" \
+            "$max_N_tolerated" \
+            "$nMin" \
+            "$Nref" \
+            "$mu" \
+            "$rho_over_theta" \
+            "$binpath"
+    fi
 fi
-if [ $nspecies == 4 ] ; then
-fasta2ABC_3pops.py "$infile" \
-                    "$timeStamp"_$len"_"$miss" \
-                    "$nameA" \
-                    "$nameB" \
-                    "$nameC" \
-                    "$nameD" \
-                    "$region" \
-                    "$Lmin" \
-                    "$max_N_tolerated" \
-                    "$nMin" \
-                    $Nref" \
-                    "$mu" \
-                    "$rho_over_theta" \
-                    "$binpath"
-fi
+exit
 #===============================================================================
 if [[ "${SLURM}" = "NO" ]] ; then
 #run the short way:
@@ -142,6 +151,7 @@ if [[ "${SLURM}" = "NO" ]] ; then
 #	                    printf "error "$topo"_"$b"_"$model"_"$NeType"_"$migType" failed\ncheck your setting/data/cluster\n"
 #                        exit   1
 #	                fi 
+#		    #then add check to verify the existence of ABCstat.txt.gz
 #               done
 #           done
 #       done
@@ -964,9 +974,9 @@ else
             |awk -v var="$i" -v N=$target '{print var"\t"$0"\t"$1 /N}' \
             |awk '{if ($3=="1") {print $0"\tvalid"} else {print $0"\tnot_valid" }}'; 
         done   >> check.files
-        test=$(grep -c "not_valid" check.files )
+        #test=$(grep -c "not_valid" check.files )
     awk '$4=="not_valid" {print $1}' check.files > model.to.run
-    if [ "$test" -gt 0 ] ; 
+    if [ -s "model.to.run" ] ; 
     then 
         echo "error some models are incomplete please check the check.files " ; 
         awk '$4=="not_valid" {print $1}' check.files > model.to.run
@@ -979,9 +989,10 @@ else
         cp rerun ../../
         cd ../../
         bash rerun
-        else 
-        echo "good" ; 
-        fi
+     else 
+        echo "all models have the good number of repetition" ;
+	cd ../../
+      fi
     "$submit_modelCompR" "$ncores" "$ntrees" 
 fi
 #===============================================================================
