@@ -68,12 +68,12 @@ fi
 echo " "
 mkdir "$timeStamp" 2>/dev/null
 if [ $nspecies == 3 ] ; then  
-	sed 's/=/: /' config.sh |sed 's/ #.*$//' > config3pop.yaml 
-	cp config3pop.yaml "$timeStamp" ; 
+    sed 's/=/: /' config.sh |sed 's/ #.*$//' > config3pop.yaml 
+    cp config3pop.yaml "$timeStamp" ; 
 fi
 if [ $nspecies == 4 ] ; then 
-	sed 's/=/: /' config.sh |sed 's/ #.*$//' > config4pop.yaml
-	config4pop.yaml "$timeStamp" ; 
+    sed 's/=/: /' config.sh |sed 's/ #.*$//' > config4pop.yaml
+    cp config4pop.yaml "$timeStamp" ; 
 fi
 cp config.sh "$timeStamp" 
 
@@ -97,66 +97,49 @@ trap 'failure ${LINENO} "$BASH_COMMAND"' ERR
 #===============================================================================
 #step 0 - fasta2bpfile and stats
 if [[ "${SLURM}" = "YES" ]] ; then
-createfile=$(sbatch $submit_fa2bp |awk '{print $4}' ) #other parameter will be source from config file  
+    createInput=$(sbatch $submit_fa2bp |awk '{print $4}' ) #other parameter will be source from config file  
 fi
 if [[ "${SLURM}" = "NO" ]] ; then
-#use parameter from config file
-    if [ "$nspecies" == 3 ] ; then 
-        ${binpath}/01_fasta2ABC_3pops.py "$infile" \
-            "$timeStamp" \
-            "$nameA" \
-            "$nameB" \
-            "$nameC" \
-	    "$outgroup" \
-            "$region" \
-            "$Lmin" \
-            "$max_N_tolerated" \
-            "$nMin" \
-            "$Nref" \
-            "$mu" \
-            "$rho_over_theta" \
-            "$binpath"
-
-     fi
-     if [ "$nspecies" == 4 ] ; then
-         ${binpath}/01_fasta2ABC_4pops.py "$infile" \
-            "$timeStamp" \
-            "$nameA" \
-            "$nameB" \
-            "$nameC" \
-            "$nameD" \
-	    "$outgroup" \
-            "$region" \
-            "$Lmin" \
-            "$max_N_tolerated" \
-            "$nMin" \
-            "$Nref" \
-            "$mu" \
-            "$rho_over_theta" \
-            "$binpath"
-    fi
+    #create input 
+    $submit_fa2bp
+    if [[  "${PIPESTATUS[0]}" -ne 0 ]] ; then 
+        printf "error creation of input failed\n"
+        exit   1
+    fi 
 fi
-exit
 #===============================================================================
 if [[ "${SLURM}" = "NO" ]] ; then
+
+target=$(( $(("$nReps" + 1 )) * "$nCPUsSims" ))
 #run the short way:
-#for model in IM AM SI SC ; do
-#    for topo in "${list_topo[@]}" ; do
-#        for bottleneck in "${list_bottleneck[@]}" ; do
-#            for migType in 1M 2M ; do
-#               for NeType in 1N 2N ; do
-#                 if [ "$bottleneck" == "Y" ] ; then b="bott" ; else b="constant" ; fi
-#                  echo -e " "${submit_sim}" "${nReps}" "$model" "$topo" "$bottleneck" 00_modelComp "$topo"_"$b"_"$model"_"$NeType"_"$migType" "$NeType" "$migType" ";
-#	                if [[  "${PIPESTATUS[0]}" -ne 0 ]] ; then 
-#	                    printf "error "$topo"_"$b"_"$model"_"$NeType"_"$migType" failed\ncheck your setting/data/cluster\n"
-#                        exit   1
-#	                fi 
-#		    #then add check to verify the existence of ABCstat.txt.gz
-#               done
-#           done
-#       done
-#      done
-#done
+for model in IM AM SI SC ; do
+    for topo in "${list_topo[@]}" ; do
+        for bottleneck in "${list_bottleneck[@]}" ; do
+            for migType in 1M 2M ; do
+                for NeType in 1N 2N ; do 
+                if [ "$bottleneck" == "Y" ] ; then b="bott" ; else b="constant" ; fi
+                    #add check if data exist here:
+                    if [ -e $timeStamp/00_modelComp/"$topo"_"$b"_"$model"_"$NeType"_"$migType" ] ; 
+                    then 
+                        fullmod=""$topo"_"$b"_"$model"_"$NeType"_"$migType""
+                        for i in $(find "$timeStamp"/00_modelComp/"$fullmod"/ -name "ABCstat.txt.gz" ) ;do 
+                            zcat $i |wc -l ; done \
+                            | awk '{s+=$1}END{print s}' \
+                            | awk -v var="$fullmod" -v N=$target '{print var"\t"$0"\t"$1 /N}' \
+                            | awk '{if ($3=="1") {print $0"\tvalid"} else {print $0"\tnot_valid" }}' > validation
+                            #then finally test if the column 3 is equal to 1 and do nothing else run 
+                    else 
+                       echo -e " "${submit_sim}" "${nReps}" "$model" "$topo" "$bottleneck" 00_modelComp "$topo"_"$b"_"$model"_"$NeType"_"$migType" "$NeType" "$migType" ";
+	                    if [[  "${PIPESTATUS[0]}" -ne 0 ]] ; then 
+                         printf "error "$topo"_"$b"_"$model"_"$NeType"_"$migType" failed\ncheck your setting/data/cluster\n"
+                           exit   1
+	                    fi 
+                    fi
+               done
+           done
+        done
+    done
+done
 
 #run the loong loooooooooong way:
     if [[ "${topo1}" = "YES" ]] ; then
@@ -1001,10 +984,11 @@ fi
 best="$timeStamp"/best_model.txt
 best_model=$(cat "$timeStamp"/best_model.txt)
 bestTopo=$( awk -F"_" '{print $1}' <(echo "$best_model" ) )
-bestBott=$( awk -F"_" '{print $2}' <(echo "$best_model" ) )
+bestBott0=$( awk -F"_" '{print $2}' <(echo "$best_model" ) )
 bestModel=$( awk -F"_" '{print $3}' <(echo "$best_model" ) )
 bestNe=$( awk -F"_" '{print $4}' <(echo "$best_model" ) )
 bestMe=$( awk -F"_" '{print $5}' <(echo "$best_model" ) )
+if [ "$bestBott0" == "bott" ] ; then bestBott="Y" ; else bestBott="N" ; fi
 
 if [[ "${SLURM}" = "YES" ]] ; then
     echo "using SLURM for parameter estimation and optimisation"

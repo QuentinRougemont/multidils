@@ -1,9 +1,7 @@
 #!/usr/bin/env pypy
 
-##!/home/labpc14c/Desktop/jbledoux/ROUGEMONT/3pop/pypy3.10-v7.3.13-linux64/bin/pypy3
+timeStamp=sys.argv[1] #01_results in general 
 
-# assumes three populations with the following species tree:
-# ((A,B),C)
 import os
 import sys
 import gzip 
@@ -261,20 +259,18 @@ def nSs_nSf(ss, sf):
 
 
 # read information about loci from the bpfile 
-if os.path.isfile("bpfile") == False:
-	sys.exit("\n\t\033[1;31;40mERROR: bpfile was not found\n\033[0m\n")
+if os.path.isfile(timeStamp + "/bpfile") is False:
+    sys.exit("\n\t\033[1;31;40mERROR: bpfile was not found\n\033[0m\n")
 
-infile = open("bpfile", "r")
-
-
-tmp = infile.readline() # first empty line
-L = [ float(i) for i in infile.readline().strip().split("\t") ]
-# (((A, B), (C, D)), outgroup)
-nSamA = [ int(i) for i in infile.readline().strip().split("\t") ]
-nSamB = [ int(i) for i in infile.readline().strip().split("\t") ]
-nSamC = [ int(i) for i in infile.readline().strip().split("\t") ]
-nLoci = len(L) 
-infile.close()
+with open(timeStamp +"/bpfile", "r", encoding='utf-8') as infile:
+    tmp = infile.readline() # first empty line
+    L = [ float(i) for i in infile.readline().strip().split("\t") ]
+    # (((A, B), (C, D)), outgroup)
+    nSamA = [ int(i) for i in infile.readline().strip().split("\t") ]
+    nSamB = [ int(i) for i in infile.readline().strip().split("\t") ]
+    nSamC = [ int(i) for i in infile.readline().strip().split("\t") ]
+    nLoci = len(L) 
+    infile.close()
 
 a1_spA, a1_spB, a2_spA, a2_spB= [], [], [], []
 a1_spC,  a2_spC = [], [] #a1_spD, a2_spD, [], []

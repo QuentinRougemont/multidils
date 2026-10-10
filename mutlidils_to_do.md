@@ -14,7 +14,8 @@
     2.3. sites
 
 
-[X] 5 - modelComp monolocus 
+[X] 5 - modelComp monolocus : 
+    add test for introgression instead of barriers
 
 ## 3POP: 
 
@@ -25,6 +26,8 @@
 [] 2 - revalidate on small fake test
 
 [] 3 - create and validate snakefile
+
+[] 4 - add d3-stats (pease & hahn)
 
 ## 4 POPs
 

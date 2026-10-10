@@ -187,7 +187,7 @@ if mscommand == "":
 
 tmp = "cd " + datapath+" ;"
 tmp += 'python ' +binpath+'/priorgen4pop.py '+priorcommand+' >'+ datapath+'/priors.ms ;' # .format(binpath, priorcommand, datapath)
-tmp += 'cat priors.ms | '+binpath+'/msnsam tbs '+str(nmultilocus*nlocus)+' '+mscommand+' > '+binpath + '/ms.out ;' #.format(binpath, nmultilocus*nlocus, mscommand, datapath )
+tmp += 'cat priors.ms | '+binpath+'/msnsam tbs '+str(nmultilocus*nlocus)+' '+mscommand+' > '+datapath + '/ms.out ;' #.format(binpath, nmultilocus*nlocus, mscommand, datapath )
 tmp += 'cat '+ datapath + '/ms.out |pypy '+ binpath +'/mscalc_4pop.py ' + str(outgroup) #{2}".format(datapath, binpath,  outgroup )
 
 #print(tmp)

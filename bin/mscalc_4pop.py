@@ -1,81 +1,85 @@
-#!/usr/bin/pypy
+#!/usr/bin/env pypy
 
 '''
 compute summary statistics from ms output
 '''
 # assumes four populations with the following species tree:
 # ((A,B), (C,D))
+
 import os
 import sys
 import gzip
 
 def cr_sqrt(x):
-    '''
+    """
     # returns the square root of a list of variables [x]
-    '''
+    """
+    T = 1
     if x == 0.0:
         return 0.0
-    T = 1
+    #return None
     M = 1.0
     xN = x
     while xN >= 2.0:
-        xN = 0.25*xN
-        M = 2.0*M
+        xN = 0.25 * xN
+        M = 2.0 * M
     while xN < 0.5:
-        xN = 4.0*xN
-        M = 0.5*M
+        xN = 4.0 * xN
+        M = 0.5 * M
     A = xN
-    B = 1.0-xN
-    while T==1:
-        A = A*(1.0+0.5*B)
-        B = 0.25*(3.0+B)*B*B
-        if B < 1.0E-15:
-            return A*M
+    B = 1.0 - xN
+    while T == 1:
+        A = A * (1.0 + 0.5 * B)
+        B = 0.25 * (3.0 + B) * B * B
+        if B < 1.0e-15:
+            return A * M
+        #return None
 
 def cr_sum(x):
-    '''
+    """
     # returns the sum of a list by removing 'na' values (-9)
-    '''
-    x2 = [ i for i in x if i!=-9 ]
+    """
+    x2 = [i for i in x if i != -9]
     if len(x2) != 0:
         return sum(x2)
     return -9
 
 
 def cr_mean(x):
-    '''
+    """
     # returns the mean of a list
     # removes the 'na' values from the list (-9)
-    '''
-    x2 = [ i for i in x if i!=-9 ] # -9 = 'na' value
+    """
+    x2 = [i for i in x if i != -9]  # -9 = 'na' value
     nElement = len(x2)
     if nElement == 0:
         return -9
-    return sum(x2)/(1.0 * nElement)
+    return sum(x2) / (1.0 * nElement)
+
 
 def cr_std(x, exp_X):
-    '''
+    """
     # returns the standard variation of a list
     # removes the 'na' values from the list (-9)
-    '''
-    x2 = [ i for i in x if i!=-9 ] # -9 = 'na' value
+    """
+    x2 = [i for i in x if i != -9]  # -9 = 'na' value
     nElement = len(x2)
     if nElement == 0:
         return -9
     if sum(x2) == 0:
         return 0
-    A = sum( [ i**2 for i in x2 ] )
-    A = A/(1.0 * nElement)
-    return cr_sqrt(A-exp_X**2)
+    A = sum(i**2 for i in x2)
+    A = A / (1.0 * nElement)
+    return cr_sqrt(A - exp_X**2)
 
 
 def cr_pearsonR(x, y):
-    '''
+    """
     # computes correlation between arrays x and y
     ## removes 'na' values (-9)
-    '''
-    x2 = [ x[i] for i in range(len(x)) if x[i]!=-9 and y[i]!=-9 ]
-    y2 = [ y[i] for i in range(len(y)) if x[i]!=-9 and y[i]!=-9 ]
+    """
+    x2 = [x[i] for i in range(len(x)) if x[i] != -9 and y[i] != -9]
+    y2 = [y[i] for i in range(len(y)) if x[i] != -9 and y[i] != -9]
 
     sumXi = 0.0
     sumYi = 0.0
@@ -85,185 +89,207 @@ def cr_pearsonR(x, y):
 
     nX = len(x2)
 
-    if nX!=0:
+    if nX != 0:
         for i in range(nX):
             sumXi += x2[i]
             sumYi += y2[i]
-            sumSquareX += x2[i]*x2[i]
-            sumSquareY += y2[i]*y2[i]
-            sumXiYi += x2[i]*y2[i]
+            sumSquareX += x2[i] * x2[i]
+            sumSquareY += y2[i] * y2[i]
+            sumXiYi += x2[i] * y2[i]
 
-        numerator = nX*sumXiYi - sumXi * sumYi
-        denom1 = cr_sqrt(nX*sumSquareX - sumXi*sumXi)
-        denom2 = cr_sqrt(nX*sumSquareY - sumYi*sumYi)
+        numerator = nX * sumXiYi - sumXi * sumYi
+        denom1 = cr_sqrt(nX * sumSquareX - sumXi * sumXi)
+        denom2 = cr_sqrt(nX * sumSquareY - sumYi * sumYi)
         if denom1 == 0 or denom2 == 0:
             return 0
-        else:
-            return numerator/(denom1*denom2)
-    else:
-        return -9
+        return numerator / (denom1 * denom2)
+    return -9
 
-def compFreq(sequences, segsites):
-    '''
+
+def compFreq(sequences, segSites):
+    """
     # returns derived allele frequency for a number of 'segsites' positions
-    '''
+    """
     nDerAll = []
     nInd = len(sequences)
-    nPair = nInd*(nInd-1)/2.0
-    for i in range(segsites):
+    nPair = nInd * (nInd - 1) / 2.0
+    for i in range(segSites):
         nDerAll.append(0)
         for j in sequences:
             if j[i] == "1":
                 nDerAll[i] += 1.0
-    pi = [ i * (nInd-i) / nPair for i in nDerAll ]
-    freq = [ i/(1.0 * nInd) for i in nDerAll ]
-    results = {}
-    results['nDer'] = nDerAll # list of the number of occurence of the derived allele at each position
-    results['pi_SNPs'] = pi # list of pi measured at each position
-    results['pi'] = sum(pi) # total pi = sum of the pi = total number of differences over all positions + over pairwise comparisons between species
-    results['freq'] = freq # frequencies of the derived allele at each position
-    results['nSNPs'] = len([ i for i in freq if i>0.0 and i<1.0 ]) # number of SNPs (with frequencies in ]0, 1[) in the alignement
-    return results
+    pi = [i * (nInd - i) / nPair for i in nDerAll]
+    freq = [i / (1.0 * nInd) for i in nDerAll]
+    result = {}
+    result["nDer"] = (
+        nDerAll  # list of the number of occurence of the derived allele at each position
+    )
+    result["pi_SNPs"] = pi  # list of pi measured at each position
+    result["pi"] = sum(
+        pi
+    )  # total pi = sum of the pi = total number of differences over all positions + over pairwise comparisons between species
+    result["freq"] = freq  # frequencies of the derived allele at each position
+    result["nSNPs"] = len(
+        [i for i in freq if 0.0 < i < 1.0]
+    )  # number of SNPs (with frequencies in ]0, 1[) in the alignement
+    return result
 
 
-def piTot(nDerA, nDerB, nSamA, nSamB, segsites):
-    '''
+def piTot(nDerA, nDerB, nSampA, nSampB, segSites):
+    """
     # returns pi tot for the pooled populations from two vectors of allele count per locus
-    '''
+    """
     piT = []
-    nTot = nSamA + nSamB
-    for i in range(segsites):
-        if nDerA==nSamA and nDerB==nSamB:
+    nTot = nSampA + nSampB
+    for i in range(segSites):
+        if nDerA == nSampA and nDerB == nSampB:
             piT.append(-9)
-        if nDerA==0 and nDerB==0:
+        if nDerA == 0 and nDerB == 0:
             piT.append(-9)
         else:
-            tmp = nDerA[i] + nDerB[i]
-            tmp = (nTot - tmp) * tmp / (nTot*(nTot-1)/2.0) # "n ancesral" x "n derived" / C(2,k)
-            piT.append(tmp)
+            piTmp = nDerA[i] + nDerB[i]
+            piTmp = (
+                (nTot - piTmp) * piTmp / (nTot * (nTot - 1) / 2.0)
+            )  # "n ancesral" x "n derived" / C(2,k)
+            piT.append(piTmp)
     return piT
 
 
-def Fst(piA, piB, piT):
-    '''
+def Fst(pi_A, pi_B, piT):
+    """
     # returns Fst as: 1 - mean_pi_over_populations / pi_in_the_whole_alignment
-    '''
-    if piT==0:
-        results = -9
+    """
+    if piT == 0:
+        result = -9
     else:
-        results = 1.0 - (piA+piB)/(2.0*piT)
-    return results
+        result = 1.0 - (pi_A + pi_B) / (2.0 * piT)
+    return result
 
 
-def sites(freqA, freqB, segsites):
-    '''
+def sites(FreqA, FreqB, segSites):
+    """
     # test whether the SNP is a polymorphism specific to species A (sxA), species B (sxB), is found in both species (Ss) or differentialy fixed among species (Sf)
-    '''
+    """
     sxA, sxB, ss, sf, same = 0, 0, 0, 0, 0
     successive_ss = [0]
     previous_site = ""
-    for i in range(segsites):
-        if freqA[i] == 0:
-            if freqB[i] == 0:
+    for i in range(segSites):
+        if FreqA[i] == 0:
+            if FreqB[i] == 0:
                 same += 1
-            if freqB[i] == 1:
+            if FreqB[i] == 1:
                 sf += 1
-                if previous_site == "ss" or previous_site == "":
+                if previous_site in ("ss", ""):
                     successive_ss.append(0)
                 previous_site = "sf"
-            if freqB[i] < 1:
+            if FreqB[i] < 1:
                 sxB += 1
-                if previous_site == "ss" or previous_site == "":
+                #                if previous_site == "ss" or previous_site == "":
+                if previous_site in ("ss", ""):
                     successive_ss.append(0)
                 previous_site = "sxB"
             continue
-        if freqA[i] == 1:
-            if freqB[i] == 1:
+        if FreqA[i] == 1:
+            if FreqB[i] == 1:
                 same += 1
-            if freqB[i] == 0:
+            if FreqB[i] == 0:
                 sf += 1
-                if previous_site == "ss" or previous_site == "":
+                #                if previous_site == "ss" or previous_site == "":
+                if previous_site in ("ss", ""):
                     successive_ss.append(0)
                 previous_site = "sf"
-            if freqB[i] > 0:
+            if FreqB[i] > 0:
                 sxB += 1
-                if previous_site == "ss" or previous_site == "":
+                #                if previous_site == "ss" or previous_site == "":
+                if previous_site in ("ss", ""):
                     successive_ss.append(0)
                 previous_site = "sxB"
             continue
+        if FreqB[i] == 0 or FreqB[i] == 1:
+            sxA += 1
+            #            if previous_site == "ss" or previous_site == "":
+            if previous_site in ("ss", ""):
+                successive_ss.append(0)
+            previous_site = "sxA"
         else:
-            if freqB[i] == 0 or freqB[i] == 1:
-                sxA += 1
-                if previous_site == "ss" or previous_site == "":
-                    successive_ss.append(0)
-                previous_site = "sxA"
-            else:
-                ss += 1
-                if previous_site == "ss" or previous_site == "":
-                    successive_ss[len(successive_ss)-1] += 1
-                previous_site = "ss"
-            continue
-    results = {'sxA':sxA, 'sxB':sxB, 'sf':sf, 'ss':ss, 'same':same, 'successive_ss':max(successive_ss)}
-    return results
+            ss += 1
+            #            if previous_site == "ss" or previous_site == "":
+            if previous_site in ("ss", ""):
+                successive_ss[len(successive_ss) - 1] += 1
+            previous_site = "ss"
+        continue
+    result = {
+        "sxA": sxA,
+        "sxB": sxB,
+        "sf": sf,
+        "ss": ss,
+        "same": same,
+        "successive_ss": max(successive_ss),
+    }
+    return result
 
 
-def tajD(pi, theta, n, S, a1, a2):
-    '''
+def tajD(pi, Theta, n, S, a1, a2):
+    """
     # returns Tajima D
     # pi = pi for a locus
-    # theta = theta for a locus
+    # Theta = theta for a locus
     # n = sample size
     # S = number of polymorphic positions
     # a1 = sum(1/i)
     # a2 = sum(1/i**2)
-    '''
-    b1 = (n + 1.0) / (3*(n-1))
-    b2 = 2.0 * (n**2 + n + 3) / (9*n*(n-1.0))
-    c1 = b1 - 1.0/a1
-    c2 = b2 - (n + 2.0)/(a1*n) + a2/(a1**2)
-    e1 = c1/a1
-    e2 = c2/(a1**2 + a2)
-    denom = cr_sqrt(e1*S + e2*S*(S-1))
+    """
+    b1 = (n + 1.0) / (3 * (n - 1))
+    b2 = 2.0 * (n**2 + n + 3) / (9 * n * (n - 1.0))
+    c1 = b1 - 1.0 / a1
+    c2 = b2 - (n + 2.0) / (a1 * n) + a2 / (a1**2)
+    e1 = c1 / a1
+    e2 = c2 / (a1**2 + a2)
+    denom = cr_sqrt(e1 * S + e2 * S * (S - 1))
     if denom != 0:
-        D = (pi - theta) / denom
+        D = (pi - Theta) / denom
     else:
         D = -9
     return D
 
 
-def compDiv(spA, spB, segsites):
-    '''
-    # spA and spB are list of haplotypes sequenced from species A and from species B
-    '''
-    div = [] # vector of divergence between A and B: length = number of pairwise comparisons. Contains the number of differences between individuals spA_i and spB_j
+def compDiv(sp_A, sp_B, segSites):
+    """
+    # sp_A and sp_B are list of haplotypes sequenced from species A and from species B
+    """
+    div = []  # vector of divergence between A and B: length = number of pairwise comparisons. Contains the number of differences between individuals sp_A_i and sp_B_j
     nPair = 0
-    for i in spA:
-        for j in spB:
+    for i in sp_A:
+        for j in sp_B:
             nPair += 1
             div.append(0)
-            for k in range(segsites):
-                if i[k]!=j[k]:
+            for k in range(segSites):
+                if i[k] != j[k]:
                     div[nPair - 1] += 1
-    results = {}
-    results['div'] = cr_mean(div) # div = average of the raw divergence between individuals from A and those from B
-    results['minDiv'] = min(div) # minimum div among all pairwises between A and B
-    results['maxDiv'] = max(div)
-    if results['div'] > 0:
-        results['Gmin'] = res['minDiv']/res['div'] # Gmin = smallest divergence measured throughout all pairwise comp. / average div
-        results['Gmax'] = res['maxDiv']/res['div']
+    result = {}
+    result["div"] = cr_mean(
+        div
+    )  # div = average of the raw divergence between individuals from A and those from B
+    result["minDiv"] = min(div)  # minimum div among all pairwises between A and B
+    result["maxDiv"] = max(div)
+    if result["div"] > 0:
+        result["Gmin"] = (
+            result["minDiv"] / result["div"]
+        )  # Gmin = smallest divergence measured throughout all pairwise comp. / average div
+        result["Gmax"] = result["maxDiv"] / result["div"]
     else:
-        results['Gmin'] = -9
-        results['Gmax'] = -9
-    return results
+        result["Gmin"] = -9
+        result["Gmax"] = -9
+    return result
 
 
 def nSs_nSf(ss, sf):
-    '''
+    """
     # returns the number of loci with ss and sf, with ss but no sf, etc ...
-    '''
-    nLoci = len(ss)
+    """
+    nLocii = len(ss)
     ss_sf, noSs_sf, ss_noSf, noSs_noSf = 0, 0, 0, 0
-    for i in range(nLoci):
+    for i in range(nLocii):
         if ss[i] == 0:
             if sf[i] == 0:
                 noSs_noSf += 1
@@ -274,14 +300,19 @@ def nSs_nSf(ss, sf):
                 ss_noSf += 1
             if sf[i] > 0:
                 ss_sf += 1
-    results = {'ss_sf': ss_sf, 'ss_noSf': ss_noSf, 'noSs_sf': noSs_sf, 'noSs_noSf': noSs_noSf}
-    return results
+    result = {
+        "ss_sf": ss_sf,
+        "ss_noSf": ss_noSf,
+        "noSs_sf": noSs_sf,
+        "noSs_noSf": noSs_noSf,
+    }
+    return result
 
 
 def ABBA_BABA_v2(pA, pB, pC):
-    '''
+    """'
     # pA, pB and pC are lists of allele frequencies
-    '''
+    """
     nSNPs = len(pA)
     ABBAsum = 0.0
     BABAsum = 0.0
@@ -289,13 +320,13 @@ def ABBA_BABA_v2(pA, pB, pC):
     maxBABAsumHom = 0.0
     maxABBAsumD = 0.0
     maxBABAsumD = 0.0
-    #get derived frequencies for all biallelic siites
+    # get derived frequencies for all biallelic siites
     for snp in range(nSNPs):
         p1Freq = pA[snp]
         p2Freq = pB[snp]
         p3Freq = pC[snp]
         # get weigtings for ABBAs and BABAs
-        try: # this was added to ignore crashes when there is missing data for a population at a site - we just ignore these sites
+        try:  # this was added to ignore crashes when there is missing data for a population at a site - we just ignore these sites
             ABBAsum += (1 - p1Freq) * p2Freq * p3Freq
             BABAsum += p1Freq * (1 - p2Freq) * p3Freq
             maxABBAsumHom += (1 - p1Freq) * p3Freq * p3Freq
@@ -306,21 +337,23 @@ def ABBA_BABA_v2(pA, pB, pC):
             else:
                 maxABBAsumD += (1 - p1Freq) * p2Freq * p2Freq
                 maxBABAsumD += p1Freq * (1 - p2Freq) * p2Freq
-        except:
+        #to be validated:
+        except ValueError :
+        #except :
             continue
-    #calculate D, f and fb
+    # calculate D, f and fb
     output = {}
     try:
         output["D"] = (ABBAsum - BABAsum) / (ABBAsum + BABAsum)
-    except:
+    except :
         output["D"] = -9
     try:
         output["fhom"] = (ABBAsum - BABAsum) / (maxABBAsumHom - maxBABAsumHom)
-    except:
+    except :
         output["fhom"] = -9
     try:
         output["fd"] = (ABBAsum - BABAsum) / (maxABBAsumD - maxBABAsumD)
-    except:
+    except :
         output["fd"] = -9
     output["ABBA"] = ABBAsum
     output["BABA"] = BABAsum
@@ -328,10 +361,10 @@ def ABBA_BABA_v2(pA, pB, pC):
 
 
 def ABBA_BABA(spA, spB, spC, spD):
-    '''
+    """
     # spX is a list of haplotypes for the species X
-    '''
-    nS = len(spA[0]) # number of SNPs
+    """
+    nS = len(spA[0])  # number of SNPs
 
     ABBA_sum_AB_C = 0.0
     ABBA_sum_BA_C = 0.0
@@ -375,19 +408,32 @@ def ABBA_BABA(spA, spB, spC, spD):
             p1, p2, p3, p4 = 0.0, 0.0, 0.0, 0.0
 
             # loop over individuals
-            for ind in range(len(spA)):
-        #        print(spA[ind])
-                if spA[ind][snp] == '1':
+            for ind, species in enumerate(spA):
+                if species[ind][snp] == "1":
                     p1 += 1
-            for ind in range(len(spB)):
-                if spB[ind][snp] == '1':
+
+            #            for ind in range(len(spA)):
+            #                if spA[ind][snp] == '1':
+            #                    p1 += 1
+            for ind, species in enumerate(spB):
+                if species[ind][snp] == "1":
                     p2 += 1
-            for ind in range(len(spC)):
-                if spC[ind][snp] == '1':
+            for ind, species in enumerate(spC):
+                if species[ind][snp] == "1":
                     p3 += 1
-            for ind in range(len(spC)):
-                if spD[ind][snp] == '1':
+            for ind, species in enumerate(spD):
+                if species[ind][snp] == "1":
                     p4 += 1
+
+#            for ind in range(len(spB)):
+#                if spB[ind][snp] == "1":
+#                    p2 += 1
+#            for ind in range(len(spC)):
+#                if spC[ind][snp] == "1":
+#                    p3 += 1
+#            for ind in range(len(spD)):
+#                if spD[ind][snp] == "1":
+#                    p4 += 1
 
             # frequencies
             p1 /= float(len(spA))
@@ -396,105 +442,104 @@ def ABBA_BABA(spA, spB, spC, spD):
             p4 /= float(len(spD))
 
             # ((A, B), C) to test admixture between B and C, or between A and C
-            if (p1+p2+p3)>0 and (p1+p2+p3)<3:
+            if (p1 + p2 + p3) > 0 and (p1 + p2 + p3) < 3:
                 # D
-                ABBA_sum_AB_C += (1-p1) * p2 * p3
-                ABBA_sum_BA_C += (1-p2) * p1 * p3
-                BABA_sum_AB_C += p1 * (1-p2) * p3
-                BABA_sum_BA_C += p2 * (1-p1) * p3
+                ABBA_sum_AB_C += (1 - p1) * p2 * p3
+                ABBA_sum_BA_C += (1 - p2) * p1 * p3
+                BABA_sum_AB_C += p1 * (1 - p2) * p3
+                BABA_sum_BA_C += p2 * (1 - p1) * p3
 
                 # fd
                 ## AB, C
                 if p2 >= p3:
-                    max_ABBA_sum_AB_C += (1-p1) * p2 * p2
-                    max_BABA_sum_AB_C += p1 * (1-p2) * p2
+                    max_ABBA_sum_AB_C += (1 - p1) * p2 * p2
+                    max_BABA_sum_AB_C += p1 * (1 - p2) * p2
                 if p3 > p2:
-                    max_ABBA_sum_AB_C += (1-p1) * p3 * p3
-                    max_BABA_sum_AB_C += p1 * (1-p3) * p3
+                    max_ABBA_sum_AB_C += (1 - p1) * p3 * p3
+                    max_BABA_sum_AB_C += p1 * (1 - p3) * p3
 
                 ## BA, C
                 if p1 >= p3:
-                    max_ABBA_sum_BA_C += (1-p2) * p1 * p1
-                    max_BABA_sum_BA_C += p2 * (1-p1) * p1
+                    max_ABBA_sum_BA_C += (1 - p2) * p1 * p1
+                    max_BABA_sum_BA_C += p2 * (1 - p1) * p1
                 if p3 > p1:
-                    max_ABBA_sum_BA_C += (1-p1) * p3 * p3
-                    max_BABA_sum_BA_C += p1 * (1-p3) * p3
+                    max_ABBA_sum_BA_C += (1 - p1) * p3 * p3
+                    max_BABA_sum_BA_C += p1 * (1 - p3) * p3
 
             # ((A, B), D) to test admixture between B and D, or between A and D
-            if (p1+p2+p4)>0 and (p1+p2+p4)<3:
+            if (p1 + p2 + p4) > 0 and (p1 + p2 + p4) < 3:
                 # D
-                ABBA_sum_AB_D += (1-p1) * p2 * p4
-                ABBA_sum_BA_D += (1-p2) * p1 * p4
-                BABA_sum_AB_D += p1 * (1-p2) * p4
-                BABA_sum_BA_D += p2 * (1-p1) * p4
+                ABBA_sum_AB_D += (1 - p1) * p2 * p4
+                ABBA_sum_BA_D += (1 - p2) * p1 * p4
+                BABA_sum_AB_D += p1 * (1 - p2) * p4
+                BABA_sum_BA_D += p2 * (1 - p1) * p4
 
                 # fd
                 ## AB, D
                 if p2 >= p4:
-                    max_ABBA_sum_AB_D += (1-p1) * p2 * p2
-                    max_BABA_sum_AB_D += p1 * (1-p2) * p2
+                    max_ABBA_sum_AB_D += (1 - p1) * p2 * p2
+                    max_BABA_sum_AB_D += p1 * (1 - p2) * p2
                 if p4 > p2:
-                    max_ABBA_sum_AB_D += (1-p1) * p4 * p4
-                    max_BABA_sum_AB_D += p1 * (1-p4) * p4
+                    max_ABBA_sum_AB_D += (1 - p1) * p4 * p4
+                    max_BABA_sum_AB_D += p1 * (1 - p4) * p4
 
                 ## BA, D
                 if p1 >= p4:
-                    max_ABBA_sum_BA_D += (1-p2) * p1 * p1
-                    max_BABA_sum_BA_D += p2 * (1-p1) * p1
+                    max_ABBA_sum_BA_D += (1 - p2) * p1 * p1
+                    max_BABA_sum_BA_D += p2 * (1 - p1) * p1
                 if p4 > p1:
-                    max_ABBA_sum_BA_D += (1-p1) * p4 * p4
-                    max_BABA_sum_BA_D += p1 * (1-p4) * p4
+                    max_ABBA_sum_BA_D += (1 - p1) * p4 * p4
+                    max_BABA_sum_BA_D += p1 * (1 - p4) * p4
 
             # ((C, D), A) to test admixture between D and A, or between C and A
-            if (p3+p4+p1)>0 and (p3+p4+p1)<3:
+            if (p3 + p4 + p1) > 0 and (p3 + p4 + p1) < 3:
                 # D
-                ABBA_sum_CD_A += (1-p3) * p4 * p1
-                ABBA_sum_DC_A += (1-p4) * p3 * p1
-                BABA_sum_CD_A += p3 * (1-p4) * p1
-                BABA_sum_DC_A += p4 * (1-p3) * p1
+                ABBA_sum_CD_A += (1 - p3) * p4 * p1
+                ABBA_sum_DC_A += (1 - p4) * p3 * p1
+                BABA_sum_CD_A += p3 * (1 - p4) * p1
+                BABA_sum_DC_A += p4 * (1 - p3) * p1
 
                 # fd
                 ## CD, A
                 if p4 >= p1:
-                    max_ABBA_sum_CD_A += (1-p3) * p4 * p4
-                    max_BABA_sum_CD_A += p3 * (1-p4) * p4
+                    max_ABBA_sum_CD_A += (1 - p3) * p4 * p4
+                    max_BABA_sum_CD_A += p3 * (1 - p4) * p4
                 if p1 > p4:
-                    max_ABBA_sum_CD_A += (1-p3) * p1 * p1
-                    max_BABA_sum_CD_A += p3 * (1-p1) * p1
+                    max_ABBA_sum_CD_A += (1 - p3) * p1 * p1
+                    max_BABA_sum_CD_A += p3 * (1 - p1) * p1
 
                 ## DC, A
                 if p3 >= p1:
-                    max_ABBA_sum_DC_A += (1-p4) * p3 * p3
-                    max_BABA_sum_DC_A += p4 * (1-p3) * p3
+                    max_ABBA_sum_DC_A += (1 - p4) * p3 * p3
+                    max_BABA_sum_DC_A += p4 * (1 - p3) * p3
                 if p1 > p3:
-                    max_ABBA_sum_DC_A += (1-p4) * p1 * p1
-                    max_BABA_sum_DC_A += p4 * (1-p1) * p1
+                    max_ABBA_sum_DC_A += (1 - p4) * p1 * p1
+                    max_BABA_sum_DC_A += p4 * (1 - p1) * p1
 
             # ((C, D), B) to test admixture between D and B, or between C and B
-            if (p3+p4+p2)>0 and (p3+p4+p2)<3:
+            if (p3 + p4 + p2) > 0 and (p3 + p4 + p2) < 3:
                 # D
-                ABBA_sum_CD_B += (1-p3) * p4 * p2
-                ABBA_sum_DC_B += (1-p4) * p3 * p2
-                BABA_sum_CD_B += p3 * (1-p4) * p2
-                BABA_sum_DC_B += p4 * (1-p3) * p2
+                ABBA_sum_CD_B += (1 - p3) * p4 * p2
+                ABBA_sum_DC_B += (1 - p4) * p3 * p2
+                BABA_sum_CD_B += p3 * (1 - p4) * p2
+                BABA_sum_DC_B += p4 * (1 - p3) * p2
 
                 # fd
                 ## CD, B
                 if p4 >= p2:
-                    max_ABBA_sum_CD_B += (1-p3) * p4 * p4
-                    max_BABA_sum_CD_B += p3 * (1-p4) * p4
+                    max_ABBA_sum_CD_B += (1 - p3) * p4 * p4
+                    max_BABA_sum_CD_B += p3 * (1 - p4) * p4
                 if p2 > p4:
-                    max_ABBA_sum_CD_B += (1-p3) * p2 * p2
-                    max_BABA_sum_CD_B += p3 * (1-p2) * p2
+                    max_ABBA_sum_CD_B += (1 - p3) * p2 * p2
+                    max_BABA_sum_CD_B += p3 * (1 - p2) * p2
 
                 ## DC, B
                 if p3 >= p2:
-                    max_ABBA_sum_DC_B += (1-p4) * p3 * p3
-                    max_BABA_sum_DC_B += p4 * (1-p3) * p3
+                    max_ABBA_sum_DC_B += (1 - p4) * p3 * p3
+                    max_BABA_sum_DC_B += p4 * (1 - p3) * p3
                 if p2 > p3:
-                    max_ABBA_sum_DC_B += (1-p3) * p2 * p2
-                    max_BABA_sum_DC_B += p3 * (1-p2) * p2
-
+                    max_ABBA_sum_DC_B += (1 - p3) * p2 * p2
+                    max_BABA_sum_DC_B += p3 * (1 - p2) * p2
 
         # AB_C
         ## D
@@ -504,7 +549,9 @@ def ABBA_BABA(spA, spB, spC, spD):
             D_AB_C = -9
         ## fd
         if (max_ABBA_sum_AB_C - max_BABA_sum_AB_C) != 0:
-            fd_AB_C = (ABBA_sum_AB_C - BABA_sum_AB_C) / (max_ABBA_sum_AB_C - max_BABA_sum_AB_C)
+            fd_AB_C = (ABBA_sum_AB_C - BABA_sum_AB_C) / (
+                max_ABBA_sum_AB_C - max_BABA_sum_AB_C
+            )
         else:
             fd_AB_C = -9
 
@@ -516,7 +563,9 @@ def ABBA_BABA(spA, spB, spC, spD):
             D_BA_C = -9
         ## fd
         if (max_ABBA_sum_BA_C - max_BABA_sum_BA_C) != 0:
-            fd_BA_C = (ABBA_sum_BA_C - BABA_sum_BA_C) / (max_ABBA_sum_BA_C - max_BABA_sum_BA_C)
+            fd_BA_C = (ABBA_sum_BA_C - BABA_sum_BA_C) / (
+                max_ABBA_sum_BA_C - max_BABA_sum_BA_C
+            )
         else:
             fd_BA_C = -9
 
@@ -528,7 +577,9 @@ def ABBA_BABA(spA, spB, spC, spD):
             D_AB_D = -9
         ## fd
         if (max_ABBA_sum_AB_D - max_BABA_sum_AB_D) != 0:
-            fd_AB_D = (ABBA_sum_AB_D - BABA_sum_AB_D) / (max_ABBA_sum_AB_D - max_BABA_sum_AB_D)
+            fd_AB_D = (ABBA_sum_AB_D - BABA_sum_AB_D) / (
+                max_ABBA_sum_AB_D - max_BABA_sum_AB_D
+            )
         else:
             fd_AB_D = -9
 
@@ -540,7 +591,9 @@ def ABBA_BABA(spA, spB, spC, spD):
             D_BA_D = -9
         ## fd
         if (max_ABBA_sum_BA_D - max_BABA_sum_BA_D) != 0:
-            fd_BA_D = (ABBA_sum_BA_D - BABA_sum_BA_D) / (max_ABBA_sum_BA_D - max_BABA_sum_BA_D)
+            fd_BA_D = (ABBA_sum_BA_D - BABA_sum_BA_D) / (
+                max_ABBA_sum_BA_D - max_BABA_sum_BA_D
+            )
         else:
             fd_BA_D = -9
 
@@ -552,7 +605,9 @@ def ABBA_BABA(spA, spB, spC, spD):
             D_CD_A = -9
         ## fd
         if (max_ABBA_sum_CD_A - max_BABA_sum_CD_A) != 0:
-            fd_CD_A = (ABBA_sum_CD_A - BABA_sum_CD_A) / (max_ABBA_sum_CD_A - max_BABA_sum_CD_A)
+            fd_CD_A = (ABBA_sum_CD_A - BABA_sum_CD_A) / (
+                max_ABBA_sum_CD_A - max_BABA_sum_CD_A
+            )
         else:
             fd_CD_A = -9
 
@@ -564,7 +619,9 @@ def ABBA_BABA(spA, spB, spC, spD):
             D_DC_A = -9
         ## fd
         if (max_ABBA_sum_DC_A - max_BABA_sum_DC_A) != 0:
-            fd_DC_A = (ABBA_sum_DC_A - BABA_sum_DC_A) / (max_ABBA_sum_DC_A - max_BABA_sum_DC_A)
+            fd_DC_A = (ABBA_sum_DC_A - BABA_sum_DC_A) / (
+                max_ABBA_sum_DC_A - max_BABA_sum_DC_A
+            )
         else:
             fd_DC_A = -9
 
@@ -576,7 +633,9 @@ def ABBA_BABA(spA, spB, spC, spD):
             D_CD_B = -9
         ## fd
         if (max_ABBA_sum_CD_B - max_BABA_sum_CD_B) != 0:
-            fd_CD_B = (ABBA_sum_CD_B - BABA_sum_CD_B) / (max_ABBA_sum_CD_B - max_BABA_sum_CD_B)
+            fd_CD_B = (ABBA_sum_CD_B - BABA_sum_CD_B) / (
+                max_ABBA_sum_CD_B - max_BABA_sum_CD_B
+            )
         else:
             fd_CD_B = -9
 
@@ -588,46 +647,48 @@ def ABBA_BABA(spA, spB, spC, spD):
             D_DC_B = -9
         ## fd
         if (max_ABBA_sum_DC_B - max_BABA_sum_DC_B) != 0:
-            fd_DC_B = (ABBA_sum_DC_B - BABA_sum_DC_B) / (max_ABBA_sum_DC_B - max_BABA_sum_DC_B)
+            fd_DC_B = (ABBA_sum_DC_B - BABA_sum_DC_B) / (
+                max_ABBA_sum_DC_B - max_BABA_sum_DC_B
+            )
         else:
             fd_DC_B = -9
 
         results = {}
-        results['D_AB_C'] = D_AB_C
-        results['fd_AB_C'] = fd_AB_C
-        results['D_AB_D'] = D_AB_D
-        results['fd_AB_D'] = fd_AB_D
-        results['D_BA_C'] = D_BA_C
-        results['fd_BA_C'] = fd_BA_C
-        results['D_BA_D'] = D_BA_D
-        results['fd_BA_D'] = fd_BA_D
-        results['D_CD_A'] = D_CD_A
-        results['fd_CD_A'] = fd_CD_A
-        results['D_CD_B'] = D_CD_B
-        results['fd_CD_B'] = fd_CD_B
-        results['D_DC_A'] = D_DC_A
-        results['fd_DC_A'] = fd_DC_A
-        results['D_DC_B'] = D_DC_B
-        results['fd_DC_B'] = fd_DC_B
+        results["D_AB_C"] = D_AB_C
+        results["fd_AB_C"] = fd_AB_C
+        results["D_AB_D"] = D_AB_D
+        results["fd_AB_D"] = fd_AB_D
+        results["D_BA_C"] = D_BA_C
+        results["fd_BA_C"] = fd_BA_C
+        results["D_BA_D"] = D_BA_D
+        results["fd_BA_D"] = fd_BA_D
+        results["D_CD_A"] = D_CD_A
+        results["fd_CD_A"] = fd_CD_A
+        results["D_CD_B"] = D_CD_B
+        results["fd_CD_B"] = fd_CD_B
+        results["D_DC_A"] = D_DC_A
+        results["fd_DC_A"] = fd_DC_A
+        results["D_DC_B"] = D_DC_B
+        results["fd_DC_B"] = fd_DC_B
     #    print(fd_DC_B)
     else:
         results = {}
-        results['D_AB_C'] = -9
-        results['fd_AB_C'] = -9
-        results['D_AB_D'] = -9
-        results['fd_AB_D'] = -9
-        results['D_BA_C'] = -9
-        results['fd_BA_C'] = -9
-        results['D_BA_D'] = -9
-        results['fd_BA_D'] = -9
-        results['D_CD_A'] = -9
-        results['fd_CD_A'] = -9
-        results['D_CD_B'] = -9
-        results['fd_CD_B'] = -9
-        results['D_DC_A'] = -9
-        results['fd_DC_A'] = -9
-        results['D_DC_B'] = -9
-        results['fd_DC_B'] = -9
+        results["D_AB_C"] = -9
+        results["fd_AB_C"] = -9
+        results["D_AB_D"] = -9
+        results["fd_AB_D"] = -9
+        results["D_BA_C"] = -9
+        results["fd_BA_C"] = -9
+        results["D_BA_D"] = -9
+        results["fd_BA_D"] = -9
+        results["D_CD_A"] = -9
+        results["fd_CD_A"] = -9
+        results["D_CD_B"] = -9
+        results["fd_CD_B"] = -9
+        results["D_DC_A"] = -9
+        results["fd_DC_A"] = -9
+        results["D_DC_B"] = -9
+        results["fd_DC_B"] = -9
     return results
 
 
@@ -635,8 +696,8 @@ def ABBA_BABA(spA, spB, spC, spD):
 if os.path.isfile("bpfile") is False:
     sys.exit("\n\t\033[1;31;40mERROR: bpfile was not found\n\033[0m\n")
 
-with open("bpfile", "r" , encoding='utf-8') as infile:
-    empty = infile.readline() # first empty line
+with open("bpfile", "r", encoding='utf-8') as infile:
+    tmp = infile.readline() # first empty line
     L = [ float(i) for i in infile.readline().strip().split("\t") ]
     # (((A, B), (C, D)), outgroup)
     nSamA = [ int(i) for i in infile.readline().strip().split("\t") ]
@@ -645,6 +706,7 @@ with open("bpfile", "r" , encoding='utf-8') as infile:
     nSamD = [ int(i) for i in infile.readline().strip().split("\t") ]
     nLoci = len(L)
     infile.close()
+
 
 a1_spA, a1_spB, a2_spA, a2_spB= [], [], [], []
 a1_spC, a1_spD, a2_spC, a2_spD= [], [], [], []
@@ -662,7 +724,7 @@ for nsam in nSamD:
     a2_spD.append(sum( 1.0/(i**2) for i in range(1, nsam) ))
 
 ## ms' output file
-outfile = gzip.open("ABCstat.txt.gz", "w") #, encoding='utf-8')
+outfile = gzip.open("ABCstat.txt.gz", "wt") #, encoding='utf-8')
 # header
 res = "dataset\tbialsites_avg\tbialsites_std\t"
 res += "sfAB_avg\tsfAB_std\t"
@@ -802,7 +864,7 @@ test = 0
 nSim_cnt = 0 # count the number of treated multilocus simulations
 nLoci_cnt = 0 # count the number of treated loci within a simulation
 
-
+print("here")
 # READ THE MS's OUTPUTFILE
 ##for line in infile:
 for line in sys.stdin: # read the ms's output from the stdin
@@ -948,11 +1010,11 @@ for line in sys.stdin: # read the ms's output from the stdin
                 nSam_cnt += 1
                 if nSam_cnt <= nSamA[nLoci_cnt - 1]:
                     spA.append(line.strip())
-                if nSam_cnt > nSamA[nLoci_cnt - 1] and nSam_cnt <= (nSamA[nLoci_cnt - 1] + nSamB[nLoci_cnt - 1]):
+                if nSamA[nLoci_cnt - 1] < nSam_cnt <= (nSamA[nLoci_cnt - 1] + nSamB[nLoci_cnt - 1]):
                     spB.append(line.strip())
-                if nSam_cnt > (nSamA[nLoci_cnt - 1] + nSamB[nLoci_cnt - 1]) and nSam_cnt <= (nSamA[nLoci_cnt - 1] + nSamB[nLoci_cnt - 1] + nSamC[nLoci_cnt - 1]):
+                if (nSamA[nLoci_cnt - 1] + nSamB[nLoci_cnt - 1]) < nSam_cnt <= (nSamA[nLoci_cnt - 1] + nSamB[nLoci_cnt - 1] + nSamC[nLoci_cnt - 1]):
                     spC.append(line.strip())
-                if nSam_cnt > (nSamA[nLoci_cnt - 1] + nSamB[nLoci_cnt - 1] + nSamC[nLoci_cnt - 1]) and nSam_cnt <= (nSamA[nLoci_cnt - 1] + nSamB[nLoci_cnt - 1] + nSamC[nLoci_cnt - 1] + nSamD[nLoci_cnt - 1]):
+                if (nSamA[nLoci_cnt - 1] + nSamB[nLoci_cnt - 1] + nSamC[nLoci_cnt - 1]) < nSam_cnt <= (nSamA[nLoci_cnt - 1] + nSamB[nLoci_cnt - 1] + nSamC[nLoci_cnt - 1] + nSamD[nLoci_cnt - 1]):
                     spD.append(line.strip())
 
                 # end of the block of sequences -> start the calculations of various statistics
@@ -1192,7 +1254,8 @@ for line in sys.stdin: # read the ms's output from the stdin
         test = 0
         nSim_cnt += 1
         nLoci_cnt = 0
-
+        
+        print("here")
         # statistics
         bialsites_avg = cr_mean(bialsites)
         bialsites_std = cr_std(bialsites, bialsites_avg)
@@ -1422,136 +1485,121 @@ for line in sys.stdin: # read the ms's output from the stdin
 
         #print("dataset {0}: {1} loci".format(nSim_cnt-1, len(ss)))
         res = ""
-        res += f"{nSim_cnt-1}\t{bialsites_avg}\t{bialsites_std}"
-        res += f"{sfAB_avg:.5f}\t{sfAB_std:.5f}"
-        res += f"{sfAC_avg:.5f}\t{sfAC_std:.5f}"
-        res += f"{sfAD_avg:.5f}\t{sfAD_std:.5f}"
-        res += f"{sfBC_avg:.5f}\t{sfBC_std:.5f}"
-        res += f"{sfBD_avg:.5f}\t{sfBD_std:.5f}"
-        res += f"{sfCD_avg:.5f}\t{sfCD_std:.5f}"
-
-        res += f"{sxA_avg:.5f}\t{sxA_std:.5f}"
-        res += f"{sxB_avg:.5f}\t{sxB_std:.5f}"
-        res += f"{sxC_avg:.5f}\t{sxC_std:.5f}"
-        res += f"{sxD_avg:.5f}\t{sxD_std:.5f}"
-
-        res += f"{ssAB_avg:.5f}\t{ssAB_std:.5f}"
-        res += f"{ssAC_avg:.5f}\t{ssAC_std:.5f}"
-        res += f"{ssAD_avg:.5f}\t{ssAD_std:.5f}"
-        res += f"{ssBC_avg:.5f}\t{ssBC_std:.5f}"
-        res += f"{ssBD_avg:.5f}\t{ssBD_std:.5f}"
-        res += f"{ssCD_avg:.5f}\t{ssCD_std:.5f}"
-        #res += f"{successive_ss_avg:.5f}\t{successive_ss_std:.5f}"
-
-        res += f"{piA_avg:.5f}\t{piA_std:.5f}"
-        res += f"{piB_avg:.5f}\t{piB_std:.5f}"
-        res += f"{piC_avg:.5f}\t{piC_std:.5f}"
-        res += f"{piD_avg:.5f}\t{piD_std:.5f}"
-
-        res += f"{pearson_r_pi_AB:.5f}"
-        res += f"{pearson_r_pi_AC:.5f}"
-        res += f"{pearson_r_pi_AD:.5f}"
-        res += f"{pearson_r_pi_BC:.5f}"
-        res += f"{pearson_r_pi_BD:.5f}"
-        res += f"{pearson_r_pi_CD:.5f}"
-
-        res += f"{thetaA_avg:.5f}\t{thetaA_std:.5f}"
-        res += f"{thetaB_avg:.5f}\t{thetaB_std:.5f}"
-        res += f"{thetaC_avg:.5f}\t{thetaC_std:.5f}"
-        res += f"{thetaD_avg:.5f}\t{thetaD_std:.5f}"
-
-        res += f"{pearson_r_theta_AB:.5f}"
-        res += f"{pearson_r_theta_AC:.5f}"
-        res += f"{pearson_r_theta_AD:.5f}"
-        res += f"{pearson_r_theta_BC:.5f}"
-        res += f"{pearson_r_theta_BD:.5f}"
-        res += f"{pearson_r_theta_CD:.5f}"
-
-        res += f"{DtajA_avg:.5f}\t{DtajA_std:.5f}"
-        res += f"{DtajB_avg:.5f}\t{DtajB_std:.5f}"
-        res += f"{DtajC_avg:.5f}\t{DtajC_std:.5f}"
-        res += f"{DtajD_avg:.5f}\t{DtajD_std:.5f}"
-
-        res += f"{divAB_avg:.5f}\t{divAB_std:.5f}"
-        res += f"{divAC_avg:.5f}\t{divAC_std:.5f}"
-        res += f"{divAD_avg:.5f}\t{divAD_std:.5f}"
-        res += f"{divBC_avg:.5f}\t{divBC_std:.5f}"
-        res += f"{divBD_avg:.5f}\t{divBD_std:.5f}"
-        res += f"{divCD_avg:.5f}\t{divCD_std:.5f}"
-
-        res += f"{netdivAB_avg:.5f}\t{netdivAB_std:.5f}"
-        res += f"{netdivAC_avg:.5f}\t{netdivAC_std:.5f}"
-        res += f"{netdivAD_avg:.5f}\t{netdivAD_std:.5f}"
-        res += f"{netdivBC_avg:.5f}\t{netdivBC_std:.5f}"
-        res += f"{netdivBD_avg:.5f}\t{netdivBD_std:.5f}"
-        res += f"{netdivCD_avg:.5f}\t{netdivCD_std:.5f}"
-
-        res += f"{minDivAB_avg:.5f}\t{minDivAB_std:.5f}"
-        res += f"{minDivAC_avg:.5f}\t{minDivAC_std:.5f}"
-        res += f"{minDivAD_avg:.5f}\t{minDivAD_std:.5f}"
-        res += f"{minDivBC_avg:.5f}\t{minDivBC_std:.5f}"
-        res += f"{minDivBD_avg:.5f}\t{minDivBD_std:.5f}"
-        res += f"{minDivCD_avg:.5f}\t{minDivCD_std:.5f}"
-
-        res += f"{maxDivAB_avg:.5f}\t{maxDivAB_std:.5f}"
-        res += f"{maxDivAC_avg:.5f}\t{maxDivAC_std:.5f}"
-        res += f"{maxDivAD_avg:.5f}\t{maxDivAD_std:.5f}"
-        res += f"{maxDivBC_avg:.5f}\t{maxDivBC_std:.5f}"
-        res += f"{maxDivBD_avg:.5f}\t{maxDivBD_std:.5f}"
-        res += f"{maxDivCD_avg:.5f}\t{maxDivCD_std:.5f}"
-
-        res += f"{GminAB_avg:.5f}\t{GminAB_std:.5f}"
-        res += f"{GminAC_avg:.5f}\t{GminAC_std:.5f}"
-        res += f"{GminAD_avg:.5f}\t{GminAD_std:.5f}"
-        res += f"{GminBC_avg:.5f}\t{GminBC_std:.5f}"
-        res += f"{GminBD_avg:.5f}\t{GminBD_std:.5f}"
-        res += f"{GminCD_avg:.5f}\t{GminCD_std:.5f}"
-
-        res += f"{GmaxAB_avg:.5f}\t{GmaxAB_std:.5f}"
-        res += f"{GmaxAC_avg:.5f}\t{GmaxAC_std:.5f}"
-        res += f"{GmaxAD_avg:.5f}\t{GmaxAD_std:.5f}"
-        res += f"{GmaxBC_avg:.5f}\t{GmaxBC_std:.5f}"
-        res += f"{GmaxBD_avg:.5f}\t{GmaxBD_std:.5f}"
-        res += f"{GmaxCD_avg:.5f}\t{GmaxCD_std:.5f}"
-
-        res += f"{FST_AB_avg:.5f}\t{FST_AB_std:.5f}"
-        res += f"{FST_AC_avg:.5f}\t{FST_AC_std:.5f}"
-        res += f"{FST_AD_avg:.5f}\t{FST_AD_std:.5f}"
-        res += f"{FST_BC_avg:.5f}\t{FST_BC_std:.5f}"
-        res += f"{FST_BD_avg:.5f}\t{FST_BD_std:.5f}"
-        res += f"{FST_CD_avg:.5f}\t{FST_CD_std:.5f}"
-
-        res += f"{D_AB_C_avg:.5f}\t{D_AB_C_std:.5f}"
-        res += f"{D_AB_C.count(-1):.5f}\t{D_AB_C.count(1):.5f}"
-        res += f"{fd_AB_C_avg:.5f}\t{fd_AB_C_std:.5f}"
-        res += f"{fhom_AB_C_avg:.5f}\t{fhom_AB_C_std:.5f}"
-        res += f"{D_AB_D_avg:.5f}\t{D_AB_D_std:.5f}"
-        res += f"{D_AB_D.count(-1):.5f}\t{D_AB_D.count(1):.5f}"
-        res += f"{fd_AB_D_avg:.5f}\t{fd_AB_D_std:.5f}"
-        res += f"{fhom_AB_D_avg:.5f}\t{fhom_AB_D_std:.5f}"
-        res += f"{D_BA_C_avg:.5f}\t{D_BA_C_std:.5f}"
-        res += f"{D_BA_C.count(-1):.5f}\t{D_BA_C.count(1):.5f}"
-        res += f"{fd_BA_C_avg:.5f}\t{fd_BA_C_std:.5f}"
-        res += f"{fhom_BA_C_avg:.5f}\t{fhom_BA_C_std:.5f}"
-        res += f"{D_BA_D_avg:.5f}\t{D_BA_D_std:.5f}"
-        res += f"{D_BA_D.count(-1):.5f}\t{D_BA_D.count(1):.5f}"
-        res += f"{fd_BA_D_avg:.5f}\t{fd_BA_D_std:.5f}"
-        res += f"{fhom_BA_D_avg:.5f}\t{fhom_BA_D_std:.5f}"
-        res += f"{D_CD_A_avg:.5f}\t{D_CD_A_std:.5f}"
-        res += f"{D_CD_A.count(-1):.5f}\t{D_CD_A.count(1):.5f}"
-        res += f"{fd_CD_A_avg:.5f}\t{fd_CD_A_std:.5f}"
-        res += f"{fhom_CD_A_avg:.5f}\t{fhom_CD_A_std:.5f}"
-        res += f"{D_CD_B_avg:.5f}\t{D_CD_B_std:.5f}"
-        res += f"{D_CD_B.count(-1):.5f}\t{D_CD_B.count(1):.5f}"
-        res += f"{fd_CD_B_avg:.5f}\t{fd_CD_B_std:.5f}"
-        res += f"{fhom_CD_B_avg:.5f}\t{fhom_CD_B_std:.5f}"
-        res += f"{D_DC_A_avg:.5f}\t{D_DC_A_std:.5f}"
-        res += f"{D_DC_A.count(-1):.5f}\t{D_DC_A.count(1):.5f}"
-        res += f"{fd_DC_A_avg:.5f}\t{fd_DC_A_std:.5f}"
-        res += f"{fhom_DC_A_avg:.5f}\t{fhom_DC_A_std:.5f}"
-        res += f"{D_DC_B_avg:.5f}\t{D_DC_B_std:.5f}"
-        res += f"{D_DC_B.count(-1):.5f}\t{D_DC_B.count(1):.5f}"
-        res += f"{fd_DC_B_avg:.5f}\t{fd_DC_B_std:.5f}"
+        res += f"{nSim_cnt-1}\t{bialsites_avg}\t{bialsites_std}\t"
+        res += f"{sfAB_avg:.5f}\t{sfAB_std:.5f}\t"
+        res += f"{sfAC_avg:.5f}\t{sfAC_std:.5f}\t"
+        res += f"{sfAD_avg:.5f}\t{sfAD_std:.5f}\t"
+        res += f"{sfBC_avg:.5f}\t{sfBC_std:.5f}\t"
+        res += f"{sfBD_avg:.5f}\t{sfBD_std:.5f}\t"
+        res += f"{sfCD_avg:.5f}\t{sfCD_std:.5f}\t"
+        res += f"{sxA_avg:.5f}\t{sxA_std:.5f}\t"
+        res += f"{sxB_avg:.5f}\t{sxB_std:.5f}\t"
+        res += f"{sxC_avg:.5f}\t{sxC_std:.5f}\t"
+        res += f"{sxD_avg:.5f}\t{sxD_std:.5f}\t"
+        res += f"{ssAB_avg:.5f}\t{ssAB_std:.5f}\t"
+        res += f"{ssAC_avg:.5f}\t{ssAC_std:.5f}\t"
+        res += f"{ssAD_avg:.5f}\t{ssAD_std:.5f}\t"
+        res += f"{ssBC_avg:.5f}\t{ssBC_std:.5f}\t"
+        res += f"{ssBD_avg:.5f}\t{ssBD_std:.5f}\t"
+        res += f"{ssCD_avg:.5f}\t{ssCD_std:.5f}\t"
+        #res += f"{successive_ss_avg:.5f}\t{successive_ss_std:.5f}\t"
+        res += f"{piA_avg:.5f}\t{piA_std:.5f}\t"
+        res += f"{piB_avg:.5f}\t{piB_std:.5f}\t"
+        res += f"{piC_avg:.5f}\t{piC_std:.5f}\t"
+        res += f"{piD_avg:.5f}\t{piD_std:.5f}\t"
+        res += f"{pearson_r_pi_AB:.5f}\t"
+        res += f"{pearson_r_pi_AC:.5f}\t"
+        res += f"{pearson_r_pi_AD:.5f}\t"
+        res += f"{pearson_r_pi_BC:.5f}\t"
+        res += f"{pearson_r_pi_BD:.5f}\t"
+        res += f"{pearson_r_pi_CD:.5f}\t"
+        res += f"{thetaA_avg:.5f}\t{thetaA_std:.5f}\t"
+        res += f"{thetaB_avg:.5f}\t{thetaB_std:.5f}\t"
+        res += f"{thetaC_avg:.5f}\t{thetaC_std:.5f}\t"
+        res += f"{thetaD_avg:.5f}\t{thetaD_std:.5f}\t"
+        res += f"{pearson_r_theta_AB:.5f}\t"
+        res += f"{pearson_r_theta_AC:.5f}\t"
+        res += f"{pearson_r_theta_AD:.5f}\t"
+        res += f"{pearson_r_theta_BC:.5f}\t"
+        res += f"{pearson_r_theta_BD:.5f}\t"
+        res += f"{pearson_r_theta_CD:.5f}\t"
+        res += f"{DtajA_avg:.5f}\t{DtajA_std:.5f}\t"
+        res += f"{DtajB_avg:.5f}\t{DtajB_std:.5f}\t"
+        res += f"{DtajC_avg:.5f}\t{DtajC_std:.5f}\t"
+        res += f"{DtajD_avg:.5f}\t{DtajD_std:.5f}\t"
+        res += f"{divAB_avg:.5f}\t{divAB_std:.5f}\t"
+        res += f"{divAC_avg:.5f}\t{divAC_std:.5f}\t"
+        res += f"{divAD_avg:.5f}\t{divAD_std:.5f}\t"
+        res += f"{divBC_avg:.5f}\t{divBC_std:.5f}\t"
+        res += f"{divBD_avg:.5f}\t{divBD_std:.5f}\t"
+        res += f"{divCD_avg:.5f}\t{divCD_std:.5f}\t"
+        res += f"{netdivAB_avg:.5f}\t{netdivAB_std:.5f}\t"
+        res += f"{netdivAC_avg:.5f}\t{netdivAC_std:.5f}\t"
+        res += f"{netdivAD_avg:.5f}\t{netdivAD_std:.5f}\t"
+        res += f"{netdivBC_avg:.5f}\t{netdivBC_std:.5f}\t"
+        res += f"{netdivBD_avg:.5f}\t{netdivBD_std:.5f}\t"
+        res += f"{netdivCD_avg:.5f}\t{netdivCD_std:.5f}\t"
+        res += f"{minDivAB_avg:.5f}\t{minDivAB_std:.5f}\t"
+        res += f"{minDivAC_avg:.5f}\t{minDivAC_std:.5f}\t"
+        res += f"{minDivAD_avg:.5f}\t{minDivAD_std:.5f}\t"
+        res += f"{minDivBC_avg:.5f}\t{minDivBC_std:.5f}\t"
+        res += f"{minDivBD_avg:.5f}\t{minDivBD_std:.5f}\t"
+        res += f"{minDivCD_avg:.5f}\t{minDivCD_std:.5f}\t"
+        res += f"{maxDivAB_avg:.5f}\t{maxDivAB_std:.5f}\t"
+        res += f"{maxDivAC_avg:.5f}\t{maxDivAC_std:.5f}\t"
+        res += f"{maxDivAD_avg:.5f}\t{maxDivAD_std:.5f}\t"
+        res += f"{maxDivBC_avg:.5f}\t{maxDivBC_std:.5f}\t"
+        res += f"{maxDivBD_avg:.5f}\t{maxDivBD_std:.5f}\t"
+        res += f"{maxDivCD_avg:.5f}\t{maxDivCD_std:.5f}\t"
+        res += f"{GminAB_avg:.5f}\t{GminAB_std:.5f}\t"
+        res += f"{GminAC_avg:.5f}\t{GminAC_std:.5f}\t"
+        res += f"{GminAD_avg:.5f}\t{GminAD_std:.5f}\t"
+        res += f"{GminBC_avg:.5f}\t{GminBC_std:.5f}\t"
+        res += f"{GminBD_avg:.5f}\t{GminBD_std:.5f}\t"
+        res += f"{GminCD_avg:.5f}\t{GminCD_std:.5f}\t"
+        res += f"{GmaxAB_avg:.5f}\t{GmaxAB_std:.5f}\t"
+        res += f"{GmaxAC_avg:.5f}\t{GmaxAC_std:.5f}\t"
+        res += f"{GmaxAD_avg:.5f}\t{GmaxAD_std:.5f}\t"
+        res += f"{GmaxBC_avg:.5f}\t{GmaxBC_std:.5f}\t"
+        res += f"{GmaxBD_avg:.5f}\t{GmaxBD_std:.5f}\t"
+        res += f"{GmaxCD_avg:.5f}\t{GmaxCD_std:.5f}\t"
+        res += f"{FST_AB_avg:.5f}\t{FST_AB_std:.5f}\t"
+        res += f"{FST_AC_avg:.5f}\t{FST_AC_std:.5f}\t"
+        res += f"{FST_AD_avg:.5f}\t{FST_AD_std:.5f}\t"
+        res += f"{FST_BC_avg:.5f}\t{FST_BC_std:.5f}\t"
+        res += f"{FST_BD_avg:.5f}\t{FST_BD_std:.5f}\t"
+        res += f"{FST_CD_avg:.5f}\t{FST_CD_std:.5f}\t"
+        res += f"{D_AB_C_avg:.5f}\t{D_AB_C_std:.5f}\t"
+        res += f"{D_AB_C.count(-1):.5f}\t{D_AB_C.count(1):.5f}\t"
+        res += f"{fd_AB_C_avg:.5f}\t{fd_AB_C_std:.5f}\t"
+        res += f"{fhom_AB_C_avg:.5f}\t{fhom_AB_C_std:.5f}\t"
+        res += f"{D_AB_D_avg:.5f}\t{D_AB_D_std:.5f}\t"
+        res += f"{D_AB_D.count(-1):.5f}\t{D_AB_D.count(1):.5f}\t"
+        res += f"{fd_AB_D_avg:.5f}\t{fd_AB_D_std:.5f}\t"
+        res += f"{fhom_AB_D_avg:.5f}\t{fhom_AB_D_std:.5f}\t"
+        res += f"{D_BA_C_avg:.5f}\t{D_BA_C_std:.5f}\t"
+        res += f"{D_BA_C.count(-1):.5f}\t{D_BA_C.count(1):.5f}\t"
+        res += f"{fd_BA_C_avg:.5f}\t{fd_BA_C_std:.5f}\t"
+        res += f"{fhom_BA_C_avg:.5f}\t{fhom_BA_C_std:.5f}\t"
+        res += f"{D_BA_D_avg:.5f}\t{D_BA_D_std:.5f}\t"
+        res += f"{D_BA_D.count(-1):.5f}\t{D_BA_D.count(1):.5f}\t"
+        res += f"{fd_BA_D_avg:.5f}\t{fd_BA_D_std:.5f}\t"
+        res += f"{fhom_BA_D_avg:.5f}\t{fhom_BA_D_std:.5f}\t"
+        res += f"{D_CD_A_avg:.5f}\t{D_CD_A_std:.5f}\t"
+        res += f"{D_CD_A.count(-1):.5f}\t{D_CD_A.count(1):.5f}\t"
+        res += f"{fd_CD_A_avg:.5f}\t{fd_CD_A_std:.5f}\t"
+        res += f"{fhom_CD_A_avg:.5f}\t{fhom_CD_A_std:.5f}\t"
+        res += f"{D_CD_B_avg:.5f}\t{D_CD_B_std:.5f}\t"
+        res += f"{D_CD_B.count(-1):.5f}\t{D_CD_B.count(1):.5f}\t"
+        res += f"{fd_CD_B_avg:.5f}\t{fd_CD_B_std:.5f}\t"
+        res += f"{fhom_CD_B_avg:.5f}\t{fhom_CD_B_std:.5f}\t"
+        res += f"{D_DC_A_avg:.5f}\t{D_DC_A_std:.5f}\t"
+        res += f"{D_DC_A.count(-1):.5f}\t{D_DC_A.count(1):.5f}\t"
+        res += f"{fd_DC_A_avg:.5f}\t{fd_DC_A_std:.5f}\t"
+        res += f"{fhom_DC_A_avg:.5f}\t{fhom_DC_A_std:.5f}\t"
+        res += f"{D_DC_B_avg:.5f}\t{D_DC_B_std:.5f}\t"
+        res += f"{D_DC_B.count(-1):.5f}\t{D_DC_B.count(1):.5f}\t"
+        res += f"{fd_DC_B_avg:.5f}\t{fd_DC_B_std:.5f}\t"
         res += f"{fhom_DC_B_avg:.5f}\t{fhom_DC_B_std:.5f}"
 
         #res += "{0:.5f:.5f}\t".format(pearson_r_div_netDiv)

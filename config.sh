@@ -7,7 +7,7 @@ nspecies=4
 nameA=hel_AM
 nameB=hel_AT
 nameC=hel_CA
-nameD=ZORO
+nameD=ZORO #NA if none
 list_topo=("topo1" "topo2" ) #[1 or 2 if 1 = population 2 derived from pop 1, if 2: population 2 derived from pop 3 ]
 list_bottleneck=("Y" "N")
 topo1="YES" #
