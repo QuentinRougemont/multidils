@@ -23,8 +23,7 @@ eval "$(conda shell.bash hook)"
 conda activate multidils
 #===============================================================================
 #get parameter from files and args
-#source config3pop.sh
-source config4pop.sh
+source config.sh
 ncores=$1
 ntrees=$2 
 

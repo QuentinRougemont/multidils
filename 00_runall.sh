@@ -42,6 +42,7 @@ echo "nreps is $nReps"
 #paths and slurm scripts:
 if [[ "${SLURM}" = "NO" ]] ; then
     NOSLURMPATH=$binpath/noslurm/
+    submit_vcf2fa="$NOSLURMPATH"/000_vcf2fa.sh" 
     submit_fa2bp="$NOSLURMPATH"/"00_submit_fasta2bp.sh"
     submit_sim="$NOSLURMPATH"/"01_submit_sims.sh"                  #to submit as a job-array of 10
     submit_modelCompR="$NOSLURMPATH"/"02_model_comp.sh"           #lanceur Rscript 
@@ -55,6 +56,7 @@ if [[ "${SLURM}" = "NO" ]] ; then
 else #assumes SLURM cluster:
     DEPENDS="--dependency=afterok:"
     SLURMPATH=$binpath/slurm/
+    submit_vcf2fa="$SLURMPATH"/000_vcf2fa.sh" 
     submit_fa2bp="$SLURMPATH"/"00_submit_fasta2bp.sh" 
     submit_sim="$SLURMPATH"/"01_submit_sims.sh"                  #to submit as a job-array of 10
     submit_modelCompR="$SLURMPATH"/"02_model_comp.sh"           #lanceur Rscript 
@@ -94,11 +96,23 @@ failure() {
 trap 'failure ${LINENO} "$BASH_COMMAND"' ERR
 #===============================================================================
 #step 00 - vcf2fasta 
+if [[ "${SLURM}" = "YES" ]] ; then
+    vc2fa=$(sbatch $submit_vcf2fa |awk '{print $4}' ) #other parameter will be source from config file  
+fi
+if [[ "${SLURM}" = "NO" ]] ; then
+    #create input 
+    $submit_vcf2fa
+    if [[  "${PIPESTATUS[0]}" -ne 0 ]] ; then 
+        printf "error creation of input failed\n"
+        exit   1
+    fi 
+fi
+
 #to insert here
 #===============================================================================
 #step 0 - fasta2bpfile and stats
 if [[ "${SLURM}" = "YES" ]] ; then
-    createInput=$(sbatch $submit_fa2bp |awk '{print $4}' ) #other parameter will be source from config file  
+    createInput=$(sbatch "$DEPENPDS""$vc2fa" $submit_fa2bp |awk '{print $4}' ) #other parameter will be source from config file  
 fi
 if [[ "${SLURM}" = "NO" ]] ; then
     #create input 
@@ -949,36 +963,22 @@ comp0=$(sbatch "$DEPENDS""$deps" "$submit_modelCompR" "$ncores" "$ntrees"  | awk
 else 
     echo "no SLURM scheduler"
     echo "running model comparison"
-    #TO DO: insert a check to see if output files already exists. 
-    target=$(( $(("$nReps" + 1 )) * "$nCPUsSims" ))
-    cd $timeStamp 
-    cd 00_modelComp
-    ls -d topo* > list.models
-    for i in $(cat list.models ) ; do 
-        zcat "$i"/"$i"_*/ABCstat.txt.gz \
-            |wc -l\
-            |awk -v var="$i" -v N=$target '{print var"\t"$0"\t"$1 /N}' \
-            |awk '{if ($3=="1") {print $0"\tvalid"} else {print $0"\tnot_valid" }}'; 
-        done   >> check.files
-        #test=$(grep -c "not_valid" check.files )
-    awk '$4=="not_valid" {print $1}' check.files > model.to.run
+    #simpler check:
+    for i in $(find . -name "priorfile.txt1.gz" ) ; do zcat $i |wc -l |awk -v var=$i '{print var"\t"$0}' >> check ; done
+    sed 's#/#\t#g' check |awk '{print $4"\t"$NF"\t"$(NF)-1}' |sort |uniq -c |awk '{print $2"\t"$1*$NF}' >> compute.check
+    awk '{if ($2!=10000) {print $1}}' compute.check > model.to.run    
     if [ -s "model.to.run" ] ; 
-    then 
-        echo "error some models are incomplete please check the check.files " ; 
-        awk '$4=="not_valid" {print $1}' check.files > model.to.run
-        awk '{gsub("_","\t",$0); print }' model.to.run \
+    then
+    awk '{gsub("_","\t",$0); print }' model.to.run \
        |awk '{if($2=="bott") 
             {print "${submit_sim}","${nReps}",$3,$1,"Y 00_modelComp",$1"_"$2"_"$3"_"$4"_"$5,$4,$5} 
             else 
         {print "${submit_sim}","${nReps}",$3,$1,"N 00_modelComp",$1"_"$2"_"$3"_"$4"_"$5,$4,$5}
         }' > rerun
-        cp rerun ../../
-        cd ../../
-        bash rerun
-     else 
-        echo "all models have the good number of repetition" ;
-	cd ../../
-      fi
+    basg rerun
+    else
+        echo ""
+    fi 
     "$submit_modelCompR" "$ncores" "$ntrees" 
 fi
 #===============================================================================

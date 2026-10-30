@@ -14,8 +14,7 @@ import os
 import sys
 import gzip
 
-from random import sample
-timeStamp=sys.argv[1] #01_results in general 
+timeStamp=sys.argv[1] #01_results in general
 
 def cr_sqrt(x):
     """

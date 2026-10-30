@@ -372,7 +372,6 @@ res += "FST_AC_avg\tFST_AC_std\t"
 res += "FST_BC_avg\tFST_BC_std\n"
 outfile.write(res)
 
-
 #by loci:
 res = "dataset\tbialsites_avg\t"
 res += "sfAB_avg\t"
@@ -447,9 +446,6 @@ for line in sys.stdin: # read the ms's output from the stdin
             maxDivAB, maxDivAC, maxDivBC = [], [], []
             #GminAB, GminAC, GminBC = [], [], []
             #GmaxAB, GmaxAC, GmaxBC = [], [], []
-            #D_AB_C, D_BA_C = [], []
-            #fd_AB_C, fd_BA_C = [], []
-            #fhom_AB_C, fhom_BA_C = [], []
 
         nLoci_cnt += 1
         nSam_cnt = 0 # count the number of treated individuals within a locus
@@ -510,30 +506,18 @@ for line in sys.stdin: # read the ms's output from the stdin
             FST_AC.append(-9)
             FST_BC.append(-9)
 
-            #D_AB_C.append(0)
-            #D_BA_C.append(0)
-
-            #fd_AB_C.append(0)
-            #fd_BA_C.append(0)
-
-            #fhom_AB_C.append(0)
-            #fhom_BA_C.append(0)
-            #noSs_noSf += 1
         if segsites != 0:
             if "positions" not in line and line!="\n":
                 nSam_cnt += 1
                 if nSam_cnt <= nSamA[nLoci_cnt - 1]:
                     spA.append(line.strip())
-                #if nSam_cnt > nSamA[nLoci_cnt - 1] wnd nSam_cnt <= (nSamA[nLoci_cnt - 1] + nSamB[nLoci_cnt - 1]):
                 if  nSamA[nLoci_cnt - 1] < nSam_cnt <= (nSamA[nLoci_cnt - 1] + nSamB[nLoci_cnt - 1]):
                     spB.append(line.strip())
-                #if nSam_cnt > (nSamA[nLoci_cnt - 1] + nSamB[nLoci_cnt - 1]) and nSam_cnt <= (nSamA[nLoci_cnt - 1] + nSamB[nLoci_cnt - 1] + nSamC[nLoci_cnt - 1]):
+                if (nSamA[nLoci_cnt - 1] + nSamB[nLoci_cnt - 1]) < nSam_cnt <= (nSamA[nLoci_cnt - 1] + nSamB[nLoci_cnt - 1] + nSamC[nLoci_cnt - 1]):
                     spC.append(line.strip())
 
                 # end of the block of sequences -> start the calculations of various statistics
                 if nSam_cnt == (nSamA[nLoci_cnt - 1] + nSamB[nLoci_cnt - 1] + nSamC[nLoci_cnt - 1]):
-                    #print("locus {0}".format(nLoci_cnt))
-                    #print("spA\n{0}\n\nspB\n{1}\n\nspC\n{2}\n".format("\n".join(spA), "\n".join(spB), "\n".join(spC)))
                     tmpA = compFreq(spA, segsites)
                     freqA = tmpA['freq']
                     piA.append(tmpA['pi']/L[nLoci_cnt - 1])
@@ -579,22 +563,7 @@ for line in sys.stdin: # read the ms's output from the stdin
                     sfBC.append(tmp_BC['sf']/(1.0*L[nLoci_cnt - 1]))
                     ssBC.append(tmp_BC['ss']/(1.0*L[nLoci_cnt - 1]))
 
-                    #successive_ss.append(tmp['successive_ss'])
-                    # test if loci has both ss, sf, or only one of two, etc ...
-                    #if tmp['sf'] > 0:
-                    #    if tmp['ss'] > 0:
-                    #        ss_sf += 1
-                    #    if tmp['ss'] == 0:
-                    #        noSs_sf += 1
-                    #if tmp['sf'] == 0:
-                    #    if tmp['ss'] > 0:
-                    #        ss_noSf += 1
-                    #    if tmp['ss'] == 0:
-                    #        noSs_noSf += 1
 
-                    # theta = sx + ss
-#                    thetaA_locus = (tmp['sxA']+tmp['ss'])/a1_spA[nLoci_cnt - 1]
-#                    thetaB_locus = (tmp['sxB']+tmp['ss'])/a1_spB[nLoci_cnt - 1]
                     thetaA_locus = (tmpA['nSNPs'])/a1_spA[nLoci_cnt - 1]
                     thetaB_locus = (tmpB['nSNPs'])/a1_spB[nLoci_cnt - 1]
                     thetaC_locus = (tmpC['nSNPs'])/a1_spC[nLoci_cnt - 1]
@@ -603,10 +572,6 @@ for line in sys.stdin: # read the ms's output from the stdin
                     thetaC.append(thetaC_locus/L[nLoci_cnt - 1 ])
 
                     # Taj
-#                    DtajA.append(tajD(tmpA['pi'], thetaA_locus, nSamA[nLoci_cnt - 1], tmp['sxA']+tmp['ss'], a1_spA[nLoci_cnt-1], a2_spA[nLoci_cnt-1]))
-#                    DtajB.append(tajD(tmpB['pi'], thetaB_locus, nSamB[nLoci_cnt - 1], tmp['sxB']+tmp['ss'], a1_spB[nLoci_cnt-1], a2_spB[nLoci_cnt-1]))
-#                    DtajC.append(tajD(tmpC['pi'], thetaC_locus, nSamC[nLoci_cnt - 1], tmp['sxC']+tmp['ss'], a1_spC[nLoci_cnt-1], a2_spC[nLoci_cnt-1]))
-#                    #DtajD.append(tajD(tmpD['pi'], thetaD_locus, nSamD[nLoci_cnt - 1], tmp['sxD']+tmp['ss'], a1_spD[nLoci_cnt-1], a2_spD[nLoci_cnt-1]))
                     DtajA.append(tajD(tmpA['pi'], thetaA_locus, nSamA[nLoci_cnt - 1], tmpA['nSNPs'], a1_spA[nLoci_cnt-1], a2_spA[nLoci_cnt-1]))
                     DtajB.append(tajD(tmpB['pi'], thetaB_locus, nSamB[nLoci_cnt - 1], tmpB['nSNPs'], a1_spB[nLoci_cnt-1], a2_spB[nLoci_cnt-1]))
                     DtajC.append(tajD(tmpC['pi'], thetaC_locus, nSamC[nLoci_cnt - 1], tmpC['nSNPs'], a1_spC[nLoci_cnt-1], a2_spC[nLoci_cnt-1]))
@@ -650,38 +615,6 @@ for line in sys.stdin: # read the ms's output from the stdin
                     FST_AC.append(Fst(cr_sum(tmpA['pi_SNPs']), cr_sum(tmpC['pi_SNPs']), cr_sum(piT_AC)))
                     FST_BC.append(Fst(cr_sum(tmpB['pi_SNPs']), cr_sum(tmpC['pi_SNPs']), cr_sum(piT_BC)))
 
-                    # ABBA_BABA
-                    #ABBA_BABA_res = ABBA_BABA(spA, spB, spC, spD)
-                    #D_AB_C.append(ABBA_BABA_res['D_AB_C'])
-                    #D_AB_D.append(ABBA_BABA_res['D_AB_D'])
-                    #D_BA_C.append(ABBA_BABA_res['D_BA_C'])
-                    #D_BA_D.append(ABBA_BABA_res['D_BA_D'])
-                    #D_CD_A.append(ABBA_BABA_res['D_CD_A'])
-                    #D_CD_B.append(ABBA_BABA_res['D_CD_B'])
-                    #D_DC_A.append(ABBA_BABA_res['D_DC_A'])
-                    #D_DC_B.append(ABBA_BABA_res['D_DC_B'])
-
-                    #fd_AB_C.append(ABBA_BABA_res['fd_AB_C'])
-                    #fd_AB_D.append(ABBA_BABA_res['fd_AB_D'])
-                    #fd_BA_C.append(ABBA_BABA_res['fd_BA_C'])
-                    #fd_BA_D.append(ABBA_BABA_res['fd_BA_D'])
-                    #fd_CD_A.append(ABBA_BABA_res['fd_CD_A'])
-                    #fd_CD_B.append(ABBA_BABA_res['fd_CD_B'])
-                    #fd_DC_A.append(ABBA_BABA_res['fd_DC_A'])
-                    #fd_DC_B.append(ABBA_BABA_res['fd_DC_B'])
-
-
-                #    ABBA_BABA_AB_C = ABBA_BABA_v2(tmpA['freq'], tmpB['freq'], tmpC['freq'])
-                #    ABBA_BABA_BA_C = ABBA_BABA_v2(tmpB['freq'], tmpA['freq'], tmpC['freq'])
-
-                #    D_AB_C.append(ABBA_BABA_AB_C['D'])
-                #    D_BA_C.append(ABBA_BABA_BA_C['D'])
-
-                #    fd_AB_C.append(ABBA_BABA_AB_C['fd'])
-                #    fd_BA_C.append(ABBA_BABA_BA_C['fd'])
-
-                #    fhom_AB_C.append(ABBA_BABA_AB_C['fhom'])
-                #    fhom_BA_C.append(ABBA_BABA_BA_C['fhom'])
 
     # compute average and std over of statistics over loci
     if nLoci_cnt != 0 and len(sxA) == nLoci:
@@ -712,9 +645,6 @@ for line in sys.stdin: # read the ms's output from the stdin
         ssAC_std = cr_std(ssAC, ssAC_avg)
         ssBC_avg = cr_mean(ssBC)
         ssBC_std = cr_std(ssBC, ssBC_avg)
-
-        #successive_ss_avg = cr_mean(successive_ss)
-        #successive_ss_std = cr_std(successive_ss, successive_ss_avg)
 
         piA_avg = cr_mean(piA)
         piA_std = cr_std(piA, piA_avg)
@@ -922,7 +852,6 @@ for line in sys.stdin: # read the ms's output from the stdin
             FST_AC_avg = FST_AC[locus_tmp]
             FST_BC_avg = FST_BC[locus_tmp]
 
-            #print("dataset {0}: {1} loci".format(nSim_cnt-1, len(ss)))
             res = ""
             res += f"{dataset[locus_tmp]}\t{bialsites_avg}\t"
             res += f"{sfAB_avg:.5f}\t"

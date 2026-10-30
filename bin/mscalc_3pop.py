@@ -457,9 +457,9 @@ for line in sys.stdin: # read the ms's output from the stdin
 				nSam_cnt += 1
 				if nSam_cnt <= nSamA[nLoci_cnt - 1]:
 					spA.append(line.strip())
-				if nSam_cnt > nSamA[nLoci_cnt - 1] and nSam_cnt <= (nSamA[nLoci_cnt - 1] + nSamB[nLoci_cnt - 1]):
+				if  nSamA[nLoci_cnt - 1] < nSam_cnt <= (nSamA[nLoci_cnt - 1] + nSamB[nLoci_cnt - 1]):
 					spB.append(line.strip())
-				if nSam_cnt > (nSamA[nLoci_cnt - 1] + nSamB[nLoci_cnt - 1]) and nSam_cnt <= (nSamA[nLoci_cnt - 1] + nSamB[nLoci_cnt - 1] + nSamC[nLoci_cnt - 1]):
+				if  (nSamA[nLoci_cnt - 1] + nSamB[nLoci_cnt - 1]) < nSam_cnt <= (nSamA[nLoci_cnt - 1] + nSamB[nLoci_cnt - 1] + nSamC[nLoci_cnt - 1]):
 					spC.append(line.strip())
 					
 				# end of the block of sequences -> start the calculations of various statistics
