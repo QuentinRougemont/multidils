@@ -24,18 +24,17 @@ subfolder=$6   #eg: topo1_SC_bottleneck_Netype_migtype
 Netype=$7
 migtype=$8
 
-seq 1 10 > array.tmp
-#arraysize=$(sed -n "${SLURM_ARRAY_TASK_ID}p" array.tmp ) 
-#$binpath/slurm/submit_sims_array.sh $arraysize
-$binpath/slurm/submit_sims_array.sh array.tmp \
-        "$nReps" \
-        "$model" \
-        "$topo" \
-        "$bott" \
-        "$folder" \
-        "$subfolder" \
-        "$Netype" \
-        "$migtype" \
+seq 1 "$nCPUS" > array."$subfolder".tmp
+
+$binpath/slurm/submit_sims_array.sh array."$subfolder".tmp \
+    "$nReps" \
+    "$model" \
+    "$topo" \
+    "$bott" \
+    "$folder" \
+    "$subfolder" \
+    "$Netype" \
+    "$migtype" \
 
 
-rm array.tmp
+rm array."$subfolder".tmp

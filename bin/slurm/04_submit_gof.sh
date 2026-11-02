@@ -13,7 +13,7 @@ cd "$SLURM_SUBMIT_DIR"
 #source /local/env/envconda3.sh
 conda activate multidils
 
-source config3pop.sh
+source config.sh
 
 nReps=$1
 model=$2
@@ -27,10 +27,10 @@ posteriorfile=$9
 gof=${10}        #
 deviation=${11} #joint or random-beta
 
-seq 1 40 > array.tmp
+seq 1 40 > array."$subfolder".tmp
 #arraysize=$(sed -n "${SLURM_ARRAY_TASK_ID}p" array.tmp ) 
 #$binpath/slurm/submit_sims_array.sh $arraysize
-$binpath/slurm/submit_sims_gof_array.sh array.tmp \
+$binpath/slurm/submit_sims_gof_array.sh array."$subfolder".tmp \
         "$nReps" \
         "$model" \
         "$topo" \

@@ -23,7 +23,7 @@ eval "$(conda shell.bash hook)"
 conda activate my_cool_pypy
 #===============================================================================
 #get parameter from files and args
-source config3pop.sh
+source config.sh
 nReps=$1
 model=$2       		#$bestModel #make sur it is parsing the file
 topo=$3        		#bestTopo 

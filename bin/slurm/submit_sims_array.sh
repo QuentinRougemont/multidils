@@ -1,6 +1,6 @@
 #!/bin/bash
 
-source config3pop.sh
+source config.sh
 
 rep=$1
 
@@ -15,9 +15,13 @@ Netype=$8
 migtype=$9
 
 #outgroup/binpath and m12 m21 ... are downloaded from config3pop.sh
-if [ -z ${outgroup+x} ] ; then og=0 else og=1 ; fi 
- 
-"$binpath"/02_submit_simulations_3pop.py \
+if [ -z "${outgroup}" ] ; then og=0 ; else og=1 ; fi 
+if [ "$bott" == 'bott' ] ; then bottle=Y ; else bottle=N ; fi
+if [ "$nspecies" == 3 ] ; then fourpop=0 ; elif [ "$nspecies" == 4 ] ; then fourpop=1 ; else echo "error you specified a wrong number of species {3/4}" ; exit ; fi 
+if [[ "$fourpop" = 0 ]] ; 
+then
+    echo running three pop model
+    "$binpath"/03_submit_simulations_3pop.py \
         "$outgroup" \
         "$nReps" \
         "$rep" \
@@ -30,3 +34,21 @@ if [ -z ${outgroup+x} ] ; then og=0 else og=1 ; fi
         "$migtype" \
         "$m12" "$m21" "$m13" "$m31" "$m23" "$m32" \
         "$binpath"
+fi
+if [[ "$fourpop" = 1 ]] ; 
+then
+#    echo running four pop model
+    "$binpath"/03_submit_simulations_3pop.py \
+        "$outgroup" \
+        "$nReps" \
+        "$rep" \
+        "$model" \
+        "$topo"  \
+        "$bott" \
+        "$folder" \
+        "$subfolder" \
+        "$Netype" \
+        "$migtype" \
+        "$m12" "$m21" "$m13" "$m31" "$m23" "$m32" "$m14" "$m41" "$m24" "$m42" "$m34" "$m42"\
+        "$binpath"
+fi

@@ -93,7 +93,7 @@ priorcommand=" datapath=" + path
 priorcommand+=" simulationpath=" + datapath
 priorcommand+=" model=" + model
 priorcommand+=" topology=" + topology
-priorcommand+=" nMultilocus=" + nmultilocus
+priorcommand+=" nMultilocus=" + str(nmultilocus)
 priorcommand+=" bottleneck=" + bottleneck
 priorcommand+=" AB=" + migAB
 priorcommand+=" BA=" + migBA
