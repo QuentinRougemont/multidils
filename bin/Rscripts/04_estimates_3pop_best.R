@@ -80,19 +80,19 @@ for(model_tmp in list_models_param){
                               path2observation=path2observation, 
                               ncores=ncores)
 
-    write('param\tHPD2.5%\tmedian\tHPD%97.5', outfile, append=T)
+    write('param\tmethod\tHPD2.5%\tmedian\tHPD%97.5', outfile, append=T)
 
     for(i in 1:ncol(posterior[['neural_network']])){
         param_i = colnames(posterior[['neural_network']])[i]
     if(param_i=='N1' || param_i=='N2' || param_i=='N3' || 
        param_i=='N1_bott' || param_i=='N2_bott' || param_i=='N3_bott' || 
        param_i=='Na' || param_i=='Na_12' || param_i=='Na_13' || param_i=='Na_23' ){
-        write(paste(param_i, 
+        write(paste(param_i,'ABC', 
                 as.numeric(quantile(posterior[['neural_network']][,i], 0.025))*Nref, 
                 as.numeric(quantile(posterior[['neural_network']][,i], 0.5))*Nref, 
                 as.numeric(quantile(posterior[['neural_network']][,i], 0.975))*Nref, sep='\t'), 
                 outfile, append=T)
-        write(paste(param_i, 
+        write(paste(param_i,'RF',
                 as.numeric(posterior[['random_forest']][[param_i]][['quantile025']])*Nref, 
                 as.numeric(posterior[['random_forest']][[param_i]][['expectation']])*Nref, 
                 as.numeric(posterior[['random_forest']][[param_i]][['quantile975']])*Nref, sep='\t'), 
@@ -103,24 +103,24 @@ for(model_tmp in list_models_param){
         param_i=='Tsc' || param_i=='Tsc_12' || param_i=='Tsc_13' ||  param_i=='Tsc_23' || 
         param_i=="Tbott_1" || param_i=='Tbott_2' || param_i=='Tbott_3' || 
         param_i=='Tdem1' || param_i=='Tdem2'){
-        write(paste(param_i, 
+        write(paste(param_i, 'ABC',
             as.numeric(quantile(posterior[['neural_network']][,i], 0.025))*4*Nref, 
             as.numeric(quantile(posterior[['neural_network']][,i], 0.5))*4*Nref, 
             as.numeric(quantile(posterior[['neural_network']][,i], 0.975))*4*Nref, sep='\t'), 
             outfile, append=T)
-        write(paste(param_i, 
+        write(paste(param_i, 'RF',
             as.numeric(posterior[['random_forest']][[param_i]][['quantile025']])*4*Nref, 
             as.numeric(posterior[['random_forest']][[param_i]][['expectation']])*4*Nref, 
             as.numeric(posterior[['random_forest']][[param_i]][['quantile975']])*4*Nref, sep='\t'), 
             outfile, append=T)
         
         } else{
-            write(paste(param_i, 
+            write(paste(param_i, 'ABC',
                 as.numeric(quantile(posterior[['neural_network']][,i], 0.025)), 
                 as.numeric(quantile(posterior[['neural_network']][,i], 0.5)), 
                 as.numeric(quantile(posterior[['neural_network']][,i], 0.975)), sep='\t'), 
                 outfile, append=T)
-            write(paste(param_i, 
+            write(paste(param_i, 'RF',
                 as.numeric(posterior[['random_forest']][[param_i]][['quantile025']]), 
                 as.numeric(posterior[['random_forest']][[param_i]][['expectation']]), 
                 as.numeric(posterior[['random_forest']][[param_i]][['quantile975']]), sep='\t'), 

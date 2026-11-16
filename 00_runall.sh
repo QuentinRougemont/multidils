@@ -42,7 +42,7 @@ echo "nreps is $nReps"
 #paths and slurm scripts:
 if [[ "${SLURM}" = "NO" ]] ; then
     NOSLURMPATH=$binpath/noslurm/
-    submit_vcf2fa="$NOSLURMPATH"/000_vcf2fa.sh" 
+    submit_vcf2fa="$NOSLURMPATH"/"000_vcf2fa.sh" 
     submit_fa2bp="$NOSLURMPATH"/"00_submit_fasta2bp.sh"
     submit_sim="$NOSLURMPATH"/"01_submit_sims.sh"                  #to submit as a job-array of 10
     submit_modelCompR="$NOSLURMPATH"/"02_model_comp.sh"           #lanceur Rscript 
@@ -56,17 +56,20 @@ if [[ "${SLURM}" = "NO" ]] ; then
 else #assumes SLURM cluster:
     DEPENDS="--dependency=afterok:"
     SLURMPATH=$binpath/slurm/
-    submit_vcf2fa="$SLURMPATH"/000_vcf2fa.sh" 
+    submit_vcf2fa="$SLURMPATH"/"000_vcf2fa.sh" 
     submit_fa2bp="$SLURMPATH"/"00_submit_fasta2bp.sh" 
     submit_sim="$SLURMPATH"/"01_submit_sims.sh"                  #to submit as a job-array of 10
-    submit_modelCompR="$SLURMPATH"/"02_model_comp.sh"           #lanceur Rscript 
-    submit_paramEstimR="$SLURMPATH"/"03_paramEstim.sh"          #lanceur Rscript
-    submit_gof="$SLURMPATH"/"04_submit_gof.sh"                  #gof
-    submit_gofR="$SLURMPATH"/"05_cp config3.yamlsubmit_gofPCA.sh"              #gof R
-    submit_PCA="$SLURMPATH"/"06_submit_PCA.sh"
-    submit_monolocus="$SLURMPATH"/"07_submit_monolocus.sh"      #monolocus
-    submit_monolocusR="$SLURMPATH"/"08_submit_monolocusComp.sh" #Rscript modelComp monolocus
-    submit_corrparam="$SLURMPATH"/"09_submit_corr.sh"           #correlation bw RF and nnet
+    submit_check="$SUMRPATH"/"02_checkmodelcompletion"
+    submit_modelCompR="$SLURMPATH"/"03_model_comp.sh"           #lanceur Rscript 
+    submit_paramEstimR="$SLURMPATH"/"04_paramEstim.sh"          #lanceur Rscript
+    submit_gof="$SLURMPATH"/"05_submit_gof.sh"                  #gof
+    submit_gofR="$SLURMPATH"/"06_cp config3.yamlsubmit_gofPCA.sh"              #gof R
+    submit_PCA="$SLURMPATH"/"07_submit_PCA.sh"
+    submit_monolocus="$SLURMPATH"/"08_submit_monolocus.sh"      #monolocus
+    submit_monolocusR="$SLURMPATH"/"09_submit_monolocusComp.sh" #Rscript modelComp monolocus
+    submit_corrparam="$SLURMPATH"/"10_submit_corr.sh"           #correlation bw RF and nnet
+    submit_landscape="$SLURMPATH"/"11_landscape.sh"             #plotting the landscape of introgression/barriers and test correlation with chromosomes size
+
 fi
 echo " "
 mkdir "$timeStamp" 2>/dev/null
@@ -97,22 +100,30 @@ trap 'failure ${LINENO} "$BASH_COMMAND"' ERR
 #===============================================================================
 #step 00 - vcf2fasta 
 if [[ "${SLURM}" = "YES" ]] ; then
-    vc2fa=$(sbatch $submit_vcf2fa |awk '{print $4}' ) #other parameter will be source from config file  
+    if [ "$input" = "VCF" ] ; then 
+        vc2fa=$(sbatch $submit_vcf2fa |awk '{print $4}' ) #other parameter will be source from config file  
+    fi
 fi
 if [[ "${SLURM}" = "NO" ]] ; then
-    #create input 
-    $submit_vcf2fa
-    if [[  "${PIPESTATUS[0]}" -ne 0 ]] ; then 
-        printf "error creation of input failed\n"
-        exit   1
-    fi 
+    if [ "$input" = "VCF" ] ; then 
+        #create input 
+        $submit_vcf2fa
+        if [[  "${PIPESTATUS[0]}" -ne 0 ]] ; then 
+            printf "error creation of input failed\n"
+            exit   1
+        fi 
+    fi
 fi
 
 #to insert here
 #===============================================================================
 #step 0 - fasta2bpfile and stats
 if [[ "${SLURM}" = "YES" ]] ; then
-    createInput=$(sbatch "$DEPENPDS""$vc2fa" $submit_fa2bp |awk '{print $4}' ) #other parameter will be source from config file  
+    if [ "$input" = "VCF" ] ; then 
+        createInput=$(sbatch "$DEPENPDS""$vc2fa" $submit_fa2bp |awk '{print $4}' ) #other parameter will be source from config file  
+    else
+        createInput=$(sbatch $submit_fa2bp |awk '{print $4}' ) #other parameter will be source from config file  
+    fi
 fi
 if [[ "${SLURM}" = "NO" ]] ; then
     #create input 
@@ -124,687 +135,39 @@ if [[ "${SLURM}" = "NO" ]] ; then
 fi
 #===============================================================================
 if [[ "${SLURM}" = "NO" ]] ; then
-
-target=$(( $(("$nReps" + 1 )) * "$nCPUsSims" ))
-#run the short way:
-for model in IM AM SI SC ; do
-    for topo in "${list_topo[@]}" ; do
-        for bottleneck in "${list_bottleneck[@]}" ; do
-            for migType in 1M 2M ; do
-                for NeType in 1N 2N ; do 
-                if [ "$bottleneck" == "Y" ] ; then b="bott" ; else b="constant" ; fi
-                    #add check if data exist here:
-                    runline=" "${submit_sim}" "${nReps}" "$model" "$topo" "$bottleneck" 00_modelComp "$topo"_"$b"_"$model"_"$NeType"_"$migType" "$NeType" "$migType" "
-                    fullmod=""$topo"_"$b"_"$model"_"$NeType"_"$migType""
-                    if [ -e $timeStamp/00_modelComp/"$topo"_"$b"_"$model"_"$NeType"_"$migType" ] ; 
-                    then 
-                        for i in $(find "$timeStamp"/00_modelComp/"$fullmod"/ -name "ABCstat.txt.gz" ) ;do 
-                            zcat $i |wc -l ; done \
-                            | awk '{s+=$1}END{print s}' \
-                            | awk -v var="$fullmod" -v N=$target '{print var"\t"$0"\t"$1 /N}' \
-                            | awk -v var="$runline" '{if ($3=="1") {print ""} else {print var } }' >> validation
-                            bash validation
-                    else 
-                       echo -e " "${submit_sim}" "${nReps}" "$model" "$topo" "$bottleneck" 00_modelComp "$topo"_"$b"_"$model"_"$NeType"_"$migType" "$NeType" "$migType" ";
-                       bash "$runline" ;
-	                   if [[  "${PIPESTATUS[0]}" -ne 0 ]] ; then 
-                           printf "error "$topo"_"$b"_"$model"_"$NeType"_"$migType" failed\ncheck your setting/data/cluster\n"
-                           exit   1
-	                    fi 
-                    fi
+    target=$(( $(("$nReps" + 1 )) * "$nCPUsSims" ))
+    #run the short way:
+    for model in IM AM SI SC ; do
+        for topo in "${list_topo[@]}" ; do
+            for bottleneck in "${list_bottleneck[@]}" ; do
+                for migType in 1M 2M ; do
+                    for NeType in 1N 2N ; do 
+                    if [ "$bottleneck" == "Y" ] ; then b="bott" ; else b="constant" ; fi
+                        #add check if data exist here:
+                        runline=" "${submit_sim}" "${nReps}" "$model" "$topo" "$bottleneck" 00_modelComp "$topo"_"$b"_"$model"_"$NeType"_"$migType" "$NeType" "$migType" "
+                        fullmod=""$topo"_"$b"_"$model"_"$NeType"_"$migType""
+                        if [ -e $timeStamp/00_modelComp/"$topo"_"$b"_"$model"_"$NeType"_"$migType" ] ; 
+                        then 
+                            for i in $(find "$timeStamp"/00_modelComp/"$fullmod"/ -name "ABCstat.txt.gz" ) ;do 
+                                zcat $i |wc -l ; done \
+                                | awk '{s+=$1}END{print s}' \
+                                | awk -v var="$fullmod" -v N=$target '{print var"\t"$0"\t"$1 /N}' \
+                                | awk -v var="$runline" '{if ($3=="1") {print ""} else {print var } }' >> validation
+                                bash validation
+                        else 
+                           echo -e " "${submit_sim}" "${nReps}" "$model" "$topo" "$bottleneck" 00_modelComp "$topo"_"$b"_"$model"_"$NeType"_"$migType" "$NeType" "$migType" ";
+                           bash "$runline" ;
+    	                   if [[  "${PIPESTATUS[0]}" -ne 0 ]] ; then 
+                               printf "error "$topo"_"$b"_"$model"_"$NeType"_"$migType" failed\ncheck your setting/data/cluster\n"
+                               exit   1
+    	                    fi 
+                        fi
+                   done
                done
-           done
+            done
         done
     done
-done
-
-#run the loong loooooooooong way:
-    if [[ "${topo1}" = "YES" ]] ; then
-        if [[ "${bottleneck}" = "NO"  ]] ; then
-           "${submit_sim}" "${nReps}" IM topo1 N 00_modelComp topo1_constant_IM_1N_1M 1N 1M  
-	        if [[  "${PIPESTATUS[0]}" -ne 0 ]] ; then 
-	       printf "error topo1_constant_IM_1N_1M failed\ncheck your setting/data/cluster\n"
-                   exit   1
-	        fi 
-           "${submit_sim}" "${nReps}" IM topo1 N 00_modelComp topo1_constant_IM_1N_2M 1N 2M                 
-	        if [[  "${PIPESTATUS[0]}" -ne 0 ]] ; then 
-               printf "error topo1_constant_IM_1N_2M failed\ncheck your setting/data/cluster\n"
-	           exit   1
-	        fi 
-           "${submit_sim}" "${nReps}" IM topo1 N 00_modelComp topo1_constant_IM_2N_1M 2N 1M                 
-	        if [[  "${PIPESTATUS[0]}" -ne 0 ]] ; then 
-               printf "error topo1_constant_IM_2N_1M failed\ncheck your setting/data/cluster\n"
-	           exit   1
-	        fi 
-           "${submit_sim}" "${nReps}" IM topo1 N 00_modelComp topo1_constant_IM_2N_2M 2N 2M                 
-	        if [[  "${PIPESTATUS[0]}" -ne 0 ]] ; then 
-               printf "error topo1_constant_IM_2N_2M failed\ncheck your setting/data/cluster\n"
-	           exit   1
-	        fi 
-            "${submit_sim}" "${nReps}" AM topo1 N 00_modelComp topo1_constant_AM_1N_1M 1N 1M                
-	        if [[  "${PIPESTATUS[0]}" -ne 0 ]] ; then 
-               printf "error topo1_constant_AM_1N_1M failed\ncheck your setting/data/cluster\n"
-	           exit   1
-	        fi 
-            "${submit_sim}" "${nReps}" AM topo1 N 00_modelComp topo1_constant_AM_1N_2M 1N 2M                
-	        if [[  "${PIPESTATUS[0]}" -ne 0 ]] ; then 
-               printf "error topo1_constant_AM_1N_2M failed\ncheck your setting/data/cluster\n"
-	           exit   1
-	        fi 
-            "${submit_sim}" "${nReps}" AM topo1 N 00_modelComp topo1_constant_AM_2N_1M 2N 1M                       
-	        if [[  "${PIPESTATUS[0]}" -ne 0 ]] ; then 
-               printf "error topo1_constant_AM_2N_1M failed\ncheck your setting/data/cluster\n"
-	           exit   1
-	        fi 
-            "${submit_sim}" "${nReps}" AM topo1 N 00_modelComp topo1_constant_AM_2N_2M 2N 2M                
-	        if [[  "${PIPESTATUS[0]}" -ne 0 ]] ; then 
-               printf "error topo1_constant_AM_2N_2M failed\ncheck your setting/data/cluster\n"
-	           exit   1
-	        fi 
-            "${submit_sim}" "${nReps}" SC topo1 N 00_modelComp topo1_constant_SC_1N_1M 1N 1M       
-	        if [[  "${PIPESTATUS[0]}" -ne 0 ]] ; then 
-               printf "error topo1_constant_SC_1N_1M failed\ncheck your setting/data/cluster\n"
-	           exit   1
-	        fi 
-            "${submit_sim}" "${nReps}" SC topo1 N 00_modelComp topo1_constant_SC_1N_2M 1N 2M       
-	        if [[  "${PIPESTATUS[0]}" -ne 0 ]] ; then 
-               printf "error topo1_constant_SC_1N_2M failed\ncheck your setting/data/cluster\n"
-	           exit   1
-	        fi 
-            "${submit_sim}" "${nReps}" SC topo1 N 00_modelComp topo1_constant_SC_2N_1M 2N 1M       
-	        if [[  "${PIPESTATUS[0]}" -ne 0 ]] ; then 
-               printf "error topo1_constant_SM_2N_1M failed\ncheck your setting/data/cluster\n"
-	           exit   1
-	        fi 
-            "${submit_sim}" "${nReps}" SC topo1 N 00_modelComp topo1_constant_SC_2N_2M 2N 2M       
-	        if [[  "${PIPESTATUS[0]}" -ne 0 ]] ; then 
-               printf "error topo1_constant_SC_2N_2M failed\ncheck your setting/data/cluster\n"
-	           exit   1
-	        fi 
-            "${submit_sim}" "${nReps}" SI topo1 N 00_modelComp topo1_constant_SI_1N_1M 1N 1M       
-	        if [[  "${PIPESTATUS[0]}" -ne 0 ]] ; then 
-               printf "error topo1_constant_SI_1N_1M failed\ncheck your setting/data/cluster\n"
-	           exit   1
-	        fi 
-            "${submit_sim}" "${nReps}" SI topo1 N 00_modelComp topo1_constant_SI_2N_1M 2N 1M       
-	        if [[  "${PIPESTATUS[0]}" -ne 0 ]] ; then 
-               printf "error topo1_constant_SI_2N_1M failed\ncheck your setting/data/cluster\n"
-	           exit   1
-	        fi 
-        else 
-           "${submit_sim}" "${nReps}" IM topo1 N 00_modelComp topo1_constant_IM_1N_1M 1N 1M  
-	        if [[  "${PIPESTATUS[0]}" -ne 0 ]] ; then 
-	       printf "error topo1_constant_IM_1N_1M failed\ncheck your setting/data/cluster\n"
-                   exit   1
-	        fi 
-           "${submit_sim}" "${nReps}" IM topo1 N 00_modelComp topo1_constant_IM_1N_2M 1N 2M                 
-	        if [[  "${PIPESTATUS[0]}" -ne 0 ]] ; then 
-               printf "error topo1_constant_IM_1N_2M failed\ncheck your setting/data/cluster\n"
-	           exit   1
-	        fi 
-           "${submit_sim}" "${nReps}" IM topo1 N 00_modelComp topo1_constant_IM_2N_1M 2N 1M                 
-	        if [[  "${PIPESTATUS[0]}" -ne 0 ]] ; then 
-               printf "error topo1_constant_IM_2N_1M failed\ncheck your setting/data/cluster\n"
-	           exit   1
-	        fi 
-           "${submit_sim}" "${nReps}" IM topo1 N 00_modelComp topo1_constant_IM_2N_2M 2N 2M                 
-	        if [[  "${PIPESTATUS[0]}" -ne 0 ]] ; then 
-               printf "error topo1_constant_IM_2N_2M failed\ncheck your setting/data/cluster\n"
-	           exit   1
-	        fi 
-            "${submit_sim}" "${nReps}" AM topo1 N 00_modelComp topo1_constant_AM_1N_1M 1N 1M                
-	        if [[  "${PIPESTATUS[0]}" -ne 0 ]] ; then 
-               printf "error topo1_constant_AM_1N_1M failed\ncheck your setting/data/cluster\n"
-	           exit   1
-	        fi 
-            "${submit_sim}" "${nReps}" AM topo1 N 00_modelComp topo1_constant_AM_1N_2M 1N 2M                
-	        if [[  "${PIPESTATUS[0]}" -ne 0 ]] ; then 
-               printf "error topo1_constant_AM_1N_2M failed\ncheck your setting/data/cluster\n"
-	           exit   1
-	        fi 
-            "${submit_sim}" "${nReps}" AM topo1 N 00_modelComp topo1_constant_AM_2N_1M 2N 1M                       
-	        if [[  "${PIPESTATUS[0]}" -ne 0 ]] ; then 
-               printf "error topo1_constant_AM_2N_1M failed\ncheck your setting/data/cluster\n"
-	           exit   1
-	        fi 
-            "${submit_sim}" "${nReps}" AM topo1 N 00_modelComp topo1_constant_AM_2N_2M 2N 2M                
-	        if [[  "${PIPESTATUS[0]}" -ne 0 ]] ; then 
-               printf "error topo1_constant_AM_2N_2M failed\ncheck your setting/data/cluster\n"
-	           exit   1
-	        fi 
-            "${submit_sim}" "${nReps}" SC topo1 N 00_modelComp topo1_constant_SC_1N_1M 1N 1M       
-	        if [[  "${PIPESTATUS[0]}" -ne 0 ]] ; then 
-               printf "error topo1_constant_SC_1N_1M failed\ncheck your setting/data/cluster\n"
-	           exit   1
-	        fi 
-            "${submit_sim}" "${nReps}" SC topo1 N 00_modelComp topo1_constant_SC_1N_2M 1N 2M       
-	        if [[  "${PIPESTATUS[0]}" -ne 0 ]] ; then 
-               printf "error topo1_constant_SC_1N_2M failed\ncheck your setting/data/cluster\n"
-	           exit   1
-	        fi 
-            "${submit_sim}" "${nReps}" SC topo1 N 00_modelComp topo1_constant_SC_2N_1M 2N 1M       
-	        if [[  "${PIPESTATUS[0]}" -ne 0 ]] ; then 
-               printf "error topo1_constant_SM_2N_1M failed\ncheck your setting/data/cluster\n"
-	           exit   1
-	        fi 
-            "${submit_sim}" "${nReps}" SC topo1 N 00_modelComp topo1_constant_SC_2N_2M 2N 2M       
-	        if [[  "${PIPESTATUS[0]}" -ne 0 ]] ; then 
-               printf "error topo1_constant_SC_2N_2M failed\ncheck your setting/data/cluster\n"
-	           exit   1
-	        fi 
-            "${submit_sim}" "${nReps}" SI topo1 N 00_modelComp topo1_constant_SI_1N_1M 1N 1M       
-	        if [[  "${PIPESTATUS[0]}" -ne 0 ]] ; then 
-               printf "error topo1_constant_SI_1N_1M failed\ncheck your setting/data/cluster\n"
-	           exit   1
-	        fi 
-            "${submit_sim}" "${nReps}" SI topo1 N 00_modelComp topo1_constant_SI_2N_1M 2N 1M       
-	        if [[  "${PIPESTATUS[0]}" -ne 0 ]] ; then 
-               printf "error topo1_constant_SI_2N_1M failed\ncheck your setting/data/cluster\n"
-	           exit   1
-	        fi 
-            "${submit_sim}" "${nReps}" IM topo1 Y 00_modelComp topo1_bott_IM_1N_1M 1N 1M          
-	        if [[  "${PIPESTATUS[0]}" -ne 0 ]] ; then 
-               printf "error topo1_bott_IM_1N_1M failed\ncheck your setting/data/cluster\n"
-	           exit   1
-	        fi 
-            "${submit_sim}" "${nReps}" IM topo1 Y 00_modelComp topo1_bott_IM_1N_2M 1N 2M          
-	        if [[  "${PIPESTATUS[0]}" -ne 0 ]] ; then 
-               printf "error topo1_bott_IM_1N_2M failed\ncheck your setting/data/cluster\n"
-	           exit   1
-	        fi 
-            "${submit_sim}" "${nReps}" IM topo1 Y 00_modelComp topo1_bott_IM_2N_1M 2N 1M          
-	        if [[  "${PIPESTATUS[0]}" -ne 0 ]] ; then 
-               printf "error topo1_bott_IM_2N_1M failed\ncheck your setting/data/cluster\n"
-	           exit   1
-	        fi 
-            "${submit_sim}" "${nReps}" IM topo1 Y 00_modelComp topo1_bott_IM_2N_2M 2N 2M          
-	        if [[  "${PIPESTATUS[0]}" -ne 0 ]] ; then 
-               printf "error topo1_bott_IM_2N_2M failed\ncheck your setting/data/cluster\n"
-	           exit   1
-	        fi 
-            "${submit_sim}" "${nReps}" AM topo1 Y 00_modelComp topo1_bott_AM_1N_1M 1N 1M          
-	        if [[  "${PIPESTATUS[0]}" -ne 0 ]] ; then 
-               printf "error topo1_bott_AM_1N_1M failed\ncheck your setting/data/cluster\n"
-	           exit   1
-	        fi 
-            "${submit_sim}" "${nReps}" AM topo1 Y 00_modelComp topo1_bott_AM_1N_2M 1N 2M      
-	        if [[  "${PIPESTATUS[0]}" -ne 0 ]] ; then 
-               printf "error topo1_bott_AM_1N_2M failed\ncheck your setting/data/cluster\n"
-	           exit   1
-	        fi 
-            "${submit_sim}" "${nReps}" AM topo1 Y 00_modelComp topo1_bott_AM_2N_1M 2N 1M      
-	        if [[  "${PIPESTATUS[0]}" -ne 0 ]] ; then 
-               printf "error topo1_bott_AM_2N_1M failed\ncheck your setting/data/cluster\n"
-	           exit   1
-	        fi 
-            "${submit_sim}" "${nReps}" AM topo1 Y 00_modelComp topo1_bott_AM_2N_2M 2N 2M          
-	        if [[  "${PIPESTATUS[0]}" -ne 0 ]] ; then 
-               printf "error topo1_bott_AM_2N_2M failed\ncheck your setting/data/cluster\n"
-	           exit   1
-	        fi 
-            "${submit_sim}" "${nReps}" SC topo1 Y 00_modelComp topo1_bott_SC_1N_1M 1N 1M          
-	        if [[  "${PIPESTATUS[0]}" -ne 0 ]] ; then 
-               printf "error topo1_bott_SC_1N_1M failed\ncheck your setting/data/cluster\n"
-	           exit   1
-	        fi 
-            "${submit_sim}" "${nReps}" SC topo1 Y 00_modelComp topo1_bott_SC_1N_2M 1N 2M          
-	        if [[  "${PIPESTATUS[0]}" -ne 0 ]] ; then 
-               printf "error topo1_bott_SC_1N_2M failed\ncheck your setting/data/cluster\n"
-	           exit   1
-	        fi 
-            "${submit_sim}" "${nReps}" SC topo1 Y 00_modelComp topo1_bott_SC_2N_1M 2N 1M          
-	        if [[  "${PIPESTATUS[0]}" -ne 0 ]] ; then 
-               printf "error topo1_bott_SC_2N_1M failed\ncheck your setting/data/cluster\n"
-	           exit   1
-	        fi 
-            "${submit_sim}" "${nReps}" SC topo1 Y 00_modelComp topo1_bott_SC_2N_2M 2N 2M          
-	        if [[  "${PIPESTATUS[0]}" -ne 0 ]] ; then 
-               printf "error topo1_bott_SC_2N_2M failed\ncheck your setting/data/cluster\n"
-	           exit   1
-	        fi 
-            "${submit_sim}" "${nReps}" SI topo1 Y 00_modelComp topo1_bott_SI_1N_1M 1N 1M          
-	        if [[  "${PIPESTATUS[0]}" -ne 0 ]] ; then 
-               printf "error topo1_bott_SI_1N_1M failed\ncheck your setting/data/cluster\n"
-	           exit   1
-	        fi 
-            "${submit_sim}" "${nReps}" SI topo1 Y 00_modelComp topo1_bott_SI_2N_1M 2N 1M          
-	        if [[  "${PIPESTATUS[0]}" -ne 0 ]] ; then 
-               printf "error topo1_bott_SI_2N_1M failed\ncheck your setting/data/cluster\n"
-	           exit   1
-	        fi 
-        fi
-    fi
-    if [[ "${topo2}" = "YES" ]] ; then
-        if [[ "${bottleneck}" = "NO"  ]] ; then
-            "${submit_sim}" "${nReps}" IM topo2 N 00_modelComp topo2_constant_IM_1N_1M 1N 1M  
-	        if [[  "${PIPESTATUS[0]}" -ne 0 ]] ; then 
-	        printf "error topo2_constant_IM_1N_1M failed\ncheck your setting/data/cluster\n"
-               exit 1
-	       fi 
-           "${submit_sim}" "${nReps}" IM topo2 N 00_modelComp topo2_constant_IM_1N_2M 1N 2M                 
-	        if [[  "${PIPESTATUS[0]}" -ne 0 ]] ; then 
-               printf "error topo2_constant_IM_1N_2M failed\ncheck your setting/data/cluster\n"
-	           exit   1
-	        fi 
-           "${submit_sim}" "${nReps}" IM topo2 N 00_modelComp topo2_constant_IM_2N_1M 2N 1M                 
-	        if [[  "${PIPESTATUS[0]}" -ne 0 ]] ; then 
-               printf "error topo2_constant_IM_2N_1M failed\ncheck your setting/data/cluster\n"
-	           exit   1
-	        fi 
-           "${submit_sim}" "${nReps}" IM topo2 N 00_modelComp topo2_constant_IM_2N_2M 2N 2M                 
-	        if [[  "${PIPESTATUS[0]}" -ne 0 ]] ; then 
-               printf "error topo2_constant_IM_2N_2M failed\ncheck your setting/data/cluster\n"
-	           exit   1
-	        fi 
-            "${submit_sim}" "${nReps}" AM topo2 N 00_modelComp topo2_constant_AM_1N_1M 1N 1M                
-	        if [[  "${PIPESTATUS[0]}" -ne 0 ]] ; then 
-               printf "error topo2_constant_AM_1N_1M failed\ncheck your setting/data/cluster\n"
-	           exit   1
-	        fi 
-            "${submit_sim}" "${nReps}" AM topo2 N 00_modelComp topo2_constant_AM_1N_2M 1N 2M                
-	        if [[  "${PIPESTATUS[0]}" -ne 0 ]] ; then 
-               printf "error topo2_constant_AM_1N_2M failed\ncheck your setting/data/cluster\n"
-	           exit   1
-	        fi 
-            "${submit_sim}" "${nReps}" AM topo2 N 00_modelComp topo2_constant_AM_2N_1M 2N 1M                       
-	        if [[  "${PIPESTATUS[0]}" -ne 0 ]] ; then 
-               printf "error topo2_constant_AM_2N_1M failed\ncheck your setting/data/cluster\n"
-	           exit   1
-	        fi 
-            "${submit_sim}" "${nReps}" AM topo2 N 00_modelComp topo2_constant_AM_2N_2M 2N 2M                
-	        if [[  "${PIPESTATUS[0]}" -ne 0 ]] ; then 
-               printf "error topo2_constant_AM_2N_2M failed\ncheck your setting/data/cluster\n"
-	           exit   1
-	        fi 
-            "${submit_sim}" "${nReps}" SC topo2 N 00_modelComp topo2_constant_SC_1N_1M 1N 1M       
-	        if [[  "${PIPESTATUS[0]}" -ne 0 ]] ; then 
-               printf "error topo2_constant_SC_1N_1M failed\ncheck your setting/data/cluster\n"
-	           exit   1
-	        fi 
-            "${submit_sim}" "${nReps}" SC topo2 N 00_modelComp topo2_constant_SC_1N_2M 1N 2M       
-	        if [[  "${PIPESTATUS[0]}" -ne 0 ]] ; then 
-               printf "error topo2_constant_SC_1N_2M failed\ncheck your setting/data/cluster\n"
-	           exit   1
-	        fi 
-            "${submit_sim}" "${nReps}" SC topo2 N 00_modelComp topo2_constant_SC_2N_1M 2N 1M       
-	        if [[  "${PIPESTATUS[0]}" -ne 0 ]] ; then 
-               printf "error topo2_constant_SM_2N_1M failed\ncheck your setting/data/cluster\n"
-	           exit   1
-	        fi 
-            "${submit_sim}" "${nReps}" SC topo2 N 00_modelComp topo2_constant_SC_2N_2M 2N 2M       
-	        if [[  "${PIPESTATUS[0]}" -ne 0 ]] ; then 
-               printf "error topo2_constant_SC_2N_2M failed\ncheck your setting/data/cluster\n"
-	           exit   1
-	        fi 
-            "${submit_sim}" "${nReps}" SI topo2 N 00_modelComp topo2_constant_SI_1N_1M 1N 1M       
-	        if [[  "${PIPESTATUS[0]}" -ne 0 ]] ; then 
-               printf "error topo2_constant_SI_1N_1M failed\ncheck your setting/data/cluster\n"
-	           exit   1
-	        fi 
-            "${submit_sim}" "${nReps}" SI topo2 N 00_modelComp topo2_constant_SI_2N_1M 2N 1M       
-	        if [[  "${PIPESTATUS[0]}" -ne 0 ]] ; then 
-               printf "error topo2_constant_SI_2N_1M failed\ncheck your setting/data/cluster\n"
-	           exit   1
-	        fi 
-        else 
-           "${submit_sim}" "${nReps}" IM topo2 N 00_modelComp topo2_constant_IM_1N_1M 1N 1M  
-	        if [[  "${PIPESTATUS[0]}" -ne 0 ]] ; then 
-	       printf "error topo2_constant_IM_1N_1M failed\ncheck your setting/data/cluster\n"
-                   exit   1
-	        fi 
-           "${submit_sim}" "${nReps}" IM topo2 N 00_modelComp topo2_constant_IM_1N_2M 1N 2M                 
-	        if [[  "${PIPESTATUS[0]}" -ne 0 ]] ; then 
-               printf "error topo2_constant_IM_1N_2M failed\ncheck your setting/data/cluster\n"
-	           exit   1
-	        fi 
-           "${submit_sim}" "${nReps}" IM topo2 N 00_modelComp topo2_constant_IM_2N_1M 2N 1M                 
-	        if [[  "${PIPESTATUS[0]}" -ne 0 ]] ; then 
-               printf "error topo2_constant_IM_2N_1M failed\ncheck your setting/data/cluster\n"
-	           exit   1
-	        fi 
-           "${submit_sim}" "${nReps}" IM topo2 N 00_modelComp topo2_constant_IM_2N_2M 2N 2M                 
-	        if [[  "${PIPESTATUS[0]}" -ne 0 ]] ; then 
-               printf "error topo2_constant_IM_2N_2M failed\ncheck your setting/data/cluster\n"
-	           exit   1
-	        fi 
-            "${submit_sim}" "${nReps}" AM topo2 N 00_modelComp topo2_constant_AM_1N_1M 1N 1M                
-	        if [[  "${PIPESTATUS[0]}" -ne 0 ]] ; then 
-               printf "error topo2_constant_AM_1N_1M failed\ncheck your setting/data/cluster\n"
-	           exit   1
-	        fi 
-            "${submit_sim}" "${nReps}" AM topo2 N 00_modelComp topo2_constant_AM_1N_2M 1N 2M                
-	        if [[  "${PIPESTATUS[0]}" -ne 0 ]] ; then 
-               printf "error topo2_constant_AM_1N_2M failed\ncheck your setting/data/cluster\n"
-	           exit   1
-	        fi 
-            "${submit_sim}" "${nReps}" AM topo2 N 00_modelComp topo2_constant_AM_2N_1M 2N 1M                       
-	        if [[  "${PIPESTATUS[0]}" -ne 0 ]] ; then 
-               printf "error topo2_constant_AM_2N_1M failed\ncheck your setting/data/cluster\n"
-	           exit   1
-	        fi 
-            "${submit_sim}" "${nReps}" AM topo2 N 00_modelComp topo2_constant_AM_2N_2M 2N 2M                
-	        if [[  "${PIPESTATUS[0]}" -ne 0 ]] ; then 
-               printf "error topo2_constant_AM_2N_2M failed\ncheck your setting/data/cluster\n"
-	           exit   1
-	        fi 
-            "${submit_sim}" "${nReps}" SC topo2 N 00_modelComp topo2_constant_SC_1N_1M 1N 1M       
-	        if [[  "${PIPESTATUS[0]}" -ne 0 ]] ; then 
-               printf "error topo2_constant_SC_1N_1M failed\ncheck your setting/data/cluster\n"
-	           exit   1
-	        fi 
-            "${submit_sim}" "${nReps}" SC topo2 N 00_modelComp topo2_constant_SC_1N_2M 1N 2M       
-	        if [[  "${PIPESTATUS[0]}" -ne 0 ]] ; then 
-               printf "error topo2_constant_SC_1N_2M failed\ncheck your setting/data/cluster\n"
-	           exit   1
-	        fi 
-            "${submit_sim}" "${nReps}" SC topo2 N 00_modelComp topo2_constant_SC_2N_1M 2N 1M       
-	        if [[  "${PIPESTATUS[0]}" -ne 0 ]] ; then 
-               printf "error topo2_constant_SM_2N_1M failed\ncheck your setting/data/cluster\n"
-	           exit   1
-	        fi 
-            "${submit_sim}" "${nReps}" SC topo2 N 00_modelComp topo2_constant_SC_2N_2M 2N 2M       
-	        if [[  "${PIPESTATUS[0]}" -ne 0 ]] ; then 
-               printf "error topo2_constant_SC_2N_2M failed\ncheck your setting/data/cluster\n"
-	           exit   1
-	        fi 
-            "${submit_sim}" "${nReps}" SI topo2 N 00_modelComp topo2_constant_SI_1N_1M 1N 1M       
-	        if [[  "${PIPESTATUS[0]}" -ne 0 ]] ; then 
-               printf "error topo2_constant_SI_1N_1M failed\ncheck your setting/data/cluster\n"
-	           exit   1
-	        fi 
-            "${submit_sim}" "${nReps}" SI topo2 N 00_modelComp topo2_constant_SI_2N_1M 2N 1M       
-	        if [[  "${PIPESTATUS[0]}" -ne 0 ]] ; then 
-               printf "error topo2_constant_SI_2N_1M failed\ncheck your setting/data/cluster\n"
-	           exit   1
-	        fi 
-            "${submit_sim}" "${nReps}" IM topo2 Y 00_modelComp topo2_bott_IM_1N_1M 1N 1M          
-	        if [[  "${PIPESTATUS[0]}" -ne 0 ]] ; then 
-               printf "error topo2_bott_IM_1N_1M failed\ncheck your setting/data/cluster\n"
-	           exit   1
-	        fi 
-            "${submit_sim}" "${nReps}" IM topo2 Y 00_modelComp topo2_bott_IM_1N_2M 1N 2M          
-	        if [[  "${PIPESTATUS[0]}" -ne 0 ]] ; then 
-               printf "error topo2_bott_IM_1N_2M failed\ncheck your setting/data/cluster\n"
-	           exit   1
-	        fi 
-            "${submit_sim}" "${nReps}" IM topo2 Y 00_modelComp topo2_bott_IM_2N_1M 2N 1M          
-	        if [[  "${PIPESTATUS[0]}" -ne 0 ]] ; then 
-               printf "error topo2_bott_IM_2N_1M failed\ncheck your setting/data/cluster\n"
-	           exit   1
-	        fi 
-            "${submit_sim}" "${nReps}" IM topo2 Y 00_modelComp topo2_bott_IM_2N_2M 2N 2M          
-	        if [[  "${PIPESTATUS[0]}" -ne 0 ]] ; then 
-               printf "error topo2_bott_IM_2N_2M failed\ncheck your setting/data/cluster\n"
-	           exit   1
-	        fi 
-            "${submit_sim}" "${nReps}" AM topo2 Y 00_modelComp topo2_bott_AM_1N_1M 1N 1M          
-	        if [[  "${PIPESTATUS[0]}" -ne 0 ]] ; then 
-               printf "error topo2_bott_AM_1N_1M failed\ncheck your setting/data/cluster\n"
-	           exit   1
-	        fi 
-            "${submit_sim}" "${nReps}" AM topo2 Y 00_modelComp topo2_bott_AM_1N_2M 1N 2M      
-	        if [[  "${PIPESTATUS[0]}" -ne 0 ]] ; then 
-               printf "error topo2_bott_AM_1N_2M failed\ncheck your setting/data/cluster\n"
-	           exit   1
-	        fi 
-            "${submit_sim}" "${nReps}" AM topo2 Y 00_modelComp topo2_bott_AM_2N_1M 2N 1M      
-	        if [[  "${PIPESTATUS[0]}" -ne 0 ]] ; then 
-               printf "error topo2_bott_AM_2N_1M failed\ncheck your setting/data/cluster\n"
-	           exit   1
-	        fi 
-            "${submit_sim}" "${nReps}" AM topo2 Y 00_modelComp topo2_bott_AM_2N_2M 2N 2M          
-	        if [[  "${PIPESTATUS[0]}" -ne 0 ]] ; then 
-               printf "error topo2_bott_AM_2N_2M failed\ncheck your setting/data/cluster\n"
-	           exit   1
-	        fi 
-            "${submit_sim}" "${nReps}" SC topo2 Y 00_modelComp topo2_bott_SC_1N_1M 1N 1M          
-	        if [[  "${PIPESTATUS[0]}" -ne 0 ]] ; then 
-               printf "error topo2_bott_SC_1N_1M failed\ncheck your setting/data/cluster\n"
-	           exit   1
-	        fi 
-            "${submit_sim}" "${nReps}" SC topo2 Y 00_modelComp topo2_bott_SC_1N_2M 1N 2M          
-	        if [[  "${PIPESTATUS[0]}" -ne 0 ]] ; then 
-               printf "error topo2_bott_SC_1N_2M failed\ncheck your setting/data/cluster\n"
-	           exit   1
-	        fi 
-            "${submit_sim}" "${nReps}" SC topo2 Y 00_modelComp topo2_bott_SC_2N_1M 2N 1M          
-	        if [[  "${PIPESTATUS[0]}" -ne 0 ]] ; then 
-               printf "error topo2_bott_SC_2N_1M failed\ncheck your setting/data/cluster\n"
-	           exit   1
-	        fi 
-            "${submit_sim}" "${nReps}" SC topo2 Y 00_modelComp topo2_bott_SC_2N_2M 2N 2M          
-	        if [[  "${PIPESTATUS[0]}" -ne 0 ]] ; then 
-               printf "error topo2_bott_SC_2N_2M failed\ncheck your setting/data/cluster\n"
-	           exit   1
-	        fi 
-            "${submit_sim}" "${nReps}" SI topo2 Y 00_modelComp topo2_bott_SI_1N_1M 1N 1M          
-	        if [[  "${PIPESTATUS[0]}" -ne 0 ]] ; then 
-               printf "error topo2_bott_SI_1N_1M failed\ncheck your setting/data/cluster\n"
-	           exit   1
-	        fi 
-            "${submit_sim}" "${nReps}" SI topo2 Y 00_modelComp topo2_bott_SI_2N_1M 2N 1M          
-	        if [[  "${PIPESTATUS[0]}" -ne 0 ]] ; then 
-               printf "error topo2_bott_SI_2N_1M failed\ncheck your setting/data/cluster\n"
-	           exit   1
-	        fi 
-         fi #fi b
-    fi      #fi t
-    if [[ "${topo3}" = "YES" ]] ; then
-        if [[ "${bottleneck}" = "NO"  ]] ; then
-           "${submit_sim}" "${nReps}" IM topo3 N 00_modelComp topo3_constant_IM_1N_1M 1N 1M  
-	       if [[  "${PIPESTATUS[0]}" -ne 0 ]] ; then 
-	       printf "error topo3_constant_IM_1N_1M failed\ncheck your setting/data/cluster\n"
-               exit 1
-	       fi 
-           "${submit_sim}" "${nReps}" IM topo3 N 00_modelComp topo3_constant_IM_1N_2M 1N 2M                 
-	        if [[  "${PIPESTATUS[0]}" -ne 0 ]] ; then 
-               printf "error topo3_constant_IM_1N_2M failed\ncheck your setting/data/cluster\n"
-	          exit  1
-	        fi 
-           "${submit_sim}" "${nReps}" IM topo3 N 00_modelComp topo3_constant_IM_2N_1M 2N 1M                 
-	        if [[  "${PIPESTATUS[0]}" -ne 0 ]] ; then 
-               printf "error topo3_constant_IM_2N_1M failed\ncheck your setting/data/cluster\n"
-	          exit  1
-	        fi 
-           "${submit_sim}" "${nReps}" IM topo3 N 00_modelComp topo3_constant_IM_2N_2M 2N 2M                 
-	        if [[  "${PIPESTATUS[0]}" -ne 0 ]] ; then 
-               printf "error topo3_constant_IM_2N_2M failed\ncheck your setting/data/cluster\n"
-	          exit  1
-	        fi 
-            "${submit_sim}" "${nReps}" AM topo3 N 00_modelComp topo3_constant_AM_1N_1M 1N 1M                
-	        if [[  "${PIPESTATUS[0]}" -ne 0 ]] ; then 
-               printf "error topo3_constant_AM_1N_1M failed\ncheck your setting/data/cluster\n"
-	          exit  1
-	        fi 
-            "${submit_sim}" "${nReps}" AM topo3 N 00_modelComp topo3_constant_AM_1N_2M 1N 2M                
-	        if [[  "${PIPESTATUS[0]}" -ne 0 ]] ; then 
-               printf "error topo3_constant_AM_1N_2M failed\ncheck your setting/data/cluster\n"
-	          exit  1
-	        fi 
-            "${submit_sim}" "${nReps}" AM topo3 N 00_modelComp topo3_constant_AM_2N_1M 2N 1M                       
-	        if [[  "${PIPESTATUS[0]}" -ne 0 ]] ; then 
-               printf "error topo3_constant_AM_2N_1M failed\ncheck your setting/data/cluster\n"
-	          exit  1
-	        fi 
-            "${submit_sim}" "${nReps}" AM topo3 N 00_modelComp topo3_constant_AM_2N_2M 2N 2M                
-	        if [[  "${PIPESTATUS[0]}" -ne 0 ]] ; then 
-               printf "error topo3_constant_AM_2N_2M failed\ncheck your setting/data/cluster\n"
-	          exit  1
-	        fi 
-            "${submit_sim}" "${nReps}" SC topo3 N 00_modelComp topo3_constant_SC_1N_1M 1N 1M       
-	        if [[  "${PIPESTATUS[0]}" -ne 0 ]] ; then 
-               printf "error topo3_constant_SC_1N_1M failed\ncheck your setting/data/cluster\n"
-	          exit  1
-	        fi 
-            "${submit_sim}" "${nReps}" SC topo3 N 00_modelComp topo3_constant_SC_1N_2M 1N 2M       
-	        if [[  "${PIPESTATUS[0]}" -ne 0 ]] ; then 
-               printf "error topo3_constant_SC_1N_2M failed\ncheck your setting/data/cluster\n"
-	          exit  1
-	        fi 
-            "${submit_sim}" "${nReps}" SC topo3 N 00_modelComp topo3_constant_SC_2N_1M 2N 1M       
-	        if [[  "${PIPESTATUS[0]}" -ne 0 ]] ; then 
-               printf "error topo3_constant_SM_2N_1M failed\ncheck your setting/data/cluster\n"
-	          exit  1
-	        fi 
-            "${submit_sim}" "${nReps}" SC topo3 N 00_modelComp topo3_constant_SC_2N_2M 2N 2M       
-	        if [[  "${PIPESTATUS[0]}" -ne 0 ]] ; then 
-               printf "error topo3_constant_SC_2N_2M failed\ncheck your setting/data/cluster\n"
-	          exit  1
-	        fi 
-            "${submit_sim}" "${nReps}" SI topo3 N 00_modelComp topo3_constant_SI_1N_1M 1N 1M       
-	        if [[  "${PIPESTATUS[0]}" -ne 0 ]] ; then 
-               printf "error topo3_constant_SI_1N_1M failed\ncheck your setting/data/cluster\n"
-	          exit  1
-	        fi 
-            "${submit_sim}" "${nReps}" SI topo3 N 00_modelComp topo3_constant_SI_2N_1M 2N 1M       
-	        if [[  "${PIPESTATUS[0]}" -ne 0 ]] ; then 
-               printf "error topo3_constant_SI_2N_1M failed\ncheck your setting/data/cluster\n"
-	          exit  1
-	        fi 
-        else 
-           "${submit_sim}" "${nReps}" IM topo3 N 00_modelComp topo3_constant_IM_1N_1M 1N 1M  
-	        if [[  "${PIPESTATUS[0]}" -ne 0 ]] ; then 
-	       printf "error topo3_constant_IM_1N_1M failed\ncheck your setting/data/cluster\n"
-                  exit  1
-	        fi 
-           "${submit_sim}" "${nReps}" IM topo3 N 00_modelComp topo3_constant_IM_1N_2M 1N 2M                 
-	        if [[  "${PIPESTATUS[0]}" -ne 0 ]] ; then 
-               printf "error topo3_constant_IM_1N_2M failed\ncheck your setting/data/cluster\n"
-	          exit  1
-	        fi 
-           "${submit_sim}" "${nReps}" IM topo3 N 00_modelComp topo3_constant_IM_2N_1M 2N 1M                 
-	        if [[  "${PIPESTATUS[0]}" -ne 0 ]] ; then 
-               printf "error topo3_constant_IM_2N_1M failed\ncheck your setting/data/cluster\n"
-	          exit  1
-	        fi 
-           "${submit_sim}" "${nReps}" IM topo3 N 00_modelComp topo3_constant_IM_2N_2M 2N 2M                 
-	        if [[  "${PIPESTATUS[0]}" -ne 0 ]] ; then 
-               printf "error topo3_constant_IM_2N_2M failed\ncheck your setting/data/cluster\n"
-	          exit  1
-	        fi 
-            "${submit_sim}" "${nReps}" AM topo3 N 00_modelComp topo3_constant_AM_1N_1M 1N 1M                
-	        if [[  "${PIPESTATUS[0]}" -ne 0 ]] ; then 
-               printf "error topo3_constant_AM_1N_1M failed\ncheck your setting/data/cluster\n"
-	          exit  1
-	        fi 
-            "${submit_sim}" "${nReps}" AM topo3 N 00_modelComp topo3_constant_AM_1N_2M 1N 2M                
-	        if [[  "${PIPESTATUS[0]}" -ne 0 ]] ; then 
-               printf "error topo3_constant_AM_1N_2M failed\ncheck your setting/data/cluster\n"
-	          exit  1
-	        fi 
-            "${submit_sim}" "${nReps}" AM topo3 N 00_modelComp topo3_constant_AM_2N_1M 2N 1M                       
-	        if [[  "${PIPESTATUS[0]}" -ne 0 ]] ; then 
-               printf "error topo3_constant_AM_2N_1M failed\ncheck your setting/data/cluster\n"
-	          exit  1
-	        fi 
-            "${submit_sim}" "${nReps}" AM topo3 N 00_modelComp topo3_constant_AM_2N_2M 2N 2M                
-	        if [[  "${PIPESTATUS[0]}" -ne 0 ]] ; then 
-               printf "error topo3_constant_AM_2N_2M failed\ncheck your setting/data/cluster\n"
-	          exit  1
-	        fi 
-            "${submit_sim}" "${nReps}" SC topo3 N 00_modelComp topo3_constant_SC_1N_1M 1N 1M       
-	        if [[  "${PIPESTATUS[0]}" -ne 0 ]] ; then 
-               printf "error topo3_constant_SC_1N_1M failed\ncheck your setting/data/cluster\n"
-	          exit  1
-	        fi 
-            "${submit_sim}" "${nReps}" SC topo3 N 00_modelComp topo3_constant_SC_1N_2M 1N 2M       
-	        if [[  "${PIPESTATUS[0]}" -ne 0 ]] ; then 
-               printf "error topo3_constant_SC_1N_2M failed\ncheck your setting/data/cluster\n"
-	          exit  1
-	        fi 
-            "${submit_sim}" "${nReps}" SC topo3 N 00_modelComp topo3_constant_SC_2N_1M 2N 1M       
-	        if [[  "${PIPESTATUS[0]}" -ne 0 ]] ; then 
-               printf "error topo3_constant_SM_2N_1M failed\ncheck your setting/data/cluster\n"
-	          exit  1
-	        fi 
-            "${submit_sim}" "${nReps}" SC topo3 N 00_modelComp topo3_constant_SC_2N_2M 2N 2M       
-	        if [[  "${PIPESTATUS[0]}" -ne 0 ]] ; then 
-               printf "error topo3_constant_SC_2N_2M failed\ncheck your setting/data/cluster\n"
-	          exit  1
-	        fi 
-            "${submit_sim}" "${nReps}" SI topo3 N 00_modelComp topo3_constant_SI_1N_1M 1N 1M       
-	        if [[  "${PIPESTATUS[0]}" -ne 0 ]] ; then 
-               printf "error topo3_constant_SI_1N_1M failed\ncheck your setting/data/cluster\n"
-	          exit  1
-	        fi 
-            "${submit_sim}" "${nReps}" SI topo3 N 00_modelComp topo3_constant_SI_2N_1M 2N 1M       
-	        if [[  "${PIPESTATUS[0]}" -ne 0 ]] ; then 
-               printf "error topo3_constant_SI_2N_1M failed\ncheck your setting/data/cluster\n"
-	          exit  1
-	        fi 
-            "${submit_sim}" "${nReps}" IM topo3 Y 00_modelComp topo3_bott_IM_1N_1M 1N 1M          
-	        if [[  "${PIPESTATUS[0]}" -ne 0 ]] ; then 
-               printf "error topo3_bott_IM_1N_1M failed\ncheck your setting/data/cluster\n"
-	          exit  1
-	        fi 
-            "${submit_sim}" "${nReps}" IM topo3 Y 00_modelComp topo3_bott_IM_1N_2M 1N 2M          
-	        if [[  "${PIPESTATUS[0]}" -ne 0 ]] ; then 
-               printf "error topo3_bott_IM_1N_2M failed\ncheck your setting/data/cluster\n"
-	          exit  1
-	        fi 
-            "${submit_sim}" "${nReps}" IM topo3 Y 00_modelComp topo3_bott_IM_2N_1M 2N 1M          
-	        if [[  "${PIPESTATUS[0]}" -ne 0 ]] ; then 
-               printf "error topo3_bott_IM_2N_1M failed\ncheck your setting/data/cluster\n"
-	          exit  1
-	        fi 
-            "${submit_sim}" "${nReps}" IM topo3 Y 00_modelComp topo3_bott_IM_2N_2M 2N 2M          
-	        if [[  "${PIPESTATUS[0]}" -ne 0 ]] ; then 
-               printf "error topo3_bott_IM_2N_2M failed\ncheck your setting/data/cluster\n"
-	          exit  1
-	        fi 
-            "${submit_sim}" "${nReps}" AM topo3 Y 00_modelComp topo3_bott_AM_1N_1M 1N 1M          
-	        if [[  "${PIPESTATUS[0]}" -ne 0 ]] ; then 
-               printf "error topo3_bott_AM_1N_1M failed\ncheck your setting/data/cluster\n"
-	          exit  1
-	        fi 
-            "${submit_sim}" "${nReps}" AM topo3 Y 00_modelComp topo3_bott_AM_1N_2M 1N 2M      
-	        if [[  "${PIPESTATUS[0]}" -ne 0 ]] ; then 
-               printf "error topo3_bott_AM_1N_2M failed\ncheck your setting/data/cluster\n"
-	          exit  1
-	        fi 
-            "${submit_sim}" "${nReps}" AM topo3 Y 00_modelComp topo3_bott_AM_2N_1M 2N 1M      
-	        if [[  "${PIPESTATUS[0]}" -ne 0 ]] ; then 
-               printf "error topo3_bott_AM_2N_1M failed\ncheck your setting/data/cluster\n"
-	          exit  1
-	        fi 
-            "${submit_sim}" "${nReps}" AM topo3 Y 00_modelComp topo3_bott_AM_2N_2M 2N 2M          
-	        if [[  "${PIPESTATUS[0]}" -ne 0 ]] ; then 
-               printf "error topo3_bott_AM_2N_2M failed\ncheck your setting/data/cluster\n"
-	          exit  1
-	        fi 
-            "${submit_sim}" "${nReps}" SC topo3 Y 00_modelComp topo3_bott_SC_1N_1M 1N 1M          
-	        if [[  "${PIPESTATUS[0]}" -ne 0 ]] ; then 
-               printf "error topo3_bott_SC_1N_1M failed\ncheck your setting/data/cluster\n"
-	          exit  1
-	        fi 
-            "${submit_sim}" "${nReps}" SC topo3 Y 00_modelComp topo3_bott_SC_1N_2M 1N 2M          
-	        if [[  "${PIPESTATUS[0]}" -ne 0 ]] ; then 
-               printf "error topo3_bott_SC_1N_2M failed\ncheck your setting/data/cluster\n"
-	          exit  1
-	        fi 
-            "${submit_sim}" "${nReps}" SC topo3 Y 00_modelComp topo3_bott_SC_2N_1M 2N 1M          
-	        if [[  "${PIPESTATUS[0]}" -ne 0 ]] ; then 
-               printf "error topo3_bott_SC_2N_1M failed\ncheck your setting/data/cluster\n"
-	          exit  1
-	        fi 
-            "${submit_sim}" "${nReps}" SC topo3 Y 00_modelComp topo3_bott_SC_2N_2M 2N 2M          
-	        if [[  "${PIPESTATUS[0]}" -ne 0 ]] ; then 
-               printf "error topo3_bott_SC_2N_2M failed\ncheck your setting/data/cluster\n"
-	          exit  1
-	        fi 
-            "${submit_sim}" "${nReps}" SI topo3 Y 00_modelComp topo3_bott_SI_1N_1M 1N 1M          
-	        if [[  "${PIPESTATUS[0]}" -ne 0 ]] ; then 
-               printf "error topo3_bott_SI_1N_1M failed\ncheck your setting/data/cluster\n"
-	          exit  1
-	        fi 
-            "${submit_sim}" "${nReps}" SI topo3 Y 00_modelComp topo3_bott_SI_2N_1M 2N 1M          
-	        if [[  "${PIPESTATUS[0]}" -ne 0 ]] ; then 
-               printf "error topo3_bott_SI_2N_1M failed\ncheck your setting/data/cluster\n"
-	          exit  1
-	        fi 
-       fi #fi de bottleneck
-    fi    #fi de topo
-fi        #fi de slurm
+fi
 if [[ "${SLURM}" = "YES" ]] ; then
 #step 1 - run simuls
     if [[ "${topo1}" = "YES" ]] ; then
@@ -937,35 +300,40 @@ if [[ "${SLURM}" = "YES" ]] ; then
     fi
 fi
 #===============================================================================
-## 2 - MODEL COMPARISON
+# 2 - check model completion #especially for SLURM node :
 if [[ "${SLURM}" = "YES" ]] ; then
     echo "using SLURM"
- if "$topo1" = "YES" && "$topo2" = "YES" && "$bottleneck" = NO ; then
-     deps=$(echo \p{01..14..1} \p{29..42..1}|sed 's/ /:/g')
- elif "$topo1" = "YES" && "$topo2" = "YES" && "$bottleneck" = YES ; then
-     deps=$(echo \$p{01..56..1} |sed 's/ /:/g')
- elif "$topo1" = "YES" && "$topo3" = "YES" && "$bottleneck" = NO ; then
-     deps=$(echo \p{01..14..1} \p{57..70..1}|sed 's/ /:/g')
- elif "$topo1" = "YES" && "$topo3" = "YES" && "$bottleneck" = YES ; then
-    deps=$(echo \p{01..28..1} \p{57..84..1}|sed 's/ /:/g')
- elif "$topo2" = "YES" && "$topo3" = "YES" && "$bottleneck" = NO ; then
-    deps=$(echo \p{29..42..1} \p{57..70..1}|sed 's/ /:/g')
- elif "$topo2" = "YES" && "$topo3" = "YES" && "$bottleneck" = YES ; then
-   deps=$(echo \p{29..85..1} |sed 's/ /:/g')
- elif "$topo1" = "YES" && "$topo2" = "$YES" && "$topo3" = "YES" && "$bottleneck" = NO ; then
-  deps=$(echo \p{01..14..1} \p{29..42..1} \p{57..70..1} |sed 's/ /:/g')
- elif "$topo1" = "YES" && "$topo2" = "$YES" && "$topo3" = "YES" && "$bottleneck" = YES ; then
-   deps=$(echo \p{01..85..1} |sed 's/ /:/g')
- fi
-#
-comp0=$(sbatch "$DEPENDS""$deps" "$submit_modelCompR" "$ncores" "$ntrees"  | awk '{print $4}')
-#
-else 
+    if "$topo1" = "YES" && "$topo2" = "YES" && "$bottleneck" = NO ; then
+        deps=$(echo \p{01..14..1} \p{29..42..1}|sed 's/ /:/g')
+    elif "$topo1" = "YES" && "$topo2" = "YES" && "$bottleneck" = YES ; then
+        deps=$(echo \$p{01..56..1} |sed 's/ /:/g')
+    elif "$topo1" = "YES" && "$topo3" = "YES" && "$bottleneck" = NO ; then
+        deps=$(echo \p{01..14..1} \p{57..70..1}|sed 's/ /:/g')
+    elif "$topo1" = "YES" && "$topo3" = "YES" && "$bottleneck" = YES ; then
+       deps=$(echo \p{01..28..1} \p{57..84..1}|sed 's/ /:/g')
+    elif "$topo2" = "YES" && "$topo3" = "YES" && "$bottleneck" = NO ; then
+       deps=$(echo \p{29..42..1} \p{57..70..1}|sed 's/ /:/g')
+    elif "$topo2" = "YES" && "$topo3" = "YES" && "$bottleneck" = YES ; then
+      deps=$(echo \p{29..85..1} |sed 's/ /:/g')
+    elif "$topo1" = "YES" && "$topo2" = "$YES" && "$topo3" = "YES" && "$bottleneck" = NO ; then
+     deps=$(echo \p{01..14..1} \p{29..42..1} \p{57..70..1} |sed 's/ /:/g')
+    elif "$topo1" = "YES" && "$topo2" = "$YES" && "$topo3" = "YES" && "$bottleneck" = YES ; then
+      deps=$(echo \p{01..85..1} |sed 's/ /:/g')
+    fi
+    jobCheck=$(sbatch "$DEPENDS""$deps" "$submit_check" |awk '{print $4}')
+else
     echo "no SLURM scheduler"
     echo "running model comparison"
-    #simpler check:
-    for i in $(find . -name "priorfile.txt1.gz" ) ; do zcat $i |wc -l |awk -v var=$i '{print var"\t"$0}' >> check ; done
-    sed 's#/#\t#g' check |awk '{print $4"\t"$NF"\t"$(NF)-1}' |sort |uniq -c |awk '{print $2"\t"$1*$NF}' >> compute.check
+    for i in $(find . -name "priorfile.txt1.gz" ) ; do 
+        zcat $i \
+            |wc -l \
+            |awk -v var=$i '{print var"\t"$0}' >> check ; 
+        done
+    sed 's#/#\t#g' check \
+        |awk '{print $4"\t"$NF"\t"$(NF)-1}' \
+        |sort \
+        |uniq -c \
+        |awk '{print $2"\t"$1*$NF}' >> compute.check
     awk '{if ($2!=10000) {print $1}}' compute.check > model.to.run    
     if [ -s "model.to.run" ] ; 
     then
@@ -975,10 +343,18 @@ else
             else 
         {print "${submit_sim}","${nReps}",$3,$1,"N 00_modelComp",$1"_"$2"_"$3"_"$4"_"$5,$4,$5}
         }' > rerun
-    basg rerun
+    bash rerun
     else
         echo ""
     fi 
+fi
+#===============================================================================
+# 3 - MODEL COMPARISON
+if [[ "${SLURM}" = "YES" ]] ; then
+#
+comp0=$(sbatch "$DEPENDS""$jobCheck" "$submit_modelCompR" "$ncores" "$ntrees"  | awk '{print $4}')
+#
+else 
     "$submit_modelCompR" "$ncores" "$ntrees" 
 fi
 #===============================================================================
@@ -999,41 +375,41 @@ if [[ "${SLURM}" = "YES" ]] ; then
     simul_estim0=$(sbatch "$DEPENDS""$comp0" "${submit_sim}" "${nReps}" "$bestModel" "$bestTopo" "$bestBott" 01_paramEstim "$best_model"_iter00 "$bestNe" "$bestMe" |awk '{print $4}' )
     #remarque: on est pas obligé de définir les m12 ... m32 ici il suffit de loader le config file dans $submit_sim. Idem pour le $binpath
     # 3.0.1 - paramEstim : Rcode
-    param_estim0=$(stach "$DEPENDS""$simul_estim0" "$submit_paramEstimR" "$ncores" iter00 "$bestModel" "$nPosterior" | awk '{print $4}' )
+    param_estim0=$(sbatch "$DEPENDS""$simul_estim0" "$submit_paramEstimR" "$ncores" iter00 "$best" "$nPosterior" | awk '{print $4}' )
     # 3.1.0 - paramEstim : simul - iter01
     simul_estim1=$(sbatch "$DEPENDS""$param_estim0" "${submit_gof}" "${nReps}" "$bestModel" "$bestTopo" "$bestBott" 01_paramEstim "$best_model"_iter01 "$bestNe" "$bestMe" \
-        "$timeStamp"/01_paramEstim/"$best_model"_iter00/posterior_nnet.txt gof joint   |awk '{print $4}' )
+        $(pwd)/"$timeStamp"/01_paramEstim/"$best_model"_iter00/posterior_nnet.txt gof joint   |awk '{print $4}' )
     
     # 3.1.1 - paramEstim : Rcode
-    param_estim1=$(stach "$DEPENDS""$simul_estim1" "$submit_paramEstimR" "$Nref" "$ncores" iter01 "$bestModel" "$nPosterior" "$binpath"/Rscripts/  | awk '{print $4}' )
+    param_estim1=$(sbatch "$DEPENDS""$simul_estim1" "$submit_paramEstimR"  "$ncores" iter01 "$best" "$nPosterior" "$binpath"/Rscripts/  | awk '{print $4}' )
     
     # 3.2.0 - paramEstim : simul - iter02
     simul_estim2=$(sbatch "$DEPENDS""$param_estim1" "${submit_gof}" "${nReps}" "$bestModel" "$bestTopo" "$bestBott" 01_paramEstim "$best_model"_iter02 "$bestNe" "$bestMe" \
-        "$timeStamp"/01_paramEstim/"$best_model"_iter01/posterior_nnet.txt gof randomBeta   |awk '{print $4}' )
+        $(pwd)/"$timeStamp"/01_paramEstim/"$best_model"_iter01/posterior_nnet.txt gof randomBeta   |awk '{print $4}' )
     
     # 3.2.1 - paramEstim : Rcode
-    param_estim2=$(stach "$DEPENDS""$simul_estim2" "$submit_paramEstimR" "$Nref" "$ncores" iter02 "$bestModel" "$nPosterior" "$binpath"/Rscripts/  | awk '{print $4}' )
+    param_estim2=$(sbatch "$DEPENDS""$simul_estim2" "$submit_paramEstimR"  "$ncores" iter02 "$best" "$nPosterior" "$binpath"/Rscripts/  | awk '{print $4}' )
     
     # 3.3.0 - paramEstim : simul - iter03
     simul_estim3=$(sbatch "$DEPENDS""$param_estim2" "${submit_gof}" "${nReps}" "$bestModel" "$bestTopo" "$bestBott" 01_paramEstim "$best_model"_iter03 "$bestNe" "$bestMe" \
-        "$timeStamp"/01_paramEstim/"$best_model"_iter02/posterior_nnet.txt gof joint   |awk '{print $4}' )
+        $(pwd)/"$timeStamp"/01_paramEstim/"$best_model"_iter02/posterior_nnet.txt gof joint   |awk '{print $4}' )
     
     # 3.3.1 - paramEstim : Rcode
-    param_estim3=$(stach "$DEPENDS""$simul_estim3" "$submit_paramEstimR" "$Nref" "$ncores" iter03 "$bestModel" "$nPosterior" "$binpath"/Rscripts/  | awk '{print $4}' )
+    param_estim3=$(sbatch "$DEPENDS""$simul_estim3" "$submit_paramEstimR"  "$ncores" iter03 "$best" "$nPosterior" "$binpath"/Rscripts/  | awk '{print $4}' )
     
     # 3.4.0 - paramEstim : simul - iter04
     simul_estim4=$(sbatch "$DEPENDS""$param_estim3" "${submit_gof}" "${nReps}" "$bestModel" "$bestTopo" "$bestBott" 01_paramEstim "$best_model"_iter04 "$bestNe" "$bestMe" \
-        "$timeStamp"/01_paramEstim/"$best_model"_iter03/posterior_nnet.txt gof randomBeta   |awk '{print $4}' )
+        $(pwd)/"$timeStamp"/01_paramEstim/"$best_model"_iter03/posterior_nnet.txt gof randomBeta   |awk '{print $4}' )
     
     # 3.4.1 - paramEstim : Rcode
-    param_estim4=$(stach "$DEPENDS""$simul_estim4" "$submit_paramEstimR" "$Nref" "$ncores" iter04 "$bestModel" "$nPosterior" "$binpath"/Rscripts/  | awk '{print $4}' )
+    param_estim4=$(sbatch "$DEPENDS""$simul_estim4" "$submit_paramEstimR"  "$ncores" iter04 "$best" "$nPosterior" "$binpath"/Rscripts/  | awk '{print $4}' )
     
     # 3.5.0 - paramEstim : simul - iter05
     simul_estim5=$(sbatch "$DEPENDS""$param_estim4" "${submit_gof}" "${nReps}" "$bestModel" "$bestTopo" "$bestBott" 01_paramEstim "$best_model"_iter05 "$bestNe" "$bestMe" \
-        "$timeStamp"/01_paramEstim/"$best_model"_iter04/posterior_nnet.txt gof joint   |awk '{print $4}' )
+        $(pwd)/"$timeStamp"/01_paramEstim/"$best_model"_iter04/posterior_nnet.txt gof joint   |awk '{print $4}' )
     
     # 3.5.1 - paramEstim : Rcode
-    param_estim5=$(stach "$DEPENDS""$simul_estim5" "$submit_paramEstimR" "$Nref" "$ncores" iter05 "$bestModel" "$nPosterior" "$binpath"/Rscripts/  | awk '{print $4}' )
+    param_estim5=$(sbatch "$DEPENDS""$simul_estim5" "$submit_paramEstimR"  "$ncores" iter05 "$best" "$nPosterior" "$binpath"/Rscripts/  | awk '{print $4}' )
     
     #===============================================================================
     # 4.0.0 - pvals - gof : simuls
@@ -1041,7 +417,7 @@ if [[ "${SLURM}" = "YES" ]] ; then
 	    "$(pwd)"/"$timeStamp"/01_paramEstim/"$best_model"_iter05/posterior_nnet.txt gof joint   |awk '{print $4}' )
     
     # 4.0.1 - pvals - gof : Rcode 
-    $(sbatch "$DEPENDS""$simul_gof1" "$submit_gofR" "/02_gof_pval/" "$best_model"_iter05 "FALSE" )
+    simul_gofR=$(sbatch "$DEPENDS""$simul_gof1" "$submit_gofR" "/02_gof_pval/" "$best_model"_iter05 "FALSE" )
     
     # 4.1.0 - pca - gof : simuls
     simul_gof2=$(sbatch "$DEPENDS""$param_estim5" "${submit_gof}" "${nReps}" "$bestModel" "$bestTopo" "$bestBott" 03_gof_pca gof "$bestNe" "$bestMe" \
@@ -1058,7 +434,7 @@ if [[ "${SLURM}" = "YES" ]] ; then
     monolocus_mig=$(sbatch "$DEPENDS""$simul_gofPCA"  "${submit_monolocus}" "${nReps}" "$bestModel" "$bestTopo" "$bestBott" 04_locusComp "$bestNe" "$bestMe" \
     "$(pwd)"/"$timeStamp"/01_paramEstim/"$best_model"_iter05/posterior_nnet.txt migration    |awk '{print $4}' )
      
-    sbatch "$DEPENDS""$monolocus_iso":"$monolocus_mig" "$submit_monolocusR" 01_results/04_locusComp/ $ncores $ntrees
+    monolocus_comp=$(sbatch "$DEPENDS""$monolocus_iso":"$monolocus_mig" "$submit_monolocusR" 01_results $ncores $ntrees | awk '{print $4}' )
     #===============================================================================
     # 6 correlation between parameters
     #very quick and small
@@ -1172,7 +548,7 @@ if [[ "${SLURM}" = "NO" ]] ; then
     #===============================================================================
     # 4.0.0 - pvals - gof : simuls
     "${submit_gof}" "${nReps}" "$bestModel" "$bestTopo" "$bestBott" 02_gof_pval gof "$bestNe" "$bestMe" \
-        "$timeStamp"/01_paramEstim/"$best_model"_iter05/posterior_nnet.txt gof joint
+        $(pwd)/"$timeStamp"/01_paramEstim/"$best_model"_iter05/posterior_nnet.txt gof joint
     if [[  "${PIPESTATUS[0]}" -ne 0 ]] 
     then
         echo -e "error - simuls for goodness of fit failed -check your settings and data"
@@ -1181,7 +557,7 @@ if [[ "${SLURM}" = "NO" ]] ; then
 
     # 4.1.0 - pca - gof : simuls
     "${submit_gof}" "${nReps}" "$bestModel" "$bestTopo" "$bestBott" 03_gof_pca gof "$bestNe" "$bestMe" \
-        "$timeStamp"/01_paramEstim/"$best_model"_iter05/posterior_nnet.txt gof joint  
+        $(pwd)/"$timeStamp"/01_paramEstim/"$best_model"_iter05/posterior_nnet.txt gof joint  
     if [[  "${PIPESTATUS[0]}" -ne 0 ]] 
     then
         echo -e "error - simuls for goodness of fit failed -check your settings and data"
@@ -1221,7 +597,7 @@ if [[ "${SLURM}" = "NO" ]] ; then
     #===============================================================================
     exit 
     # 5 monolocus comparison 
-    "${submit_monolocus}" "${nReps}" "$bestModel" "$bestTopo" "$bestBott" 04_locusComp "$bestNe" "$bestMe" \
+    "${submit_monolocus}" "${nReps}" "$bestModel" "$bestTopo" "$bestBott" 04_locusComp "$best_model" "$bestNe" "$bestMe" \
         "$timeStamp"/01_paramEstim/"$best_model"_iter05/posterior_nnet.txt isolation        
     if [[  "${PIPESTATUS[0]}" -ne 0 ]] 
     then
@@ -1237,7 +613,7 @@ if [[ "${SLURM}" = "NO" ]] ; then
     exit 1
     fi
    
-    "$submit_monolocusR" 01_results/04_locusComp/ $ncores $ntrees
+    "$submit_monolocusR" 01_results $ncores $ntrees
     
     #===============================================================================
     # 6 correlation between parameters

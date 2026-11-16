@@ -2,9 +2,9 @@
 
 source config.sh
 
-rep=$1
 
 #external parameter - do not change the order!!
+rep=$1
 nReps=$2
 model=$3
 topo=$4         #topo1/topo2/topo3
@@ -16,7 +16,6 @@ migtype=$9
 
 #outgroup/binpath and m12 m21 ... are downloaded from config3pop.sh
 if [ -z "${outgroup}" ] ; then og=0 ; else og=1 ; fi 
-if [ "$bott" == 'bott' ] ; then bottle=Y ; else bottle=N ; fi
 if [ "$nspecies" == 3 ] ; then fourpop=0 ; elif [ "$nspecies" == 4 ] ; then fourpop=1 ; else echo "error you specified a wrong number of species {3/4}" ; exit ; fi 
 if [[ "$fourpop" = 0 ]] ; 
 then

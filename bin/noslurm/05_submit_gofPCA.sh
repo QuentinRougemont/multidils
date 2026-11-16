@@ -22,7 +22,7 @@ set -o nounset                              # Treat unset variables as an error
 eval "$(conda shell.bash hook)"
 conda activate multidils
 
-source "config3pop.sh"
+source config.sh
 #===============================================================================
 set -o nounset                              # Treat unset variables as an error
 #===============================================================================
@@ -35,5 +35,5 @@ writeDistribution=$3 #TRUE/FALSE
 Rscript "$binpath"/Rscripts/05_gof3pop.R \
     timeStamp="$timeStamp" \
     model=$model \
-    subdir="$subdir" \
+    sub_dir="$subdir" \
     writeDistribution="$writeDistribution"

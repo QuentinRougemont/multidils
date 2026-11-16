@@ -1,19 +1,8 @@
 #!/bin/bash
-#SBATCH --time=96:00:00
-#SBATCH --job-name=simuls
-#SBATCH --output=log_simul-%J.out
-#SBATCH --mem=20G
-#SBATCH --nodes=1
-#SBATCH --ntasks-per-node=1
-#SBATCH --cpus-per-task=1
-#SBATCH --array=1-10 
-# Move to directory where job was submitted
-cd "$SLURM_SUBMIT_DIR"
-
 #source /local/env/envconda3.sh
 conda activate multidils
 
-source config3pop.sh
+source config.sh
 
 rep=$1
 

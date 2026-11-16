@@ -90,11 +90,11 @@ if region not in ['coding', 'noncoding']:
     print(f"\n\t\033[1;31m ERROR in fasta2ABC_2pops.py: '{region}' is not an expected argument. 'coding' or 'noncoding' are expected here\033[0m\n")
     sys.exit(0)
 
-if os.path.isdir(timeStamp) is True:
-    commande = 'rm -rf '+timeStamp
-    os.system(commande)
-commande = 'mkdir '+timeStamp
-os.system(commande)
+#if os.path.isdir(timeStamp) is True:
+#    commande = 'rm -rf '+timeStamp
+#    os.system(commande)
+#commande = 'mkdir '+timeStamp
+#os.system(commande)
 
 def myopen(_file, mode="rt"):
     '''

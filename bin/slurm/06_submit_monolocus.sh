@@ -6,14 +6,12 @@
 #SBATCH --nodes=1
 #SBATCH --ntasks-per-node=1
 #SBATCH --cpus-per-task=1
-#SBATCH --array=1-10 
+#SBATCH --array=1-80 
 # Move to directory where job was submitted
 cd "$SLURM_SUBMIT_DIR"
 
-#source /local/env/envconda3.sh
 conda activate multidils
-
-source config3pop.sh
+source config.sh
 
 nReps=$1
 model=$2

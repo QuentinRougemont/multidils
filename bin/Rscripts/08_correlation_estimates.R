@@ -1,4 +1,4 @@
-
+#!/usr/bin/env Rscript
 #note param : same as the final HPD table but insert a column with method and makes it nicer
 p <- read.table("param",h=T)
 

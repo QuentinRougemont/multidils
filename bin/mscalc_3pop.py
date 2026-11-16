@@ -1,11 +1,8 @@
 #!/usr/bin/env pypy
 
-timeStamp=sys.argv[1] #01_results in general 
-
 import os
 import sys
-import gzip 
-
+import gzip
 
 def cr_sqrt(x):
 	# returns the square root of a list of variables [x]
@@ -259,10 +256,10 @@ def nSs_nSf(ss, sf):
 
 
 # read information about loci from the bpfile 
-if os.path.isfile(timeStamp + "/bpfile") is False:
+if os.path.isfile("bpfile") is False:
     sys.exit("\n\t\033[1;31;40mERROR: bpfile was not found\n\033[0m\n")
 
-with open(timeStamp +"/bpfile", "r", encoding='utf-8') as infile:
+with open("bpfile", "r", encoding='utf-8') as infile:
     tmp = infile.readline() # first empty line
     L = [ float(i) for i in infile.readline().strip().split("\t") ]
     # (((A, B), (C, D)), outgroup)

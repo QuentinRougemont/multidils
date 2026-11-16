@@ -13,7 +13,7 @@ cd $SLURM_SUBMIT_DIR
 #source /local/env/envconda3.sh
 conda activate multidils
 
-source config3pop.sh
+source config.sh
 
 nReps=$1
 model=$2

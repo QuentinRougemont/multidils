@@ -180,6 +180,6 @@ if mscommand == "":
 
 tmp = "cd " +datapath+" ; "
 #tmp += "python3 {0}priorgen3pop.py {1} | {0}msnsam tbs {2} {3} |pypy {0}mscalc_3pop.py {4}".format(binpath, priorcommand , nmultilocus*nlocus, mscommand, outgroup )
-tmp += 'python3 '+binpath+'/priorgen3pop.py '+priorcommand+' |'+binpath+'/msnsam tbs '+str(nmultilocus*nlocus)+' '+mscommand+'|pypy'+binpath+'/mscalc_3pop.py '+str(outgroup)
+tmp += 'python3 '+binpath+'/priorgen3pop.py '+priorcommand+' |'+binpath+'/msnsam tbs '+str(nmultilocus*nlocus)+' '+mscommand+'| pypy '+binpath+'/mscalc_3pop.py '+str(outgroup)
 #print(tmp)
 os.system(tmp) # to submit the job using slurm

@@ -24,9 +24,10 @@
 #####                                                                                                                       #####
 #################################################################################################################################
 #################################################################################################################################
-library('abcrf')
-library('viridis')
-library('tidyverse')
+libs <- c('dplyr','abcrf','viridis','tidyverse')
+install.packages(setdiff(libs, rownames(installed.packages())), repos="https://cloud.r-project.org" )
+invisible(lapply(libs, suppressWarnings(suppressMessages(library)), character.only = TRUE))
+
 # model_comp_2pop.R nameA=txn nameB=ama nSubdir=20  ntree=1000 
 for(i in commandArgs()){
     tmp = strsplit(i, '=')

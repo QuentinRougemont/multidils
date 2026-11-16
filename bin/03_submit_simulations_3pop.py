@@ -72,7 +72,7 @@ else:
 
 test_yaml = os.path.isfile(path + '/config3pop.yaml')
 if test_yaml is False:
-    print(f'\n\tERROR in submit_simulations_2pop.py : the file {path}/config3pop.yaml is not found\n')
+    print(f'\n\tERROR in 03_submit_simulations_3pop.py : the file {path}/config3pop.yaml is not found\n')
     sys.exit()
 
 datapath = sub_path + '/' + sub_dir_model + '/' + sub_dir_model + '_' + str(iteration)

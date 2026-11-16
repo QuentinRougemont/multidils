@@ -36,7 +36,7 @@ import os
 #seq 1 10 |parallel -j 2 ./04_submit_simulations_3popGof_monolocus.py 1 1000 {} SC topo1 N 04_locusComp/ $best_model 2N 1M 1 1 1 1 1 1 $(pwd)/posterior_nnet.txt gof disjoint
 
 if len(sys.argv) != 20:
-    print("\n\tsubmit_simulations_3pop.py [outgroup] [nmultilocus] [iteration] [model: SI_x AM_x IM_x SC_x ] [topology: 1 or 2 or 3 ] [bottleneck: Y or N][sub_dir_sim] [sud_dir_model] [genomicNe] [migType] [migAB] [migBA] [migAC] [migCA] [migBC] [migCB] [posteriorFile] [locusType: migration or isolation] [/bin/path]  ")
+    print("\n\t05_submit_simulations_3popGof_monolocus.py  [outgroup] [nmultilocus] [iteration] [model: SI_x AM_x IM_x SC_x ] [topology: 1 or 2 or 3 ] [bottleneck: Y or N][sub_dir_sim] [sud_dir_model] [genomicNe] [migType] [migAB] [migBA] [migAC] [migCA] [migBC] [migCB] [posteriorFile] [locusType: migration or isolation] [/bin/path]  ")
     sys.exit(0)
 
 outgroup = int(sys.argv[1])
@@ -149,7 +149,7 @@ else:
         sub_dir_model='migration'
         tmp_migration = 'cp '+path+'/bpfile  '+datapath+'/ ;'
         tmp_migration += 'cd '+datapath+'/ ;'
-        tmp_migration += 'python3 '+binpath+'/priorgen3pop_monolocus.py '+priorcommand+' | '+binpath+'/msnsam tbs '+str(nmultilocus*nlocus)+ mscommand+' >tmp.ms ;'
+        tmp_migration += 'python3 '+binpath+'/priorgen3pop_monolocus.py '+priorcommand+' | '+binpath+'/msnsam tbs '+str(nmultilocus*nlocus)+' '+mscommand+' >tmp.ms ;'
         tmp_migration += 'cat tmp.ms | pypy '+binpath+'/mscalc_3pop.py '+outgroup+';'
         #print(tmp_migration)
         os.system(tmp_migration)
@@ -158,7 +158,7 @@ else:
         sub_dir_model='isolation'
         tmp_isolation = 'cp '+path+'/bpfile  '+datapath+'/ ;'
         tmp_isolation += 'cd '+datapath+'/ ;'
-        tmp_isolation += 'python3 '+binpath+'/priorgen3pop_monolocus.py '+priorcommand+' | '+binpath+'/msnsam tbs '+str(nmultilocus*nlocus)+ mscommand+' >tmp.ms ;'
+        tmp_isolation += 'python3 '+binpath+'/priorgen3pop_monolocus.py '+priorcommand+' | '+binpath+'/msnsam tbs '+str(nmultilocus*nlocus)+' '+mscommand+' >tmp.ms ;'
         tmp_isolation += 'cat tmp.ms | pypy '+binpath+'/mscalc_3pop.py '+outgroup+';'
         #print(tmp_isolation)
         os.system(tmp_isolation)

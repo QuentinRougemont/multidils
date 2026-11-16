@@ -10,8 +10,7 @@
 cd $SLURM_SUBMIT_DIR
 #source /local/env/envconda3.sh
 conda activate multidils
-
-source "config3pop.sh"
+source config.sh
 #===============================================================================
 set -o nounset                              # Treat unset variables as an error
 #===============================================================================
@@ -22,14 +21,29 @@ ncores=$1       #passed from main scripts
 subdirmodel=$2  #passed from main scripts
 bestmodel=$3
 nPosterior=$4   #passed from main scripts
-
-Rscript "$binpath"/Rscripts/04_estimates_3pop_best.R  Nref="$Nref" \
-    nameA="$nameA" \
-    nameB="$nameB" \
-    nameC="$nameC" \
-    ncores="$ncores" \
-    bestModel="$bestmodel" \
-    sub_dir_model="$subdirmodel" \
-    nPosterior="$nPosterior" \
-    binpath="$binpath"/Rscripts \
-    path2observation="$timeStamp"
+if [ "$nspecies" == 3 ] ; then fourpop=0 ; elif [ "$nspecies" == 4 ] ; then fourpop=1 ; else echo "error you specified a wrong number of species {3/4}" ; exit ; fi 
+if [[ "$fourpop" = 0 ]] ; 
+then
+    Rscript "$binpath"/Rscripts/04_estimates_3pop_best.R Nref="${Nref}" \
+        nameA="${nameA}" \
+        nameB="${nameB}" \
+        nameC="${nameC}" \
+        ncores="$ncores" \
+        sub_dir_model="${subdirmodel}" \
+        bestModel="${bestmodel}"\
+        nPosterior="${nPosterior}"\
+        binpath="${binpath}" \
+        path2observation=${timeStamp}
+else
+    Rscript "$binpath"/Rscripts/04_estimates_4pop_best.R Nref="${Nref}" \
+        nameA="${nameA}" \
+        nameB="${nameB}" \
+        nameC="${nameC}" \
+        nameD="${nameD}" \
+        ncores="$ncores" \
+        sub_dir_model="${subdirmodel}" \
+        bestModel="${bestmodel}"\
+        nPosterior="${nPosterior}"\
+        binpath="${binpath}" \
+        path2observation=${timeStamp}
+fi

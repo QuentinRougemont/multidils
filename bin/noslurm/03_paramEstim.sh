@@ -30,9 +30,7 @@ nPosterior=$4
 Nref=$(echo "scale=2; $N_max /10" |bc -l ) #N_max from config file - 
                                            #to generate better priors 
                                            #we divide by 10 instead of 2
-#if [ -z ${pop4}     ] ; then fourpop=0 ; else fourpop=1 ; fi 
 if [ "$nspecies" == 3 ] ; then fourpop=0 ; elif [ "$nspecies" == 4 ] ; then fourpop=1 ; else echo "error you specified a wrong number of species {3/4}" ; exit ; fi 
-
 if [[ "$fourpop" = 0 ]] ; 
 then
     Rscript "$binpath"/Rscripts/04_estimates_3pop_best.R Nref="${Nref}" \

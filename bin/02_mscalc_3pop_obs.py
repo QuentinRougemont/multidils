@@ -307,9 +307,9 @@ for nsam in nSamC:
     a2_spC.append(sum( 1.0/(i**2) for i in range(1, nsam) ))
 
 ## ms' output file
-outfile = open("ABCstat.txt", "w", encoding = 'utf-8')
+outfile = open(timeStamp + "ABCstat_global.txt", "w", encoding = 'utf-8')
 
-outfile_loci = open("ABCstat_loci.txt", "w", encoding = 'utf-8')
+outfile_loci = open(timeStamp + "ABCstat_loci.txt", "w", encoding = 'utf-8')
 # header
 res = "dataset\tbialsites_avg\tbialsites_std\t"
 

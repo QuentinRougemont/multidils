@@ -25,9 +25,9 @@
 #####                                                                                                                       #####
 #################################################################################################################################
 #################################################################################################################################
-
-library(data.table)
-library(tidyverse)
+libs <- c('dplyr','ggplot2','data.table', 'abcrf','viridis','tidyverse','hrbrthemes' ,'nnet')
+install.packages(setdiff(libs, rownames(installed.packages())), repos="https://cloud.r-project.org" )
+invisible(lapply(libs, suppressWarnings(suppressMessages(library)), character.only = TRUE))
 
 # function to estimate the parameters
 abc_nnet_multivar <- function(target,

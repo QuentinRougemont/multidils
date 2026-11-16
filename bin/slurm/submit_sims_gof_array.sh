@@ -1,34 +1,23 @@
 #!/bin/bash
-#SBATCH --time=96:00:00
-#SBATCH --job-name=simuls
-#SBATCH --output=log_simul-%J.out
-#SBATCH --mem=20G
-#SBATCH --nodes=1
-#SBATCH --ntasks-per-node=1
-#SBATCH --cpus-per-task=1
-#SBATCH --array=1-10 
-# Move to directory where job was submitted
-cd "$SLURM_SUBMIT_DIR"
 
 #source /local/env/envconda3.sh
 conda activate multidils
 
-source config3pop.sh
-
-rep=$1
+source config.sh
 
 #external parameters:
-nReps=$1
-model=$2
-topo=$3
-bott=$4
-folder=$5      #00_modelComp #01_paramEstim
-subfolder=$6   #eg: topo1_SC_bott_2N_1M_iterXX
-Netype=$7      #eg: 2N
-migtype=$8     #eg: 1M
-posteriorfile=$9
-gof=${10}        #
-deviation=${11} #joint or random-beta
+rep=$1
+nReps=$2
+model=$3
+topo=$4
+bott=$5
+folder=$6      #00_modelComp #01_paramEstim
+subfolder=$7   #eg: topo1_SC_bott_2N_1M_iterXX
+Netype=$8      #eg: 2N
+migtype=$9     #eg: 1M
+posteriorfile=${10}
+gof=${11}        #
+deviation=${12} #joint or random-beta
 
 
 #set outgroup:
