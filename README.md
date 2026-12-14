@@ -74,26 +74,32 @@ ABC and ABC-RF demographic inference with linked selection for 3 and 4 populatio
 |SC |topo1 topo2 topo3 | Yes                        |Yes      |Yes              |Yes      | to be implemented    |
 
 
-# A total of 85 alternative model can thus be compared 
+**A total of 85 alternative model can thus be compared** 
+
+**Note: all topologies might not be relevant though**  
 
 
 # Migration patterns: 
 
-## 3 and 4 pop 
-M12 = 0 or 1
-M21 = 0 or 1
-M13 = 0 or 1
-M31 = 0 or 1
-M23 = 0 or 1
-M32 = 0 or 1  
+you can choose the migration directions (asymetric or not) and among which pop to set migration 
 
-4 pops only:
-M24 = 0 or 1
-M42 = 0 or 1
-M34 = 0 or 1
-M43 = 0 or 1
-(M14 = 0 or 1)
-(M41 = 0 or 1)
+## 3 and 4 pop 
+
+|------------|
+| migdir | 0 = no 1 = YES |pop/species |
+|:----:|:------------:|:------:|
+M12 = |1 | 3 and 4 pop |
+M21 = |1 | 3 and 4 pop |
+M13 = |0 | 3 and 4 pop |
+M31 = |0 | 3 and 4 pop |
+M23 = |1 | 3 and 4 pop |
+M32 = |1 | 3 and 4pop |
+M24 = |0 |4pop |
+M42 = |0 |4pop |
+M34 = |0 |4pop |
+M43 = |0 |4pop |
+M14 = |0 |4pop |
+M41 = |0 |4pop |
 
 # installation : 
 
@@ -173,7 +179,7 @@ topo1="YES"                                 #if using SLURM
 topo2="YES"                                 #if using SLURM
 topo3="NO"                                  #if using SLURM
 outgroup=""                                 #outgroup ID: example : pop_outgroup # leave blank if no outgroup
-lightMode=FALSE                             #Not used for now 
+RefTabSize=10000
 nCPUsSims=40                                #either 20/40/80/100 the number of CPU that will be used in job_array or parallel mode 
 nCPUsABC=12                                 #either 8/10/12/24 above probably not usefull
 timeStamp=01_results
@@ -204,7 +210,7 @@ m24=0
 m42=0
 m34=0
 m43=0
-RefTabSize=10000
+FAI=myfasta.fai #optional: index file to plot landscape of introgression/barriers and test correlation between chromosome size and barriers
 ```
 
 # how to run: 
@@ -216,3 +222,4 @@ once you have carefully setup the config.sh simply execute:
 
 
 # ENJOY
+
