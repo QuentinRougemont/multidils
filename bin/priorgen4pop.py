@@ -7818,7 +7818,7 @@ if topology == "topo3":
             # msnsam tbs nSIMULATIONS -t tbs -r tbs tbs -I 4 tbs tbs tbs tbs 0 -n 1 tbs -n 2 tbs -n 3 tbs -n 4 tbs -m 1 2 tbs -m 2 1 tbs -m 1 3 tbs -m 3 1 tbs -m 1 4 tbs -m 4 1 tbs -m 2 3 tbs -m 3 2 tbs -m 2 4 tbs -m 4 2 tbs -m 3 4 tbs -m 4 3 tbs -em tbs 1 2 0 -em tbs 2 1 0 -em tbs 1 3 0 -em tbs 3 1 0 -em tbs 1 4 0 -em tbs 4 1 0 -em tbs 2 3 0 -em tbs 3 2 0 -em tbs 2 4 0 -em tbs 4 2 0 -em tbs 3 4 0 -em tbs 4 3 0 -ej tbs 2 1 -en tbs 1 tbs -ej tbs 4 3 -en tbs 3 tbs -ej tbs 3 1 -eN tbs tbs
             # param monolocus: values that will be read by ms
 
-            priorfile = "N1\tN2\tN3\tN4\tNa_12\tNa_34\tNa\tshape_N_a\tshape_N_b\tTsplit_12\tTsplit_34\tTsplit\tTsc_12\tTsc_13\tTsc_14\tTsc_23\tTsc_24\tTsc_34\tM13\t\t\tM31\t\t\tM24\t\t\tM42\t\t\tM12\t\t\tM21\t\t\tM23\t\t\tM32\t\t\tM14\t\t\tM41\t\t\tM34\t\t\tM43\t\t\n"
+            priorfile = "N1\tN2\tN3\tN4\tNa_12\tNa_34\tNa\tshape_N_a\tshape_N_b\tTsplit_12\tTsplit_34\tTsplit\tTsc_12\tTsc_13\tTsc_14\tTsc_23\tTsc_24\tTsc_34\tM13\tM31\tM24\tM42\tM12\tM21\tM23\tM32\tM14\tM41\tM34\tM43\tn"
             for sim in range(nMultilocus):
                 priorfile += f"{N1[sim]:.5f}\t{N2[sim]:.5f}\t{N3[sim]:.5f}\t{N4[sim]:.5f}\t{Na_12[sim]:.5f}\t{Na_34[sim]:.5f}\t{Na[sim]:.5f}\t{shape_N_a[sim]:.5f}\t{shape_N_b[sim]:.5f}\t\
                                {Tsplit_12[sim]:.5f}\t{Tsplit_34[sim]:.5f}\t{Tsplit[sim]:.5f}\t\

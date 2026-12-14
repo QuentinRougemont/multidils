@@ -1,37 +1,39 @@
-SLURM=NO
-mail_address=user@gmail.com
-infile=helenor_pops_allchr_hic_intergenic_min100.fa2
-binpath=/home/quentin/Bureau/multidils/bin/
-region=noncoding
-nspecies=4
-nameA=hel_AM
-nameB=hel_AT
-nameC=hel_CA
-nameD=ZORO #NA if none
-list_topo=("topo1" "topo2" ) #[1 or 2 if 1 = population 2 derived from pop 1, if 2: population 2 derived from pop 3 ]
-list_bottleneck=("Y" "N")
-topo1="YES" #
-topo2="YES" #
-topo3="NO"  #
-outgroup="" #ach_AM
-lightMode=FALSE
-nCPUsSims=80   #either 20/40/80/100 the number of CPU that will be used in job_array or parallel mode 
-nCPUsABC=12  #either 8/10/12
-timeStamp=01_results
+SLURM=NO                                   #[YES NO]
+mail_address=user@mail
+infile="/full/path/to/fastaORvcfFile.gz"    # path to input
+input="FASTA"                               # VCF/FASTA            
+binpath=/full/path/to/multidils/bin/        # path to binaries
+region=noncoding                            # string: coding or noncoding
+nspecies=3                                  # float : number of species 3 or 4
+nameA=pop1                                  # string: id of pop1
+nameB=pop2                                  # string: id of pop2
+nameC=pop2                                  # string: id of pop3
+nameD=NA                                    # if none set to "NA" 
+list_topo=("topo1" "topo2" )                # used if NO SLURM scheduler  [1 or 2 if 1 = popul2 derived from pop1, if 2: pop2 derived from pop3 ]
+topo1="YES"                                 # if SLURM    
+topo2="YES"                                 # if SLURM
+topo3="NO"                                  # if SLURM
+list_bottleneck=("Y" "N")                   #used if NO SLURM scheduler for post-divergence reduction in Ne in descending pop
+bottleneck="YES"                            # YES or NO for post-divergence reduction in Ne in descending pop
+outgroup=""                                 # ID of outgroup 
+lightMode=FALSE                             #
+nCPUsSims=40                                # either 20/40/80/100 the number of CPU that will be used in job_array or parallel mode 
+nCPUsABC=12                                 # either 8/10/12 higher probably not usefull
+timeStamp=01_results                        # better let it like that  
 #population_growth: constant #[constant or bottleneck]
-modeBarrier=beta
-max_N_tolerated=0.6
-Lmin=4000
-nMin=20
+modeBarrier=beta                            # string: [beta, uniform] 
+max_N_tolerated=0.6                         # amount of missing data in seq
+Lmin=800                                    # minimal seq length
+nMin=4                                      # minimal number of indv
 mutations=mu
-mu=0.00000001
+mu=0.00000001                               # the species estimated mutation rate
 rho_over_theta=0.5
-N_min=15000
-N_max=6000000.0
-Tsplit_min=10000
-Tsplit_max=1200000
-M_min=0.1
-M_max=10
+N_min=15000                                 # lower  bound of prior for Ne
+N_max=6000000.0                             # higher bound of prior for Ne
+Tsplit_min=10000                            # lower  bound of prior for T
+Tsplit_max=1200000                          # higher bound of prior for T
+M_min=0.1                                   # lower  bound of prior for the number of migrants per generation
+M_max=10                                    # higher bound of prior for the number of migrants per generation
 #migdir parameters
 m12=1 #[0 = no migration 1 = migration ]
 m21=1 #[0 = no migration 1 = migration ]
@@ -45,5 +47,4 @@ m24=0
 m42=0
 m34=0
 m43=0
-
-bottleneck="YES" #YES or NO for post-divergence reduction in Ne in descending pop
+RefTabSize=10000

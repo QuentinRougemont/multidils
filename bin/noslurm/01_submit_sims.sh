@@ -13,18 +13,45 @@ subfolder=$6   #eg: topo1_SC_bottleneck_Netype_migtype
 Netype=$7
 migtype=$8
 
-
 if [ -z "${outgroup}" ] ; then og=0 ; else og=1 ; fi 
-if [ "$bott" == 'bott' ] ; then bottle=Y ; else bottle=N ; fi
 if [ "$nspecies" == 3 ] ; then fourpop=0 ; elif [ "$nspecies" == 4 ] ; then fourpop=1 ; else echo "error you specified a wrong number of species {3/4}" ; exit ; fi 
+#===============================================================================
+#check if sims are present before running them :
+target="$RefTabSize"
+#check if model are already been run:
+count=$( for i in $(find -path "./"$timeStamp"/"$folder"/"$subfolder"/"$subfolder"*" -name "priorfile.txt1.gz" ) ; 
+do 
+    zcat "$i" \
+   |sed 1d \
+   |wc -l ; 
+done  \
+        |awk '{s+=$1}END{print s}'  ) #> count.tmp
+if [ -z "${count}" ] ; then count=0 ; fi
+if [ "$count" -ge "$target" ] ; then
+        echo "prior for $subfolder ok"
+fi
+sumstat=$( for i in $(find -path "./"$timeStamp"/"$folder"/"$subfolder"/"$subfolder"*" -name "ABCstat.txt.gz" ) ; 
+do 
+    zcat "$i" \
+   |sed 1d \
+   |wc -l ; 
+done  \
+        |awk '{s+=$1}END{print s}'  ) #> count.tmp
 
+if [ -z "${sumstat}" ] ; then sumstat=0 ; fi
+if [ "$sumstat" -ge "$target" ] ; then
+        echo "sumstat for $subfolder ok"
+        exit
+fi
+#===============================================================================
 if [[ "$fourpop" = 0 ]] ; 
 then
     echo running three pop model
-    seq 1 "$nCPUsSims" | parallel -j "$nCPUsSims" "$binpath"/03_submit_simulations_3pop.py \
+    seq 1 "$nCPUsSims" \
+        | parallel -j "$nCPUsSims" "$binpath"/03_submit_simulations_3pop.py \
         "$og" \
         "$nReps" \
-	{} \
+	    {} \
         "$model" \
         "$topo"  \
         "$bott" \
@@ -38,10 +65,11 @@ fi
 if [[ "$fourpop" = 1 ]] ; 
 then
 #    echo running four pop model
-    seq 1 "$nCPUsSims" | parallel -j "$nCPUsSims" "$binpath"/03_submit_simulations_4pop.py \
+    seq 1 "$nCPUsSims" \
+        | parallel -j "$nCPUsSims" "$binpath"/03_submit_simulations_4pop.py \
         "$og" \
         "$nReps" \
-	{} \
+	    {} \
         "$model" \
         "$topo"  \
         "$bott" \
@@ -49,7 +77,7 @@ then
         "$subfolder" \
         "$Netype" \
         "$migtype" \
-        "$m12" "$m21" "$m13" "$m31" "$m23" "$m32" "$m14" "$m41" "$m24" "$m42" "$m34" "$m42"\
+        "$m12" "$m21" "$m13" "$m31" "$m23" "$m32" \
+        "$m14" "$m41" "$m24" "$m42" "$m34" "$m42"\
         "$binpath"
-
 fi

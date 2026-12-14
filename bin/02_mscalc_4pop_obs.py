@@ -734,8 +734,8 @@ for nsam in nSamD:
 
 
 ## ms' output file
-outfile = gzip.open("ABCstat.txt.gz", "wt")
-outfile_loci = gzip.open("ABCstat_loci.txt.gz", "wt")
+outfile = gzip.open(timeStamp + "/ABCstat.txt.gz", "wt")
+outfile_loci = gzip.open(timeStamp + "/ABCstat_loci.txt.gz", "wt")
 
 # header
 res_bin = "dataset\tbialsites_avg\t"

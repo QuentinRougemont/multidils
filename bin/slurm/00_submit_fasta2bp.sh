@@ -17,6 +17,22 @@ source config.sh                            # to obtain all parameters
 Nref=$(echo "scale=2; $N_max /10" |bc -l ) #N_max from config file - 
                                            #to generate better priors 
                                            #we divide by 10 instead of 2
+
+
+minsize=2000
+bp="$timeStamp"/bpfile
+if [ -s $bp ]
+then
+    filesize=$(wc -c <$bp )
+else
+    filesize=0
+fi
+#---------  run minimap ----------#
+if [ "$filesize" -gt "$minsize" ]
+then
+    echo bpfile already present     
+    exit
+fi
 if [ "$nspecies" == 3 ] ; then 
         ${binpath}/01_fasta2ABC_3pops.py "$infile" \
             "$timeStamp" \

@@ -40,6 +40,17 @@ for(i in commandArgs()){
 nSims=1e4
 timeStamp="01_results/00_modelComp/"
 
+#===============================================================================
+options(error = function() {
+  sink(stderr())
+  on.exit(sink(NULL))
+  traceback(3, max.lines = 1L)
+  if (!interactive()) {
+    q(status = 1)
+  }
+})
+#===============================================================================
+
 outfile = paste('01_results/report_', nameA, '_', nameB,'_', nameC, '.txt', sep='')
 outfile_best = paste('01_results/best_model.txt', sep='')
 
@@ -810,3 +821,5 @@ summary_outfile = paste(timeStamp,  '/hierarchical_models.txt', sep='')
 write(paste(c(summary_modelComp), collapse='\t'), summary_outfile, append=F)
 write(paste(c(summary_bestModel), collapse='\t'), summary_outfile, append=T)
 write(paste(c(summary_proba), collapse='\t'), summary_outfile, append=T)
+
+traceback()

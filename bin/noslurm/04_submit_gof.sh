@@ -9,7 +9,7 @@
 		 #<sub_dir_model> : the run of iteration
 		 #<$bestModel>    : file containing the name of the bestModel obtained from the modelComp
 		 #<$nPosterior>   : number of posterior to keep
-#  REQUIREMENTS: R + ABC-RF R package
+#  REQUIREMENTS: R + ABC-RF R package + nnet
 #          BUGS: ---
 #         NOTES: ---
 #        AUTHOR: Q. Rougemont (CNRS), 
@@ -17,7 +17,7 @@
 #       CREATED: 08/09/2026 08:14:19
 #      REVISION:  ---
 #===============================================================================
-set -o nounset                              # Treat unset variables as an error
+#set -o nounset                              # Treat unset variables as an error
 #===============================================================================
 eval "$(conda shell.bash hook)"
 conda activate my_cool_pypy
@@ -40,8 +40,42 @@ modePrior=${11} 	#joint/disjoint/randombeta
 if [ -z ${outgroup} ] ; then og=0 ; else og=1 ; fi 
 if [ ${bott} == 'bott' ] ; then bottle=Y ; else bottle=N ; fi
 #if [ -z ${nameD}  ] ; then fourpop=0 ; else fourpop=1 ; fi 
-if [ "$nspecies" == 3 ] ; then fourpop=0 ; elif [ "$nspecies" == 4 ] ; then fourpop=1 ; else echo "error you specified a wrong number of species {3/4}" ; exit ; fi 
-
+if [ "$nspecies" == 3 ] ; then 
+    fourpop=0 ; 
+elif [ "$nspecies" == 4 ] ; then 
+    fourpop=1 ; 
+else 
+    echo "error you specified a wrong number of species {3/4}" ; 
+    exit ; 
+fi 
+#===============================================================================
+#check if sims are present before running them :
+target="$RefTabSize"
+#check if model are already been run:
+count=$( for i in $(find -path "./"$timeStamp"/"$folder"/"$subfolder"/"$subfolder"*" -name "priorfile.txt1.gz" ) ; 
+do 
+    zcat "$i" \
+   |sed 1d \
+   |wc -l ; 
+done  \
+        |awk '{s+=$1}END{print s}'  ) 
+if [ -z "${count}" ] ; then count=0 ; fi
+if [ "$count" -ge "$target" ] ; then
+        echo "prior for $subfolder ok"
+fi
+sumstat=$( for i in $(find -path "./"$timeStamp"/"$folder"/"$subfolder"/"$subfolder"*" -name "ABCstat.txt.gz" ) ; 
+do 
+    zcat "$i" \
+   |sed 1d \
+   |wc -l ; 
+done  \
+        |awk '{s+=$1}END{print s}'  ) 
+if [ -z "${sumstat}" ] ; then count=0 ; fi
+if [ "$sumstat" -ge "$target" ] ; then
+        echo "sumstat for $subfolder ok"
+        exit
+fi
+#===============================================================================
 if [[ "$fourpop" = 0 ]] ; 
 then
     seq 1 "$nCPUsSims" | parallel -j "$nCPUsSims" "$binpath"/04_submit_simulations_3popGof.py \
@@ -78,4 +112,3 @@ else
         "$modePrior"\
         "$binpath"
 fi
-

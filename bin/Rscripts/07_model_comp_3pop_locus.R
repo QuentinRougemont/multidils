@@ -24,7 +24,7 @@
 #####                                                                                                                       #####
 #################################################################################################################################
 #################################################################################################################################
-libs <- c('dplyr','abcrf','viridis','tidyverse')
+libs <- c('dplyr','abcrf','viridis','tidyverse','magrittr')
 install.packages(setdiff(libs, rownames(installed.packages())), repos="https://cloud.r-project.org" )
 invisible(lapply(libs, suppressWarnings(suppressMessages(library)), character.only = TRUE))
 
@@ -40,7 +40,7 @@ for(i in commandArgs()){
 ss_obs   <- read.table(paste('01_results/ABCstat_global.txt', sep=''), h=T)
 ss_obsLoci <- read.table(paste('01_results/ABCstat_loci.txt', sep=''), h=T)
 
-listsimul <- list.files(path=timeStamp, pattern="ABCstat.txt.gz", recursive=T, full.names=T)
+listsimul <- list.files(path=paste0(timeStamp,'/04_locusComp/'), pattern="ABCstat.txt.gz", recursive=T, full.names=T)
 
 #priors <- lapply(listfiles, fread)
 sims <- do.call(rbind, 
@@ -68,13 +68,13 @@ ssSims2removeId <- rownames(filter(data.frame(ss2remove) , ss2remove == "TRUE"))
 torm <- unique(ssSims2removeId,ss2removeID)
 
 obs_loci <- select(ss_obsLoci, -(torm))
-sims <- select(sims, -(torm))
-
+sims <- select(sims, -all_of(torm))
+print("zoro")
 ##
 tmp <- cbind(modelname$type,sims) %>% set_colnames(.,c("type",colnames(sims)))
 ag <- aggregate(. ~ type, tmp, function(x) c(sd=sd(x)))
 torm2 <- reshape2::melt(ag) %>% filter(value < 4.3e-5) %>% select(variable) %>% unique()
-sims <- select(sims, -as.character(torm2$variable), -dataset)
+sims <- select(sims, -all_of(as.character(torm2$variable)), -dataset)
 
 rm(tmp)
 obs_loci <- obs_loci[,colnames(obs_loci) %in% colnames(sims), drop = TRUE]
@@ -104,8 +104,16 @@ if(model_demographic == 'migration'){
     write.table(res, outfile, col.names=T, row.names=F, quote=F, sep='\t', append=F)
 }else{
     # change directory
-    allocation = rep('isolation', nrow(obs_loci))
-    post_proba = rep('1', nrow(obs_loci))
-    res = data.frame(obs_loci[, c(1, stats_obs)], allocation, post_proba)
+    model_genomic = best_model$N.homo.versus.N.hetero[1]
+
+    mod_iso_mig = abcrf(modIndexes~., data = sims, ntree = ntree, paral = T, ncores = ncores)
+    predicted_model_iso_mig = predict(mod_iso_mig, data.frame(obs_loci), 
+        training=data.frame(modIndexes, sims), 
+        ntree = ntree, paral = T, ncores = ncores)
+
+    allocation = predicted_model_iso_mig$allocation
+    post_proba = predicted_model_iso_mig$post.prob
+    vote = predicted_model_iso_mig$vote
+    res = data.frame(ss_obsLoci$dataset, obs_loci, allocation, vote, post_proba)
     write.table(res, outfile, col.names=T, row.names=F, quote=F, sep='\t', append=F)
 }

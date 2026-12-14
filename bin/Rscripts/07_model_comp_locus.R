@@ -41,7 +41,10 @@ for(i in commandArgs()){
 ss_obs   <- read.table(paste('01_results/ABCstat_global.txt', sep=''), h=T)
 ss_obsLoci <- read.table(paste('01_results/ABCstat_loci.txt', sep=''), h=T)
 
-listsimul <- list.files(path=timeStamp, pattern="ABCstat.txt.gz", recursive=T, full.names=T)
+listsimul <- list.files(path=paste0(timeStamp,'/04_locusComp/'), 
+                        pattern="ABCstat.txt.gz", 
+                        recursive=T, 
+                        full.names=T)
 
 #priors <- lapply(listfiles, fread)
 sims <- do.call(rbind, 
@@ -72,9 +75,13 @@ obs_loci <- select(ss_obsLoci, -(torm))
 sims <- select(sims, -(torm))
 
 ##
-tmp <- cbind(modelname$type,sims) %>% set_colnames(.,c("type",colnames(sims)))
+tmp <- cbind(modelname$type,sims) %>% 
+    set_colnames(.,c("type",colnames(sims)))
 ag <- aggregate(. ~ type, tmp, function(x) c(sd=sd(x)))
-torm2 <- reshape2::melt(ag) %>% filter(value < 4.3e-5) %>% select(variable) %>% unique()
+torm2 <- reshape2::melt(ag) %>% 
+    filter(value < 4.3e-5) %>% 
+    select(variable) %>% 
+    unique()
 sims <- select(sims, -as.character(torm2$variable), -dataset)
 
 rm(tmp)
@@ -84,7 +91,9 @@ obs_loci <- obs_loci[,colnames(obs_loci) %in% colnames(sims), drop = TRUE]
 modIndexes <- as.factor(modelname$type)
 data <- data.frame(modelname$type, sims[,-1])
 
-best_model = read.table(paste(timeStamp, '/00_modelComp/hierarchical_models.txt', sep=''), h=T, sep='\t')
+best_model = read.table(paste0(timeStamp, '/00_modelComp/hierarchical_models.txt'), 
+                        h=T, 
+                        sep='\t')
 model_demographic = best_model$migration.versus.isolation[1]
 submodel_demographic = best_model$IM.versus.SC[1]
 
@@ -93,9 +102,17 @@ outfile = paste(timeStamp, '/04_locusComp/locus_specific_modelComp.txt', sep='')
 if(model_demographic == 'migration'){
 	model_genomic = best_model$M.homo.versus.M.hetero[1]
 		
-		mod_iso_mig = abcrf(modIndexes~., data = sims, ntree = ntree, paral = T, ncores = ncores)
-		predicted_model_iso_mig = predict(mod_iso_mig, data.frame(obs_loci), training=data.frame(modIndexes, sims), 
-                                          ntree = ntree, paral = T, ncores = ncores)
+		mod_iso_mig = abcrf(modIndexes~., 
+                            data = sims, 
+                            ntree = ntree, 
+                            paral = T, 
+                            ncores = ncores)
+		predicted_model_iso_mig = predict(mod_iso_mig, 
+                                          data.frame(obs_loci), 
+                                          training=data.frame(modIndexes, sims), 
+                                          ntree = ntree, 
+                                          paral = T, 
+                                          ncores = ncores)
 
 		allocation = predicted_model_iso_mig$allocation
 		post_proba = predicted_model_iso_mig$post.prob

@@ -16,7 +16,7 @@
 #       CREATED: 08/09/2026 08:14:19
 #      REVISION:  ---
 #===============================================================================
-set -o nounset                              # Treat unset variables as an error
+#set -o nounset                              # Treat unset variables as an error
 #===============================================================================
 eval "$(conda shell.bash hook)"
 conda activate /home/quentin/.software/multidils
@@ -30,29 +30,43 @@ nPosterior=$4
 Nref=$(echo "scale=2; $N_max /10" |bc -l ) #N_max from config file - 
                                            #to generate better priors 
                                            #we divide by 10 instead of 2
-if [ "$nspecies" == 3 ] ; then fourpop=0 ; elif [ "$nspecies" == 4 ] ; then fourpop=1 ; else echo "error you specified a wrong number of species {3/4}" ; exit ; fi 
-if [[ "$fourpop" = 0 ]] ; 
+if [ "$nspecies" == 3 ] ; then 
+    fourpop=0 ; 
+elif [ "$nspecies" == 4 ] ; then 
+    fourpop=1 ; 
+else 
+    echo "error you specified a wrong number of species {3/4}" ; 
+    exit ; 
+fi 
+best=$(cat "$timeStamp"/best_model.txt)
+if [ -s "$timeStamp"/01_paramEstim/"$best"_"$subdirmodel"/posterior_"$best".pdf ]
 then
-    Rscript "$binpath"/Rscripts/04_estimates_3pop_best.R Nref="${Nref}" \
-        nameA=${nameA} \
-        nameB=${nameB} \
-        nameC=${nameC} \
-        ncores=$ncores \
-        sub_dir_model=${subdirmodel} \
-        bestModel="${best_model}"\
-        nPosterior="${nPosterior}"\
-        binpath="${binpath}" \
-        path2observation=${timeStamp}
+    echo "pdf already present" 
+    exit 0
 else
-    Rscript "$binpath"/Rscripts/04_estimates_4pop_best.R Nref="${Nref}" \
-        nameA=${nameA} \
-        nameB=${nameB} \
-        nameC=${nameC} \
-        nameD=${nameD} \
-        ncores=$ncores \
-        sub_dir_model=${subdirmodel} \
-        bestModel="${best_model}"\
-        nPosterior="${nPosterior}"\
-        binpath="${binpath}" \
-        path2observation=${timeStamp}
+    if [[ "$fourpop" = 0 ]] ; 
+    then
+        Rscript "$binpath"/Rscripts/04_estimates_3pop_best.R Nref="${Nref}" \
+            nameA=${nameA} \
+            nameB=${nameB} \
+            nameC=${nameC} \
+            ncores=$ncores \
+            sub_dir_model=${subdirmodel} \
+            bestModel="${best_model}"\
+            nPosterior="${nPosterior}"\
+            binpath="${binpath}" \
+            path2observation=${timeStamp}
+    else
+        Rscript "$binpath"/Rscripts/04_estimates_4pop_best.R Nref="${Nref}" \
+            nameA=${nameA} \
+            nameB=${nameB} \
+            nameC=${nameC} \
+            nameD=${nameD} \
+            ncores=$ncores \
+            sub_dir_model=${subdirmodel} \
+            bestModel="${best_model}"\
+            nPosterior="${nPosterior}"\
+            binpath="${binpath}" \
+            path2observation=${timeStamp}
+    fi
 fi

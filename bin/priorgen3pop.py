@@ -85,7 +85,7 @@ HELP += "\t\033[1;32;40m#topo3 ((A; C)); B)\033[0m\n\tmsnsam tbs nSIMULATIONS -t
  -em tbs 3 2 0 -em tbs 2 3 0 -em tbs 3 1 0\
  -em tbs 1 3 0 -em tbs 2 1 0 -em tbs 1 2 0\
  -ej tbs 3 1 -en tbs 1 tbs\
- -ej tbs 1 3 -eN tbs tbs\033[0m\n\n" # topo2 : checked and valid !
+ -ej tbs 1 3 -eN tbs tbs\033[0m\n\n" # topo3 : checked and valid !
 
 HELP += "\t\033[1;32;40m#AB=1\033[0m\t\t\
         gene flow between pop_A and pop_B, unidirectional A ->B\033[0m\n"
@@ -5984,7 +5984,7 @@ if  topology == "topo3":
                             {Tsc_13[sim]:.5f}\t{Tsc_13[sim]:.5f}\t\
                             {Tsc_23[sim]:.5f}\t{Tsc_23[sim]:.5f}\t\
                             {Tsplit_13[sim]:.5f}\t{Tsplit_13[sim]:.5f}\t{Na_13_vec[locus]:.5f}\t\
-                            {Tsplit[sim]:.5f}\t{Na_vec[locus]:.5f}".replace("  ",""))
+                            {Tsplit[sim]:.5f}\t{Tsplit[sim]:.5f}\t{Na_vec[locus]:.5f}".replace("  ",""))
                     else: # if mutation are conditionned on the number of SNPs
                         print(f"{nsam_tot[locus]}\t{int(nSNPs[locus])}\t{rho[locus]}\t{L[locus]}\t\
                             {nsamA[locus]}\t{nsamB[locus]}\t{nsamC[locus]}\t\
@@ -5996,7 +5996,7 @@ if  topology == "topo3":
                             {Tsc_13[sim]:.5f}\t{Tsc_13[sim]:.5f}\t\
                             {Tsc_23[sim]:.5f}\t{Tsc_23[sim]:.5f}\t\
                             {Tsplit_13[sim]:.5f}\t{Tsplit_13[sim]:.5f}\t{Na_13_vec[locus]:.5f}\t\
-                            {Tsplit[sim]:.5f}\t{Na_vec[locus]:.5f}".replace("  ",""))
+                            {Tsplit[sim]:.5f}\t{Tsplit[sim]:.5f}\t{Na_vec[locus]:.5f}".replace("  ",""))
             with gzip.open(f"{simulationpath}/priorfile.txt1.gz", "wt" ) as outfile:
                 outfile.write(priorfile)
                 outfile.close()

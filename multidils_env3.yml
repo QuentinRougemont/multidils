@@ -1,0 +1,27 @@
+#mamba env create -p multidils -f multidils_env3.yml --channel-priority flexible
+#conda activate multidils
+name: multidils
+channels:
+  - anaconda
+  - conda-forge
+  - bioconda
+dependencies:
+  - python #=3.12.8
+  - pypy
+  - numpy #=1.26.4
+  - biopython #=1.83
+  - bedtools=2.31.1
+  - parallel=20250622
+  - r-devtools #=2.4.5
+  - r-viridis #=0.6.5
+  - r-ggpubr #=0.6.0
+  - r-knitr #=1.49
+  - r-tidyverse #=2.0.0
+  - r-nnet #=7.3_17
+  - r-abcrf #=2.0
+  - r-data.table #=1.14.8
+  - r-factominer #=2.9
+  - r-magrittr
+  - r-ggplot2
+  - r-factoextra
+  - r-hrbrthemes

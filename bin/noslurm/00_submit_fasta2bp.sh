@@ -23,6 +23,22 @@ source config.sh                            # to obtain all parameters
 Nref=$(echo "scale=2; $N_max /10" |bc -l ) #N_max from config file - 
                                            #to generate better priors 
                                            #we divide by 10 instead of 2
+
+minsize=2000
+bp="$timeStamp"/bpfile
+if [ -s $bp ]
+then
+    filesize=$(wc -c <$bp )
+else
+    filesize=0
+fi
+#---------  run minimap ----------#
+if [ "$filesize" -gt "$minsize" ]
+then
+    echo bpfile already present     
+    exit 0
+fi
+
 if [ "$nspecies" == 3 ] ; then 
         ${binpath}/01_fasta2ABC_3pops.py "$infile" \
             "$timeStamp" \
@@ -57,36 +73,9 @@ if [ "$nspecies" == 4 ] ; then
             "$rho_over_theta" \
             "$binpath"
 fi
+status=$?
+if [[  "${status}" -ne 0 ]] ; then
+    printf "error python code failed\n"
+    exit   1
+fi
 
-exit 
-if [ $nspecies == 3 ] ; then 
-fasta2ABC_3pops.py "$infile" \
-                    "$timeStamp"_"$Lmin"_"$nMin"_"$max_N_tolerated" \
-                    "$nameA" \
-                    "$nameB" \
-                    "$nameC" \
-                    "$region" \
-                    "$Lmin" \
-                    "$max_N_tolerated" \
-                    "$nMin" \
-                    "$Nref" \
-                    "$mu" \
-                    "$rho_over_theta" \
-                    "$binpath"
-fi
-if [ $nspecies == 4 ] ; then
-fasta2ABC_3pops.py "$infile" \
-                    "$timeStamp"_"$Lmin"_"$nMin"_"$max_N_tolerated" \
-                    "$nameA" \
-                    "$nameB" \
-                    "$nameC" \
-                    "$nameD" \
-                    "$region" \
-                    "$Lmin" \
-                    "$max_N_tolerated" \
-                    "$nMin" \
-                    "$Nref" \
-                    "$mu" \
-                    "$rho_over_theta" \
-                    "$binpath"
-fi

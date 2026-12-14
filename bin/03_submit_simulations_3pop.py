@@ -171,5 +171,5 @@ if mscommand == "":
     sys.exit()
 
 tmp = "cd " + datapath+" ; "
-tmp += 'python3 '+binpath+'/priorgen3pop.py '+priorcommand+' |'+binpath+'/msnsam tbs '+str(nmultilocus*nlocus)+' '+mscommand +'|pypy' + binpath + '/mscalc_3pop.py ' + str(outgroup)
+tmp += 'python3 '+binpath+'/priorgen3pop.py '+priorcommand+' |'+binpath+'/msnsam tbs '+str(nmultilocus*nlocus)+' '+mscommand +'|pypy ' + binpath + '/mscalc_3pop.py ' + str(outgroup)
 os.system(tmp) # to submit the job using slurm

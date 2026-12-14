@@ -14,8 +14,43 @@ migtype=$8     #eg: 1M
 posteriorFile=$9
 mode=${10}        #migration or isolation
 if [ -z ${outgroup+x} ] ; then og=0 ; else og=1 ; fi 
-if [ "$nspecies" == 3 ] ; then fourpop=0 ; elif [ "$nspecies" == 4 ] ; then fourpop=1 ; else echo "error you specified a wrong number of species {3/4}" ; exit ; fi 
+if [ "$nspecies" == 3 ] ; then 
+    fourpop=0 ; 
+elif [ "$nspecies" == 4 ] ; then 
+    fourpop=1 ; 
+else 
+    echo "error you specified a wrong number of species {3/4}" ; 
+    exit ; 
+fi 
 if [ $bott == 'bott' ] ; then bottle=Y ; else bottle=N ; fi
+#===============================================================================
+#check if sims are present before running them :
+target="$RefTabSize"
+#check if model are already been run:
+count=$( for i in $(find -path "./"$timeStamp"/"$folder"/"$mode"*" -name "priorfile.txt1.gz" ) ; 
+do 
+    zcat "$i" \
+   |sed 1d \
+   |wc -l ; 
+done  \
+        |awk '{s+=$1}END{print s}'  ) #> count.tmp
+if [ -z "${count}" ] ; then count=0 ; fi
+if [ "$count" -ge "$target" ] ; then
+        echo "prior for $subfolder ok"
+fi
+sumstat=$( for i in $(find -path "./"$timeStamp"/"$folder"/"$mode"*" -name "ABCstat.txt.gz" ) ; 
+do 
+    zcat "$i" \
+   |sed 1d \
+   |wc -l ; 
+done  \
+        |awk '{s+=$1}END{print s}'  ) #> count.tmp
+
+if [ -z "${sumstat}" ] ; then count=0 ; fi
+if [ "$sumstat" -ge "$target" ] ; then
+        echo "sumstat for $subfolder ok"
+        exit
+fi
 
 seq 1 "$nCPUsSims" | parallel -j "$nCPUsSims" "$binpath"/05_submit_simulations_3popGof_monolocus.py \
         "$og" \

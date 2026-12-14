@@ -49,9 +49,12 @@ if len(sys.argv) != 15:
     print("\t\targ13 =\tratio of the recombination rate over mutation. example: 1")
     print("\t\targ14 =\tpathway to the binary files of DILS: /shared/mfs/data/home/croux/softwares/ABConline/bin")
     if(len(sys.argv)<15):
-        sys.exit("\n\033[1;31m ERROR in fasta2ABC_3pops.py: 14 arguments are required: {0} missing\033[0m\n".format(15-len(sys.argv)))
+        print("\n\033[1;31m ERROR in fasta2ABC_3pops.py: 14 arguments are required: {0} missing\033[0m\n".format(15-len(sys.argv)))
+        sys.exit(1)
+
     if(len(sys.argv)>15):
-        sys.exit("\n\033[1;31m ERROR in fasta2ABC_3pops.py: 14 arguments are required: {0} too much\033[0m\n".format(len(sys.argv)-15))
+        print("\n\033[1;31m ERROR in fasta2ABC_3pops.py: 14 arguments are required: {0} too much\033[0m\n".format(len(sys.argv)-15))
+        sys.exit(1)
 
 fileName = sys.argv[1] # example: all_loci.fasta
 timeStamp = sys.argv[2] # example: timeStamp used as directory for the project
@@ -70,13 +73,16 @@ binpath = sys.argv[14] # pathway to the directory of DILS (fastABC / ABConline) 
 
 test = os.path.isfile(fileName)
 if test == False:
-    sys.exit("\n\t\033[1;31m ERROR in fasta2ABC_2pops.py: alignement '{0}' is not found\033[0m\n".format(fileName))
+    print("\n\t\033[1;31m ERROR in fasta2ABC_2pops.py: alignement '{0}' is not found\033[0m\n".format(fileName))
+    sys.exit(1)
 
 if nameA == nameB:
-    sys.exit("\n\t\033[1;31m ERROR in fasta2ABC_2pops.py: argument #2 ({0} provided here) and arugment #3 ({1}) have to be different\033[0m\n".format(nameA, nameB))
-    
+    print("\n\t\033[1;31m ERROR in fasta2ABC_2pops.py: argument #2 ({0} provided here) and arugment #3 ({1}) have to be different\033[0m\n".format(nameA, nameB))
+     sys.exit(1)
+   
 if region not in ['coding', 'noncoding']:
-    sys.exit("\n\t\033[1;31m ERROR in fasta2ABC_2pops.py: '{0}' is not an expected argument. 'coding' or 'noncoding' are expected here\033[0m\n".format(region))
+    print("\n\t\033[1;31m ERROR in fasta2ABC_2pops.py: '{0}' is not an expected argument. 'coding' or 'noncoding' are expected here\033[0m\n".format(region))
+    sys.exit(1)
 
 if os.path.isdir('{0}'.format(timeStamp)) == True:
     commande = 'rm -rf {0}'.format(timeStamp)
@@ -315,10 +321,12 @@ align = fasta2list(fileName, nameA, nameB, nameC, nameOut, nMin, max_N_tolerated
 
 
 if len(align['align'][nameA]) == 0 or len(align['align'][nameB]) == 0 or len(align['align'][nameC]) == 0:
-    sys.exit('\n\tERROR in fasta2ABC_3pops.py: no locus found in file {0} corresponding to a correct alignement between {1} , {2} and {3}\n'.format(fileName, nameA, nameB, nameC))
+    print('\n\tERROR in fasta2ABC_3pops.py: no locus found in file {0} corresponding to a correct alignement between {1} , {2} and {3}\n'.format(fileName, nameA, nameB, nameC))
+    sys.exit(1)
     if nameOut != 'NA':
         if len(align['align'][nameOut]) == 0:
-            sys.exit('\n\tERROR in fasta2ABC_3pops.py: no locus found in file {0} corresponding {1}\n'.format(fileName, nameOut))
+            print('\n\tERROR in fasta2ABC_3pops.py: no locus found in file {0} corresponding {1}\n'.format(fileName, nameOut))
+            sys.exit(1)
 
 
 # if there is an outgroup -> make a concensus

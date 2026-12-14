@@ -66,11 +66,11 @@ source(paste0(binpath, '/Rscripts/01_get_parameters_3pop.R', sep=''))
 options(digits=5)
 list_models_param = c(bestModel)
 for(model_tmp in list_models_param){
-    write(paste('\n#####\n\n
-          parameters of model using neural_network (upper lines) and random_forest (lower lines): ', 
-          model_tmp, sep=''), 
-          outfile, append=T)
-    
+     write(paste0('\n*****\n\nround:',
+                  sub_dir_model,'
+                  parameters of model using neural_network (upper lines) and random_forest (lower lines): ',
+       model_tmp, sep=''),
+       outfile, append=T)
     posterior = get_posterior(nameA=nameA, nameB=nameB, nameC=nameC, 
                               model=model,
                               sub_dir_model=sub_dir_model,

@@ -9,22 +9,29 @@
 # Move to directory where job was submitted
 cd "$SLURM_SUBMIT_DIR"
 #source /local/env/envconda3.sh
-conda activate multidils
-
-source "config3pop.sh"
+#conda activate multidils
 #===============================================================================
-set -o nounset                              # Treat unset variables as an error
+source config.sh
 #===============================================================================
-
-#run Rscript
-#timeStamp="01_results/04_locusComp"
 timeStamp="$1"
 ncores=$2
 ntree=$3
-#"03_gof_pca/" "TRUE" 
+#===============================================================================
+
+if [ -s "$timeStamp"/04_locusComp/locus_specific_modelComp.txt ]
+then
+    echo "locus specific model comparison exists"
+    exit
+fi  
+
+if [ -z ${pop4}     ] ; then #"03_gof_pca/" "TRUE"
 Rscript "$binpath"/Rscripts/07_model_comp_3pop_locus.R \
     timeStamp="$timeStamp" \
     ntree="$ntree" \
     ncores="$ncores"
-
-
+else 
+Rscript "$binpath"/Rscripts/07_model_comp_4pop_locus.R \
+    timeStamp="$timeStamp" \
+    ntree="$ntree" \
+    ncores="$ncores"
+fi

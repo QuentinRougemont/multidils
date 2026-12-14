@@ -1,8 +1,6 @@
 #!/bin/bash
-
 source config.sh
-
-
+#===============================================================================
 #external parameter - do not change the order!!
 rep=$1
 nReps=$2
@@ -13,15 +11,19 @@ folder=$6       #eg: 00_modelComp #01_paramEstim
 subfolder=$7    #eg: topo1_SC_bottleneck_Netype_migtype
 Netype=$8
 migtype=$9
-
+#===============================================================================
 #outgroup/binpath and m12 m21 ... are downloaded from config3pop.sh
 if [ -z "${outgroup}" ] ; then og=0 ; else og=1 ; fi 
-if [ "$nspecies" == 3 ] ; then fourpop=0 ; elif [ "$nspecies" == 4 ] ; then fourpop=1 ; else echo "error you specified a wrong number of species {3/4}" ; exit ; fi 
+if [ "$nspecies" == 3 ] ; then 
+    fourpop=0 ; 
+elif [ "$nspecies" == 4 ] ; then 
+    fourpop=1 ;
+else echo "error you specified a wrong number of species {3/4}" ; exit ; fi 
 if [[ "$fourpop" = 0 ]] ; 
 then
     echo running three pop model
     "$binpath"/03_submit_simulations_3pop.py \
-        "$outgroup" \
+        "$og" \
         "$nReps" \
         "$rep" \
         "$model" \
@@ -38,7 +40,7 @@ if [[ "$fourpop" = 1 ]] ;
 then
 #    echo running four pop model
     "$binpath"/03_submit_simulations_3pop.py \
-        "$outgroup" \
+        "$og" \
         "$nReps" \
         "$rep" \
         "$model" \
