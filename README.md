@@ -50,16 +50,16 @@ ABC and ABC-RF demographic inference with linked selection for 3 and 4 populatio
 
 
 
-<img src="/home/quentin/Bureau/DILS/multidils/pictures/1.svg" alt="Figure1" width="600" />
+![Figure1](/home/quentin/Bureau/DILS/multidils/pictures/1.svg)
 
 **Figure 1**: Basic topologies shared by all models (AM, IM, SC, SI). Post-divergence population size change can take place under all topologies (not shown for simplicity).  TsplitXY indicates split time for population/species X and Y. NaXY indicates effective population size of the considered population.
 
-<img src="/home/quentin/Bureau/DILS/multidils/pictures/2.svg" alt="Figure2" width="600" />
+![Figure2](/home/quentin/Bureau/DILS/multidils/pictures/2.svg) 
 
 **Figure 2**: Basic topologies along with migration models for **IM/SC**. For IM gene flow is continuous from split time to present. Under SC gene flow occurs at Tsc.
 
 
-<img src="/home/quentin/Bureau/DILS/multidils/pictures/3.svg" alt="Figure2" width="600" />
+![Figure3](/home/quentin/Bureau/DILS/multidils/pictures/3.svg)
 
 **Figure 3**: Basic topologies along with migration under **AM** models. 
 
