@@ -82,8 +82,8 @@ else #assumes SLURM cluster:
     submit_corrparam="$SLURMPATH"/"10_correlation_param.sh"           #correlation bw RF and nnet
     submit_landscape="$SLURMPATH"/"11_landscape.sh"             #plotting the landscape of introgression/barriers and test correlation with chromosomes size
 
-    sed -i "s/ARRAYSIZE/$NCPUsSims/" "$submit_sim"
-    sed -i "s/ARRAYSIZE/$NCPUsSims/" "$submit_sim_optim"
+    sed -i "s/ARRAYSIZE/$nCPUsSims/" "$submit_sim"
+    sed -i "s/ARRAYSIZE/$nCPUsSims/" "$submit_sim_optim"
 fi
 echo " "
 if [ ! -d "$timeStamp" ] ; then
