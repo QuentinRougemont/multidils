@@ -23,10 +23,8 @@ folder=$5      #00_modelComp #01_paramEstim
 subfolder=$6   #eg: topo1_SC_bottleneck_Netype_migtype
 Netype=$7
 migtype=$8
-
 #check if sims are present before running them :
 target="$RefTabSize"
-
 #check if model are already been run:
 count=$( for i in $(find -path "./"$timeStamp"/"$folder"/"$subfolder"/"$subfolder"*" -name "priorfile.txt1.gz" ) ; 
 do 

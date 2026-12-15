@@ -216,7 +216,7 @@ FAI=myfasta.fai #optional: index file to plot landscape of introgression/barrier
 
 once you have carefully setup the config.sh simply execute:
 ```
-./00_runall.sh 2>1& |tee logDILS
+./multidils.sh 2>1& |tee logDILS
 ```
 
 

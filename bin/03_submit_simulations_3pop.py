@@ -1,5 +1,4 @@
 #!/usr/bin/env python3
-
 #################################################################################################################################
 #################################################################################################################################
 #####                                                                                                                       #####
@@ -58,12 +57,10 @@ timeStamp='/01_results/'
 path = os.getcwd() + timeStamp
 sub_path= os.getcwd() + timeStamp + sub_dir_sim
 test_bpfile = os.path.isfile( path + '/bpfile')
-#print(test_bpfile)
 
 if test_bpfile is False:
     sys.exit(print(f'\n\tERROR in submit_simulations_2pop.py : the file {path}/bpfile is not found\n'))
 else:
-    #infile = open( path + '/bpfile', 'r', encoding='utf-8')
     with open( path + '/bpfile', 'r', encoding='utf-8') as infile:
         tmp = infile.readline()
         tmp = infile.readline().strip().split('\t')
@@ -76,12 +73,10 @@ if test_yaml is False:
     sys.exit()
 
 datapath = sub_path + '/' + sub_dir_model + '/' + sub_dir_model + '_' + str(iteration)
-
 create = 'mkdir -p ' + datapath + '; '
 create += 'cp ' + path + '/bpfile  ' + datapath + '; '
 create += 'cp ' + path + '/config3pop.yaml  ' + datapath + '; ' #  {1}; ".format(path, datapath)
 os.system(create)
-
 priorcommand=' '
 priorcommand=' datapath=' + path
 priorcommand+=' simulationpath=' + datapath
@@ -98,7 +93,6 @@ priorcommand+=' AC=' + migAC
 priorcommand+=' CA=' + migCA
 priorcommand+=' Ne=' + genomicNe
 priorcommand+=' MigType=' + MigType
-
 mscommand = ""
 if "AM" in model:
     if topology == "topo1" and bottleneck == "N":
@@ -118,7 +112,7 @@ if "AM" in model:
         mscommand = "-t tbs -r tbs tbs -I 3 tbs tbs tbs 0 -n 1 tbs -n 2 tbs -n 3 tbs -en tbs 1 tbs -en tbs 2 tbs -en tbs 3 tbs -em tbs 1 3 tbs -em tbs 3 1 tbs -em tbs 1 2 tbs -em tbs 2 1 tbs -ej tbs 3 1 -en tbs 1 tbs -ej tbs 2 1 -eN tbs tbs"
 
 if "SI" in model:
-    print("si")
+    print("SI")
     if topology == "topo1" and bottleneck == "N":
         mscommand = "-t tbs -r tbs tbs -I 3 tbs tbs tbs 0  -n 1 tbs -n 2 tbs -n 3 tbs -m 1 2 tbs -m 2 1 tbs -m 1 3 tbs -m 3 1 tbs -m 2 3 tbs -m 3 2 tbs -em tbs 1 2 0 -em tbs 2 1 0 -em tbs 1 3 0 -em tbs 3 1 0 -em tbs 3 2 0 -em tbs 2 3 0 -ej tbs 2 1 -en tbs 1 tbs -ej tbs 3 1 -eN tbs tbs"
     if topology == "topo1" and bottleneck == "Y":
@@ -135,7 +129,7 @@ if "SI" in model:
         mscommand = "-t tbs -r tbs tbs -I 3 tbs tbs tbs 0 -n 1 tbs -n 2 tbs -n 3 tbs -m 1 2 tbs -m 2 1 tbs -m 1 3 tbs -m 3 1 tbs -m 2 3 tbs -m 3 2 tbs -em tbs 1 2 0 -em tbs 2 1 0 -em tbs 1 3 0 -em tbs 3 1 0 -em tbs 2 3 0 -em tbs 3 2 0 -en tbs 1 tbs -en tbs 2 tbs -en tbs 3 tbs -ej tbs 3 1 -en tbs 1 tbs -ej tbs 2 1 -eN tbs tbs"
 
 if "SC" in model:
-    print("sc")
+    print("SC")
     if topology == "topo1" and bottleneck == "N":
         mscommand = "-t tbs -r tbs tbs -I 3 tbs tbs tbs 0  -n 1 tbs -n 2 tbs -n 3 tbs -m 1 2 tbs -m 2 1 tbs -m 1 3 tbs -m 3 1 tbs -m 2 3 tbs -m 3 2 tbs -em tbs 1 2 0 -em tbs 2 1 0 -em tbs 1 3 0 -em tbs 3 1 0 -em tbs 3 2 0 -em tbs 2 3 0 -ej tbs 2 1 -en tbs 1 tbs -ej tbs 3 1 -eN tbs tbs"
     if topology == "topo1" and bottleneck == "Y":

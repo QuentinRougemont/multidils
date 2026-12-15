@@ -18,7 +18,27 @@ if [ "$nspecies" == 3 ] ; then
     fourpop=0 ; 
 elif [ "$nspecies" == 4 ] ; then 
     fourpop=1 ;
-else echo "error you specified a wrong number of species {3/4}" ; exit ; fi 
+elif [ "$nspecies" == 2 ] ; then 
+     twopop=1 
+else echo "error you specified a wrong number of species {2/3/4}" ; exit ; fi 
+if [[ "$twopop" = 1 ]] ; 
+then
+    echo running three pop model
+    "$binpath"/03_submit_simulations_2pop.py \
+        "$og" \
+        "$nReps" \
+        "$rep" \
+        "$model" \
+        "$bott" \
+        "$folder" \
+        "$subfolder" \
+        "$Netype" \
+        "$migtype" \
+        "$m12" "$m21" \
+        "$timeStamp" \
+        "$binpath"
+fi
+
 if [[ "$fourpop" = 0 ]] ; 
 then
     echo running three pop model
