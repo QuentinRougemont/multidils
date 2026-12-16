@@ -1,5 +1,5 @@
 #!/bin/bash - 
-#SBATCH --time=01:00:00
+#SBATCH --time=00:40:00
 #SBATCH --job-name=modelComp
 #SBATCH --output=log_simul-%J.out
 #SBATCH --mem=20G
@@ -8,8 +8,6 @@
 #SBATCH --cpus-per-task=1
 # Move to directory where job was submitted
 cd "$SLURM_SUBMIT_DIR"
-#source /local/env/envconda3.sh
-conda activate multidils
 
 source config.sh
 #===============================================================================
@@ -22,7 +20,9 @@ writeDistribution=$2 #TRUE/FALSE
 
 model="$best_model"_iter05
 
-Rscript "$binpath"/Rscripts/05_gof3pop.R \
+#work for 2/3/4 pop/species
+
+Rscript "$binpath"/Rscripts/05_gof.R \
     timeStamp="$timeStamp" \
     sub_dir="$subdir" \
     model="$model" \

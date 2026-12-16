@@ -23,3 +23,8 @@ set -o nounset                              # Treat unset variables as an error
 source config.sh
 
 Rscript "$binpath"/Rscripts/08_correlation_estimates.R "$timeStamp"
+status=$?
+if [[  "${status}" -ne 0 ]] ; then
+    printf "error R code failed\n"
+    exit   1
+fi

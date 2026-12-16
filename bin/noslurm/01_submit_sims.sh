@@ -14,7 +14,6 @@ Netype=$7
 migtype=$8
 
 if [ -z "${outgroup}" ] ; then og=0 ; else og=1 ; fi 
-if [ "$nspecies" == 3 ] ; then fourpop=0 ; elif [ "$nspecies" == 4 ] ; then fourpop=1 ; else echo "error you specified a wrong number of species {3/4}" ; exit ; fi 
 #===============================================================================
 #check if sims are present before running them :
 target="$RefTabSize"
@@ -44,7 +43,25 @@ if [ "$sumstat" -ge "$target" ] ; then
         exit
 fi
 #===============================================================================
-if [[ "$fourpop" = 0 ]] ; 
+if [[ "$nspecies" = 2 ]] ; 
+then
+    echo running thwo pop model
+    seq 1 "$nCPUsSims" \
+        | parallel -j "$nCPUsSims" "$binpath"/03_submit_simulations_2pop.py \
+        "$og" \
+        "$nReps" \
+	    {} \
+        "$model" \
+        "$bott" \
+        "$folder" \
+        "$subfolder" \
+        "$Netype" \
+        "$migtype" \
+        "$m12" "$m21" \
+        "$binpath"
+fi
+
+if [[ "$nspecies" = 3 ]] ; 
 then
     echo running three pop model
     seq 1 "$nCPUsSims" \
@@ -62,7 +79,7 @@ then
         "$m12" "$m21" "$m13" "$m31" "$m23" "$m32" \
         "$binpath"
 fi
-if [[ "$fourpop" = 1 ]] ; 
+if [[ "$nspecies" = 4 ]] ; 
 then
 #    echo running four pop model
     seq 1 "$nCPUsSims" \
@@ -80,4 +97,9 @@ then
         "$m12" "$m21" "$m13" "$m31" "$m23" "$m32" \
         "$m14" "$m41" "$m24" "$m42" "$m34" "$m42"\
         "$binpath"
+fi
+status=$?
+if [[  "${status}" -ne 0 ]] ; then
+    printf "error model comparison failed\n"
+    exit   1
 fi

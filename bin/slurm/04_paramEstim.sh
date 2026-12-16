@@ -23,15 +23,6 @@ nPosterior=$4   #passed from main scripts
 
 bestmodel="$timeStamp"/best_model.txt
 best_model=$(cat "$timeStamp"/best_model.txt)
-
-if [ "$nspecies" == 3 ] ; then 
-    fourpop=0 ; 
-elif [ "$nspecies" == 4 ] ; then 
-    fourpop=1 ; 
-else 
-    echo "error you specified a wrong number of species {3/4}" ; 
-    exit ; 
-fi 
 subdirmodel="$best_model"_"$iter"
 
 if [ -s "$timeStamp"/01_paramEstim/"$bestmodel"_"$subdirmodel"/posterior_"$best".pdf ]
@@ -39,7 +30,18 @@ then
     echo "pdf already present" 
     exit 0
 else
-    if [[ "$fourpop" = 0 ]] ; 
+    if [[ "$nspecies" = 2 ]] ; 
+    then
+        Rscript "$binpath"/Rscripts/04_estimates_2pop_best.R Nref="${Nref}" \
+            nameA="${nameA}" \
+            nameB="${nameB}" \
+            ncores="$ncores" \
+            sub_dir_model="${subdirmodel}" \
+            bestModel="${bestmodel}"\
+            nPosterior="${nPosterior}"\
+            binpath="${binpath}" \
+            path2observation="${timeStamp}"
+    elif [[ "$nspecies" = 3 ]] ; 
     then
         Rscript "$binpath"/Rscripts/04_estimates_3pop_best.R Nref="${Nref}" \
             nameA="${nameA}" \
@@ -50,8 +52,9 @@ else
             bestModel="${bestmodel}"\
             nPosterior="${nPosterior}"\
             binpath="${binpath}" \
-            path2observation=${timeStamp}
-    else
+            path2observation="${timeStamp}"
+    elif [[ "$nspecies" = 4 ]] ; 
+    then
         Rscript "$binpath"/Rscripts/04_estimates_4pop_best.R Nref="${Nref}" \
             nameA="${nameA}" \
             nameB="${nameB}" \
@@ -62,6 +65,6 @@ else
             bestModel="${bestmodel}"\
             nPosterior="${nPosterior}"\
             binpath="${binpath}" \
-            path2observation=${timeStamp}
+            path2observation="${timeStamp}"
     fi
 fi

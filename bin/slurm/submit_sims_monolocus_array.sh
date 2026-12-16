@@ -1,7 +1,4 @@
 #!/bin/bash
-#source /local/env/envconda3.sh
-conda activate multidils
-
 source config.sh
 
 arrayId=$1
@@ -21,7 +18,25 @@ mode=${11}        #migration or isolation
 #set outgroup:
 if [ -z ${outgroup+x} ] ; then og=0 ; else og=1 ; fi 
 
-$binpath/05_submit_simulations_3popGof_monolocus.py "${og}" \
+if [[ "$nspecies" = 2 ]] ; 
+then
+    "$binpath"/05_submit_simulations_2popGof_monolocus.py "${og}" \
+        "$nReps" \
+        "$arrayId" \
+        "$model" \
+        "$bott" \
+        "$folder" \
+        "$subfolder" \
+        "$Netype" \
+        "$migtype" \
+        "$m12" "$m21"\
+        "$posteriorfile" \
+        "$mode" \
+        "$binpath"
+fi
+if [[ "$nspecies" = 3 ]] ; 
+then
+    "$binpath"/05_submit_simulations_3popGof_monolocus.py "${og}" \
         "$nReps" \
         "$arrayId" \
         "$model" \
@@ -35,4 +50,21 @@ $binpath/05_submit_simulations_3popGof_monolocus.py "${og}" \
         "$posteriorfile" \
         "$mode" \
         "$binpath"
-#seq 1 10 |parallel -j 2 ./03_submit_simulations_3popGof.py 1 1000 {} SC topo1 N 01_paramEstim/ topo1_contant_SC_2N_1M_iter0 2N 1M 1 1 1 1 1 1 $(pwd)/posterior_nnet.txt gof disjoint
+fi
+if [[ "$nspecies" = 4 ]] ; 
+then
+    "$binpath"/05_submit_simulations_3popGof_monolocus.py "${og}" \
+        "$nReps" \
+        "$arrayId" \
+        "$model" \
+        "$topo" \
+        "$bott" \
+        "$folder" \
+        "$subfolder" \
+        "$Netype" \
+        "$migtype" \
+        "$m12" "$m21" "$m13" "$m31" "$m23" "$m32" "$m14" "$m41" "$m24" "$m42" "$m34" "$m43" \
+        "$posteriorfile" \
+        "$mode" \
+        "$binpath"
+fi

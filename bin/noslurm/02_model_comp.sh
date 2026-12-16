@@ -26,30 +26,32 @@ conda activate multidils
 source config.sh
 ncores=$1
 ntrees=$2 
-if [ "$nspecies" == 3 ] ; then 
-    fourpop=0 ; 
-elif [ "$nspecies" == 4 ] ; then 
-    fourpop=1 ; 
-else 
-    echo "error you specified a wrong number of species {3/4}" ; 
-    exit ; 
-fi 
-if [[ "$fourpop" = 0 ]] ; 
+if [ "$nspecies" == 2 ] ; 
+then
+    Rscript "$binpath"/Rscripts/03_model_comp_2pop_allModels.R \
+        nameA="${nameA}" \
+        nameB="${nameB}" \
+        ncores="$ncores" \
+        ntree="$ntrees" 
+fi
+if [ "$nspecies" == 3 ] ; 
 then
     Rscript "$binpath"/Rscripts/03_model_comp_3pop_allModels.R \
-        nameA=${nameA} \
-        nameB=${nameB} \
-        nameC=${nameC} \
-        ncores=$ncores \
-        ntree=$ntrees 
-else 
+        nameA="${nameA}" \
+        nameB="${nameB}" \
+        nameC="${nameC}" \
+        ncores="$ncores" \
+        ntree="$ntrees" 
+fi
+if [ "$nspecies" == 4 ] ; 
+then
     Rscript "$binpath"/Rscripts/03_model_comp_4pop_allModels.R \
-        nameA=${nameA} \
-        nameB=${nameB} \
-        nameC=${nameC} \
-        nameD=${nameD} \
-        ncores=$ncores \
-        ntree=$ntrees 
+        nameA="${nameA}" \
+        nameB="${nameB}" \
+        nameC="${nameC}" \
+        nameD="${nameD}" \
+        ncores="$ncores" \
+        ntree="$ntrees" 
 fi
 status=$?
 if [[  "${status}" -ne 0 ]] ; then

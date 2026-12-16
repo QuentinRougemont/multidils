@@ -38,6 +38,21 @@ then
     echo bpfile already present     
     exit 0
 fi
+if [ "$nspecies" == 2 ] ; then 
+        ${binpath}/01_fasta2ABC_3pops.py "$infile" \
+            "$timeStamp" \
+            "$nameA" \
+            "$nameB" \
+           "$outgroup" \
+            "$region" \
+            "$Lmin" \
+            "$max_N_tolerated" \
+            "$nMin" \
+            "$Nref" \
+            "$mu" \
+            "$rho_over_theta" \
+            "$binpath"
+fi
 
 if [ "$nspecies" == 3 ] ; then 
         ${binpath}/01_fasta2ABC_3pops.py "$infile" \

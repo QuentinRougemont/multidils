@@ -70,3 +70,9 @@ else
             path2observation=${timeStamp}
     fi
 fi
+status=$?
+if [[  "${status}" -ne 0 ]] ; then
+    printf "error R code failed\n"
+    exit   1
+fi
+

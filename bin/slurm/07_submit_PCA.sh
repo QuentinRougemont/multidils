@@ -1,5 +1,5 @@
 #!/bin/bash
-#SBATCH --time=01:00:00
+#SBATCH --time=00:20:00
 #SBATCH --job-name=modelComp
 #SBATCH --output=log_simul-%J.out
 #SBATCH --mem=20G
@@ -17,3 +17,5 @@ set -o nounset                              # Treat unset variables as an error
 #===============================================================================
 sub_dir=$1
 "$binpath"/Rscripts/06_PCA.R timeStamp="$timeStamp" sub_dir="$sub_dir"
+
+#should work for 2/3/4 pop or species

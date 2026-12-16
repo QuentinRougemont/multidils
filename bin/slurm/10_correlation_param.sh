@@ -1,25 +1,17 @@
 #!/bin/bash - 
+##SBATCH --account=youraccount
+#SBATCH --time=00:10:00
+#SBATCH --job-name=correlationABC_ABCRF
+#SBATCH --output=log_correlation-%J.out
+#SBATCH --mem=5G
+#SBATCH --nodes=1
+#SBATCH --ntasks-per-node=1
+#SBATCH --cpus-per-task=1
+# Move to directory where job was submitted
+cd $SLURM_SUBMIT_DIR
 #===============================================================================
-#
-#          FILE: 09_correlation_param.sh
-# 
-#         USAGE: ./09_correlation_param.sh 
-# 
-#   DESCRIPTION: nano script to look for correlation between RF estimates
-#                and ABC-nnet estimates of demographic parameters
-# 
-#       OPTIONS: ---
-#  REQUIREMENTS: ---
-#          BUGS: ---
-#         NOTES: ---
-#        AUTHOR: YOUR NAME (), 
-#  ORGANIZATION: 
-#       CREATED: 18/11/2026 10:25:09
-#      REVISION:  ---
-#===============================================================================
-
 set -o nounset                              # Treat unset variables as an error
-
-source config.sh
-
+#===============================================================================
+source config.sh                            # to obtain all parameters
+#===============================================================================
 Rscript "$binpath"/Rscripts/08_correlation_estimates.R  "$timeStamp"

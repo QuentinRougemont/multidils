@@ -112,3 +112,9 @@ else
         "$modePrior"\
         "$binpath"
 fi
+status=$?
+if [[  "${status}" -ne 0 ]] ; then
+    printf "error python code failed\n"
+    exit   1
+fi
+

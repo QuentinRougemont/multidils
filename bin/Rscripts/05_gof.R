@@ -25,29 +25,29 @@
 #####                                                                                                                       #####
 #################################################################################################################################
 #################################################################################################################################
-library(tidyverse)
+libs <- c('tidyverse','data.table')
+install.packages(setdiff(libs, rownames(installed.packages())), repos="https://cloud.r-project.org" )
+invisible(lapply(libs, suppressWarnings(suppressMessages(suppressPackageStartupMessages(library))), character.only = TRUE))
+
 for(i in commandArgs()){
     tmp = strsplit(i, '=')
     if(tmp[[1]][1] == 'timeStamp'){ timeStamp = tmp[[1]][2] } # name of the directory where the project is written 
     if(tmp[[1]][1] == 'sub_dir'){ sub_dir = tmp[[1]][2] } # name of the directory where the simulations were run
+    if(tmp[[1]][1] == 'model'){ model = tmp[[1]][2] } # number of iterations : ~/timeStamp/sub_dir_{i} where i = range(nIterations_gof)
     if(tmp[[1]][1] == 'writeDistribution'){ writeDistribution = as.logical(tmp[[1]][2]) }
 }
 ### Summary Stats
 # simulations
-x <-  NULL
-#revoir ça pour éviter la boucle
-#in gof folder only ! 
-listfiles <- list.files(pattern="priorfile.txt.gz", recursive=T, full.names=T)
-listsimul <- list.files(pattern="ABCstat.txt.gz", recursive=T, full.names=T)
-models_rep <- basename(dirname(listfiles))
-models <- models <- gsub("_rep.*$", "",models_rep)
+fullpath   <-  paste0(timeStamp, sub_dir)
 
-#priors <- lapply(listfiles, fread)
-simuls <- lapply(listsimul, read.table, header=T) #slower but at least treats the data correctly
+list_stats <- list.files(path=fullpath,
+                        pattern="ABCstat.txt.gz", recursive=T, full.names=T)
+x <- do.call(rbind, lapply(list_stats, function(x) read.table(x,h=T)))
+print(dim(x))
 
-# observation
+# get observed data
 y <- read.table(paste(timeStamp, '/ABCstat_global.txt', sep=''), h=T)
-
+print(dim(y))
 # function to compute the pval
 pvalue <- function(distribution, obs){
     median_x = median(distribution)
@@ -58,18 +58,22 @@ pvalue <- function(distribution, obs){
     }else{
         pval <- length(which(distribution<as.numeric(obs)))/length(distribution)
     }
+    x <- do.call(rbind,lapply(list_stats, function(x) read.table(x,h=T)))
     return(pval)
 }
 
-if( writeDistribution==TRUE){
+print(writeDistribution)
+
+if(writeDistribution==TRUE){
     ### Summary Stats
     prior_ss = gof1_ss = gof2_ss = NULL
     
     # simulations
-    #this should be written from the start
-        prior_ss <- rbind(prior_ss, read.table(paste(timeStamp, '/best_model/best_model_', i, '/ABCstat.txt', sep=''), h=T))
-        gof1_ss <- rbind(gof1_ss, read.table(paste(timeStamp, '/gof/gof_', i, '/ABCstat.txt', sep=''), h=T))
-    #}
+	path2prior <- paste0(timeStamp,'/01_paramEstim/', model,'*' )
+	list_prior <- list.files(path=Sys.glob(path2prior), pattern='ABCstat.txt.gz', recursive=T, full.names=T)
+        prior_ss <-  do.call(rbind, lapply(list_prior, function(x) read.table(x,h=T)))
+        gof1_ss <- x # rbind(gof1_ss, read.table(paste(timeStamp, '/gof/gof_', i, '/ABCstat.txt.gz', sep=''), h=T))
+    
 
     # sub sample the stats in order to reduce the size
     finalSize = 2000
@@ -83,26 +87,25 @@ if( writeDistribution==TRUE){
         gof1_ss = gof1_ss[sub_gof1, ]
     }
     
-    # observation
-    # NOTE :  -- should have been read from the start
-    obs_ss <- y # read.table(paste(timeStamp, '/ABCstat_global.txt', sep=''), h=T)
-
     # output for the web interface
     origin = c('observed dataset', rep('prior', nrow(prior_ss)), rep('posterior', nrow(gof1_ss)) ) #, rep('optimized posterior', nrow(gof2_ss)))
     #PCA = rbind(cbind(obs_ss, obs_sfs), cbind(prior_ss, prior_sfs), cbind(gof1_ss, gof1_sfs), cbind(gof2_ss, gof2_sfs))
-    PCA = rbind(obs_ss,prior_ss,gof1_ss)
+    PCA = rbind(y,prior_ss,gof1_ss)
     PCA = cbind(PCA, origin)
     
     PCA = as_tibble(PCA)
-    write.table(PCA, paste(timeStamp, "/", sub_dir, '/distribution_PCA.txt', sep=''), col.names=T, row.names=F, quote=F, sep='\t')
+    #PCA = PCA %>% select( -c(minDivAB_avg, minDivAB_std, maxDivAB_avg, maxDivAB_std,Gmin_avg, Gmin_std, Gmax_avg, Gmax_std ) )
+    write.table(PCA, paste(timeStamp, sub_dir, '/distribution_PCA.txt', sep=''), col.names=T, row.names=F, quote=F, sep='\t')
 }
 
 # measure the pval over all statistics
-ss <- c(2:ncol(obs_ss) 
+ss <- c(2:ncol(y))
+
 stats <- NULL
 pvals <- NULL
 mean_exp <- NULL
 mean_obs <- NULL
+
 for(i in ss){
     stats = c(stats, colnames(x)[i])
     pvals = c(pvals, round(pvalue(x[,i], y[i]), 5))
@@ -115,5 +118,17 @@ pvals_fdr_corrected = round(p.adjust(pvals, "fdr"), 5)
 res = data.frame(stats, mean_exp, mean_obs, pvals_fdr_corrected)
 
 # outfile
-outfile = paste(timeStamp, "/", sub_dir, "/goodness_of_fit_test.txt", sep='')
+outfile = paste(timeStamp, sub_dir, '/goodness_of_fit_test.txt', sep='')
+
 write.table(x=res, file=outfile, quote=FALSE, sep='\t', col.names=T, row.names=F)
+
+
+pdf("PPC.pdf",width=12,height=12)
+par(mfrow=c(5,5))
+for (i in 2:ncol(x)){
+   hist(x[-1,i], xlab=colnames(x[i]), main=colnames(x[i]))
+   abline(v=y[1,i], col='red')
+ }
+dev.off()
+
+

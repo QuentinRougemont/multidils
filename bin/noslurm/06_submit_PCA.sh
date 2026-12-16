@@ -21,3 +21,9 @@ source config.sh
 
 sub_dir=$1
 "$binpath"/Rscripts/06_PCA.R timeStamp="$timeStamp" sub_dir="$sub_dir"
+status=$?
+if [[  "${status}" -ne 0 ]] ; then
+    printf "error R PCA code failed\n"
+    exit   1
+fi
+

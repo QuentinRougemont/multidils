@@ -37,7 +37,7 @@ import gzip
 # check the arguments
 if len(sys.argv) != 14:
     print("\n\tfasta2ABC_2pops.py produces: bpfile (for simulations) and summary statistics (for inferences)")
-    print("\n\033[1;33m\tExample: ./fasta2ABC_2pops.py all_loci.fasta flo mal coding 30 0.1 10 100000 0.00000002 1\033[0m\n")
+    print("\n\033[1;33m\tExample: ./01_fasta2ABC_2pops.py all_loci.fasta.gz timeStamp species1 species2 outgroup coding 300 0.1 10 100000 0.00000002 1 binpath\033[0m\n")
     print("\t\targ1 =\tname of the fasta file containing all of the sequences")
     print("\t\targ2 =\tname of the project's directory (in practice: a random timestamp")
     print("\t\targ3 =\tID of species A (example: flo)")
@@ -52,9 +52,9 @@ if len(sys.argv) != 14:
     print("\t\targ12 =\tratio of the recombination rate over mutation. example: 1")
     print("\t\targ13 =\tpathway to the binary files of DILS: /path/to/DILS/bin")
     if len(sys.argv)<14:
-        sys.exit("\n\033[1;31m ERROR in fasta2ABC_2pops.py: 13 arguments are required: {14-len(sys.argv)} missing\033[0m\n")
+        sys.exit("\n\033[1;31m ERROR in 01_fasta2ABC_2pops.py: 13 arguments are required: {14-len(sys.argv)} missing\033[0m\n")
     if len(sys.argv)>14:
-        sys.exit("\n\033[1;31m ERROR in fasta2ABC_2pops.py: 13 arguments are required: {len(sys.argv)-14)} too much\033[0m\n")
+        sys.exit("\n\033[1;31m ERROR in 01_fasta2ABC_2pops.py: 13 arguments are required: {len(sys.argv)-14)} too much\033[0m\n")
 
 fileName = sys.argv[1] # example: all_loci.fasta
 timeStamp = sys.argv[2] # example: timeStamp used as directory for the project
@@ -79,11 +79,6 @@ if nameA == nameB:
 if region not in ['coding', 'noncoding']:
     sys.exit("\n\t\033[1;31m ERROR in fasta2ABC_2pops.py: '{region}' is not an expected argument. 'coding' or 'noncoding' are expected here\033[0m\n")
 
-#if os.path.isdir(timeStamp)) is True:
-#    commande = 'rm -rf '+timeStamp
-#    os.system(commande)
-#commande = 'mkdir  '+ timeStamp
-#os.system(commande)
 def myopen(_file, mode="rt"):
     '''
     function to read compressed file
@@ -101,7 +96,6 @@ def coloredSeq(seq):
     seq = seq.replace("G", '\x1b[6;30;43m' + 'G' + '\x1b[0m')
     seq = seq.replace("C", '\x1b[5;30;42m' + 'C' + '\x1b[0m')
     return seq
-
 
 def trunc2triplets(size):
     '''

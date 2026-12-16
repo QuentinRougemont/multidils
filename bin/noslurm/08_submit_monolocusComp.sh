@@ -21,4 +21,8 @@ Rscript "$binpath"/Rscripts/07_model_comp_3pop_locus.R \
     ntree="$ntree" \
     ncores="$ncores"
 
-
+status=$?
+if [[  "${status}" -ne 0 ]] ; then
+    printf "error R code failed\n"
+    exit   1
+fi

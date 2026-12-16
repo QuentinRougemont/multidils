@@ -68,3 +68,9 @@ seq 1 "$nCPUsSims" | parallel -j "$nCPUsSims" "$binpath"/05_submit_simulations_3
 	"$mode"\
         "$binpath"       
 
+status=$?
+if [[  "${status}" -ne 0 ]] ; then
+    printf "error python code failed\n"
+    exit   1
+fi
+
