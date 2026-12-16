@@ -17,6 +17,12 @@ in 00_runall.sh
 
 ## 2POP:
 
+[] clean all Rscripts
+
+[] add case in test in slumr/noslurm bash code
+
+[] compare two vs three pop for ghost case
+
 [] validate whole new workflow  
 
 ## 3POP: 
