@@ -11,7 +11,7 @@
 cd $SLURM_SUBMIT_DIR
 #===============================================================================
 #source /local/env/envconda3.sh
-conda activate multidils
+#conda activate multidils
 #===============================================================================
 source config.sh
 #===============================================================================
@@ -55,7 +55,7 @@ fi
 seq 1 "$nCPUsSims" > array."$subfolder".tmp
 arraysize=$(sed -n "${SLURM_ARRAY_TASK_ID}p" array."$subfolder".tmp )
 
-$binpath/slurm/submit_sims_array.sh array."$subfolder".tmp \
+$binpath/slurm/submit_sims_array.sh "$arraysize" \
     "$nReps" \
     "$model" \
     "$topo" \

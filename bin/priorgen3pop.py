@@ -6,16 +6,14 @@ Generating prior for MS
 """
 
 import sys
+import gzip
+
 from random import shuffle
 from random import randint
-from numpy.random import uniform
-#from numpy.random import binomial
-from numpy.random import beta
 from numpy import median
-from random import choice
+from numpy.random import uniform
+from numpy.random import beta
 
-#from numpy.random import seed
-import gzip 
 def produceBarriers(nLoc, nBarriers):
     """produces a vector of 0 (non barrier) or 1 (barrier), of size equal to the number of loci"""
     barriers = [0]*nBarriers + [1]*(nLoc-nBarriers)
@@ -23,13 +21,14 @@ def produceBarriers(nLoc, nBarriers):
     return barriers
 
 def randomBeta(posterior, nMultilocus):
+    """generates random noise around the median estimated values of the posterior parameter"""
     estimate = median(posterior)
     a = 50.0
     b = 50.0
     scalar_tmp = beta(a=a, b=b, size=nMultilocus)
     scalar = [ i/(a/(a+b)) for i in scalar_tmp ]
     res = [ estimate * i for i in scalar ]
-    return(res)
+    return res
 
 #these parameters will be read from config file instead of used as commandline arguments
 list_topo = ['topo1', 'topo2','topo3']
@@ -143,6 +142,7 @@ MigType=None
 Ne=None
 Na=None
 Na_12=None
+Na_13=None
 Na_23=None
 N1_bott=None
 N2_bott=None
@@ -550,7 +550,7 @@ if target in ['opti1', 'opti2', 'opti3', 'opti4', 'opti5', 'gof']:
             if BC == '1':
                 M23 = [ posterior['M23'][i] for i in used_posterior ]
                 if MigType == '2M':
-                    if modeBarrier == 'beta': 
+                    if modeBarrier == 'beta':
                         shape_M23_a = [ posterior['shape_M23_a'][i] for i in used_posterior ]
                         shape_M23_b = [ posterior['shape_M23_b'][i] for i in used_posterior ]
                     else:
@@ -565,24 +565,24 @@ if target in ['opti1', 'opti2', 'opti3', 'opti4', 'opti5', 'gof']:
             if CB == '1':
                 M32 = [ posterior['M32'][i] for i in used_posterior ]
                 if MigType == '2M':
-                    if modeBarrier == 'beta': 
+                    if modeBarrier == 'beta':
                         shape_M32_a = [ posterior['shape_M32_a'][i] for i in used_posterior ]
                         shape_M32_b = [ posterior['shape_M32_b'][i] for i in used_posterior ]
                     else:
                         nBarriersM32 = [ int(posterior['nBarriersM32'][i]) for i in used_posterior ]
                         nBarriersM32 = [ i if i <= nLoci else nLoci for i in nBarriersM32 ]
- 
+
             else:
                 M32 = [0]*nMultilocus
                 shape_M32_a = [0]*nMultilocus
                 shape_M32_b = [0]*nMultilocus
 
-        if modePrior == 'disjoint': 
+        if modePrior == 'disjoint':
             if AB == '1':
                 used_posterior = [ randint(0, nLines-1) if nLines>1 else 0 for i in range(nMultilocus) ]
                 M12 = [ posterior['M12'][i] for i in used_posterior ]
                 if MigType == '2M':
-                    if modeBarrier == 'beta': 
+                    if modeBarrier == 'beta':
                         shape_M12_a = [ posterior['shape_M12_a'][i] for i in used_posterior ]
                         shape_M12_b = [ posterior['shape_M12_b'][i] for i in used_posterior ]
                     else:
@@ -598,7 +598,7 @@ if target in ['opti1', 'opti2', 'opti3', 'opti4', 'opti5', 'gof']:
                 used_posterior = [ randint(0, nLines-1) if nLines>1 else 0 for i in range(nMultilocus) ]
                 M21 = [ posterior['M21'][i] for i in used_posterior ]
                 if MigType == '2M':
-                    if modeBarrier == 'beta': 
+                    if modeBarrier == 'beta':
                         shape_M21_a = [ posterior['shape_M21_a'][i] for i in used_posterior ]
                         shape_M21_b = [ posterior['shape_M21_b'][i] for i in used_posterior ]
                     else:
@@ -614,7 +614,7 @@ if target in ['opti1', 'opti2', 'opti3', 'opti4', 'opti5', 'gof']:
                 used_posterior = [ randint(0, nLines-1) if nLines>1 else 0 for i in range(nMultilocus) ]
                 M13 = [ posterior['M13'][i] for i in used_posterior ]
                 if MigType == '2M':
-                    if modeBarrier == 'beta': 
+                    if modeBarrier == 'beta':
                         shape_M13_a = [ posterior['shape_M13_a'][i] for i in used_posterior ]
                         shape_M13_b = [ posterior['shape_M13_b'][i] for i in used_posterior ]
                     else:
@@ -630,7 +630,7 @@ if target in ['opti1', 'opti2', 'opti3', 'opti4', 'opti5', 'gof']:
                 used_posterior = [ randint(0, nLines-1) if nLines>1 else 0 for i in range(nMultilocus) ]
                 M31 = [ posterior['M31'][i] for i in used_posterior ]
                 if MigType == '2M':
-                    if modeBarrier == 'beta': 
+                    if modeBarrier == 'beta':
                         shape_M31_a = [ posterior['shape_M31_a'][i] for i in used_posterior ]
                         shape_M31_b = [ posterior['shape_M31_b'][i] for i in used_posterior ]
                     else:
@@ -646,7 +646,7 @@ if target in ['opti1', 'opti2', 'opti3', 'opti4', 'opti5', 'gof']:
                 used_posterior = [ randint(0, nLines-1) if nLines>1 else 0 for i in range(nMultilocus) ]
                 M23 = [ posterior['M23'][i] for i in used_posterior ]
                 if MigType == '2M':
-                    if modeBarrier == 'beta': 
+                    if modeBarrier == 'beta':
                         shape_M23_a = [ posterior['shape_M23_a'][i] for i in used_posterior ]
                         shape_M23_b = [ posterior['shape_M23_b'][i] for i in used_posterior ]
                     else:
@@ -662,13 +662,13 @@ if target in ['opti1', 'opti2', 'opti3', 'opti4', 'opti5', 'gof']:
                 used_posterior = [ randint(0, nLines-1) if nLines>1 else 0 for i in range(nMultilocus) ]
                 M32 = [ posterior['M32'][i] for i in used_posterior ]
                 if MigType == '2M':
-                    if modeBarrier == 'beta': 
+                    if modeBarrier == 'beta':
                         shape_M32_a = [ posterior['shape_M32_a'][i] for i in used_posterior ]
                         shape_M32_b = [ posterior['shape_M32_b'][i] for i in used_posterior ]
                     else:
                         nBarriersM32 = [ int(posterior['nBarriersM32'][i]) for i in used_posterior ]
                         nBarriersM32 = [ i if i <= nLoci else nLoci for i in nBarriersM32 ]
- 
+
             else:
                 M32 = [0]*nMultilocus
                 shape_M32_a = [0]*nMultilocus
@@ -678,7 +678,7 @@ if target in ['opti1', 'opti2', 'opti3', 'opti4', 'opti5', 'gof']:
             if AB == '1':
                 M12 = randomBeta(posterior['M12'], nMultilocus)
                 if MigType == '2M':
-                    if modeBarrier == 'beta': 
+                    if modeBarrier == 'beta':
                         shape_M12_a = randomBeta(posterior['shape_M12_a'], nMultilocus)
                         shape_M12_b = randomBeta(posterior['shape_M12_b'], nMultilocus)
                     else:
@@ -696,7 +696,7 @@ if target in ['opti1', 'opti2', 'opti3', 'opti4', 'opti5', 'gof']:
             if BA == '1':
                 M21 = randomBeta(posterior['M21'], nMultilocus)
                 if MigType == '2M':
-                    if modeBarrier == 'beta': 
+                    if modeBarrier == 'beta':
                         shape_M21_a = randomBeta(posterior['shape_M21_a'], nMultilocus)
                         shape_M21_b = randomBeta(posterior['shape_M21_b'], nMultilocus)
                     else:
@@ -714,7 +714,7 @@ if target in ['opti1', 'opti2', 'opti3', 'opti4', 'opti5', 'gof']:
             if AC == '1':
                 M13 = randomBeta(posterior['M13'], nMultilocus)
                 if MigType == '2M':
-                    if modeBarrier == 'beta': 
+                    if modeBarrier == 'beta':
                         shape_M13_a = randomBeta(posterior['shape_M13_a'], nMultilocus)
                         shape_M13_b = randomBeta(posterior['shape_M13_b'], nMultilocus)
                     else:
@@ -732,7 +732,7 @@ if target in ['opti1', 'opti2', 'opti3', 'opti4', 'opti5', 'gof']:
             if CA == '1':
                 M31 = randomBeta(posterior['M31'], nMultilocus)
                 if MigType == '2M':
-                    if modeBarrier == 'beta': 
+                    if modeBarrier == 'beta':
                         shape_M31_a = randomBeta(posterior['shape_M31_a'], nMultilocus)
                         shape_M31_b = randomBeta(posterior['shape_M31_b'], nMultilocus)
                     else:
@@ -750,7 +750,7 @@ if target in ['opti1', 'opti2', 'opti3', 'opti4', 'opti5', 'gof']:
             if BC == '1':
                 M23 = randomBeta(posterior['M23'], nMultilocus)
                 if MigType == '2M':
-                    if modeBarrier == 'beta': 
+                    if modeBarrier == 'beta':
                         shape_M23_a = randomBeta(posterior['shape_M23_a'], nMultilocus)
                         shape_M23_b = randomBeta(posterior['shape_M23_b'], nMultilocus)
                     else:
@@ -768,7 +768,7 @@ if target in ['opti1', 'opti2', 'opti3', 'opti4', 'opti5', 'gof']:
             if CB == '1':
                 M32 = randomBeta(posterior['M32'], nMultilocus)
                 if MigType == '2M':
-                    if modeBarrier == 'beta': 
+                    if modeBarrier == 'beta':
                         shape_M32_a = randomBeta(posterior['shape_M32_a'], nMultilocus)
                         shape_M32_b = randomBeta(posterior['shape_M32_b'], nMultilocus)
                     else:
@@ -812,8 +812,8 @@ if target in ['opti1', 'opti2', 'opti3', 'opti4', 'opti5', 'gof']:
                     shape_M21_b = [ posterior['shape_M21_b'] * i/0.5
                                    for i in beta(a=shapeOpti, b=shapeOpti, size=nMultilocus) ]
                 else:
-                   nBarriersM21 = [ int(posterior['nBarriersM21'][i])  for i in used_posterior ]
-                   nBarriersM21 = [ i if i <= nLoci else nLoci for i in nBarriersM21 ]
+                    nBarriersM21 = [ int(posterior['nBarriersM21'][i])  for i in used_posterior ]
+                    nBarriersM21 = [ i if i <= nLoci else nLoci for i in nBarriersM21 ]
 
         else:
             M21 = [0]*nMultilocus
@@ -830,8 +830,8 @@ if target in ['opti1', 'opti2', 'opti3', 'opti4', 'opti5', 'gof']:
                     shape_M13_b = [ posterior['shape_M13_b'] * i/0.5
                                    for i in beta(a=shapeOpti, b=shapeOpti, size=nMultilocus) ]
                 else:
-                   nBarriersM13 = [ int(posterior['nBarriersM13'][i])  for i in used_posterior ]
-                   nBarriersM13 = [ i if i <= nLoci else nLoci for i in nBarriersM13 ]
+                    nBarriersM13 = [ int(posterior['nBarriersM13'][i])  for i in used_posterior ]
+                    nBarriersM13 = [ i if i <= nLoci else nLoci for i in nBarriersM13 ]
 
         else:
             M13 = [0]*nMultilocus
@@ -848,8 +848,8 @@ if target in ['opti1', 'opti2', 'opti3', 'opti4', 'opti5', 'gof']:
                     shape_M31_b = [ posterior['shape_M31_b'] * i/0.5
                                    for i in beta(a=shapeOpti, b=shapeOpti, size=nMultilocus) ]
                 else:
-                   nBarriersM31 = [ int(posterior['nBarriersM31'][i])  for i in used_posterior ]
-                   nBarriersM31 = [ i if i <= nLoci else nLoci for i in nBarriersM31 ]
+                    nBarriersM31 = [ int(posterior['nBarriersM31'][i])  for i in used_posterior ]
+                    nBarriersM31 = [ i if i <= nLoci else nLoci for i in nBarriersM31 ]
 
         else:
             M31 = [0]*nMultilocus
@@ -868,8 +868,8 @@ if target in ['opti1', 'opti2', 'opti3', 'opti4', 'opti5', 'gof']:
                     shape_M23_b = [ posterior['shape_M23_b'] * i/0.5
                                    for i in beta(a=shapeOpti, b=shapeOpti, size=nMultilocus) ]
                 else:
-                   nBarriersM23 = [ int(posterior['nBarriersM23'][i])  for i in used_posterior ]
-                   nBarriersM23 = [ i if i <= nLoci else nLoci for i in nBarriersM23 ]
+                    nBarriersM23 = [ int(posterior['nBarriersM23'][i])  for i in used_posterior ]
+                    nBarriersM23 = [ i if i <= nLoci else nLoci for i in nBarriersM23 ]
 
         else:
             M23 = [0]*nMultilocus
@@ -886,8 +886,8 @@ if target in ['opti1', 'opti2', 'opti3', 'opti4', 'opti5', 'gof']:
                     shape_M32_b = [ posterior['shape_M32_b'] * i/0.5
                                    for i in beta(a=shapeOpti, b=shapeOpti, size=nMultilocus) ]
                 else:
-                   nBarriersM32 = [ int(posterior['nBarriersM32'][i])  for i in used_posterior ]
-                   nBarriersM32 = [ i if i <= nLoci else nLoci for i in nBarriersM32 ]
+                    nBarriersM32 = [ int(posterior['nBarriersM32'][i])  for i in used_posterior ]
+                    nBarriersM32 = [ i if i <= nLoci else nLoci for i in nBarriersM32 ]
 
 
         else:
@@ -1583,7 +1583,7 @@ if topology == 'topo3':
                     Tbott_3 = [ posterior['Tbott_3'][i]  for i in used_posterior ]
                     Tbott_3 = [ Tbott_3[i] if Tbott_3[i]<Tsplit_13[i]
                         else Tsplit_13[i]-epsilon for i in range(nMultilocus) ]
- 
+
                 if ( AB == '1' or BA == '1') and model == 'SC':
                     used_posterior = [ randint(0, nLines-1) if nLines>1 else 0 for i in range(nMultilocus) ]
                     Tsc_12 = [ posterior['Tsc_12'][i] for i in used_posterior ]
@@ -1636,7 +1636,7 @@ if topology == 'topo3':
                     Tbott_3 = randomBeta(posterior['Tbott_3'], nMultilocus)
                     Tbott_3 = [ Tbott_3[i] if Tbott_3[i]<Tsplit_13[i]
                         else Tsplit_13[i]-epsilon for i in range(nMultilocus) ]
- 
+
                 if ( AB == '1' or BA == '1') and model == 'SC':
                     Tsc_12 = randomBeta(posterior['Tsc_12'], nMultilocus)
                     Tsc_12 = [ Tsc_12[i] if Tsc_12[i]<Tsplit[i]

@@ -1,4 +1,5 @@
 #!/usr/bin/env pypy
+
 '''
 Compute summary statistics from observed data (reformatted in ms-like shape).
 input : bpfile and ms-like empirical data
@@ -6,161 +7,212 @@ input : bpfile and ms-like empirical data
 import os
 import sys
 
-timeStamp=sys.argv[1] #01_results in general 
+timeStamp=sys.argv[1]       #01_results in general
 outgroup = int(sys.argv[2]) # if 0: no outgroup, and so, no SFS. If 1: outgroup, and so, SFS
-#print("outgroup is {0}".format(outgroup))
+
 def cr_sqrt(x):
-    # returns the square root of a variable x
+    '''
+    # returns the square root of a list of variables [x]
+    '''
+    T = 1
     if x == 0.0:
         return 0.0
-    else:
-        M = 1.0
-        xN = x 
-        while xN >= 2.0:
-            xN = 0.25*xN
-            M = 2.0*M
-        while xN<0.5:
-            xN = 4.0*xN
-            M = 0.5*M
-        A = xN
-        B = 1.0-xN
-        while 1==1:
-            A = A*(1.0+0.5*B)
-            B = 0.25*(3.0+B)*B*B
-            if B<1.0E-15:
-                return A*M
+    M = 1.0
+    xN = x
+    while xN >= 2.0:
+        xN = 0.25*xN
+        M = 2.0*M
+    while xN < 0.5:
+        xN = 4.0*xN
+        M = 0.5*M
+    A = xN
+    B = 1.0-xN
+    while T==1:
+        A = A*(1.0+0.5*B)
+        B = 0.25*(3.0+B)*B*B
+        if B < 1.0E-15:
+            return A*M
+
+
+def cr_sum(x):
+    '''
+    # returns the sum of a list by removing 'na' values (-9)
+    '''
+    x2 = [ i for i in x if i!=-9 ]
+    if len(x2) != 0:
+        return sum(x2)
+    return -9
+
 
 def cr_mean(x):
+    '''
     # returns the mean of a list
-    nElement = len(x)
+    # removes the 'na' values from the list (-9)
+    '''
+    x2 = [ i for i in x if i!=-9 ] # -9 = 'na' value
+    nElement = len(x2)
     if nElement == 0:
-        return(0)
-    else:
-        return(sum(x)/(1.0 * nElement))
+        return -9
+    return(sum(x2)/(1.0 * nElement))
 
 def cr_std(x, exp_X):
+    '''
     # returns the standard variation of a list
-    nElement = len(x)
+    # removes the 'na' values from the list (-9)
+    '''
+    x2 = [ i for i in x if i!=-9 ] # -9 = 'na' value
+    nElement = len(x2)
     if nElement == 0:
-        return(0)
-    else:
-        if sum(x) == 0:
-            return(0)
-        else:
-            A = sum( [ i**2 for i in x ] )
-            A = A/(1.0 * nElement)
-            return(cr_sqrt(A-exp_X**2))
-
+        return -9
+    if sum(x2) == 0:
+        return 0
+    A = sum( i**2 for i in x2  )
+    A = A/(1.0 * nElement)
+    return cr_sqrt(A-exp_X**2)
 
 def cr_pearsonR(x, y):
+    '''
     # computes correlation between arrays x and y
+    ## removes 'na' values (-9)
+    '''
+    x2 = [ x[i] for i in range(len(x)) if x[i]!=-9 and y[i]!=-9 ]
+    y2 = [ y[i] for i in range(len(y)) if x[i]!=-9 and y[i]!=-9 ]
+
     sumXi = 0.0
     sumYi = 0.0
     sumSquareX = 0.0
     sumSquareY = 0.0
     sumXiYi = 0.0
-    nX = len(x)
-    for i in range(nX):
-        sumXi += x[i];
-        sumYi += y[i];
-        sumSquareX += x[i]*x[i];
-        sumSquareY += y[i]*y[i];
-        sumXiYi += x[i]*y[i];
-    numerator = nX*sumXiYi - sumXi * sumYi
-    denom1 = cr_sqrt(nX*sumSquareX - sumXi*sumXi)
-    denom2 = cr_sqrt(nX*sumSquareY - sumYi*sumYi)
-    if denom1 == 0 or denom2 == 0:
-        return(0)
-    else:
-        return(numerator/(denom1*denom2))
 
-def compFreq(sequences, segsites):
+    nX = len(x2)
+
+    if nX!=0:
+        for i in range(nX):
+            sumXi += x2[i]
+            sumYi += y2[i]
+            sumSquareX += x2[i]*x2[i]
+            sumSquareY += y2[i]*y2[i]
+            sumXiYi += x2[i]*y2[i]
+
+        numerator = nX*sumXiYi - sumXi * sumYi
+        denom1 = cr_sqrt(nX*sumSquareX - sumXi*sumXi)
+        denom2 = cr_sqrt(nX*sumSquareY - sumYi*sumYi)
+        if denom1 == 0 or denom2 == 0:
+            return 0
+        return numerator/(denom1*denom2)
+    return -9
+
+
+def compFreq(sequences, segSites):
+    '''
     # returns derived allele frequency for a number of 'segsites' positions
+    '''
     nDerAll = []
     nInd = len(sequences)
     nPair = nInd*(nInd-1)/2.0
-    for i in range(segsites):
+    for i in range(segSites):
         nDerAll.append(0)
         for j in sequences:
             if j[i] == "1":
                 nDerAll[i] += 1.0
     pi = [ i * (nInd-i) / nPair for i in nDerAll ]
     freq = [ i/(1.0 * nInd) for i in nDerAll ]
-    res = {}
-    res['nDer'] = nDerAll
-    res['pi_SNPs'] = pi
-    res['pi'] = sum(pi)
-    res['freq'] = freq
-#            if i == 0:        # uncomment to print sequence j #1
-#                print(j)    # uncomment to print sequence j #2
-    return(res)
+    result = {}
+    result['nDer'] = nDerAll # list of the number of occurence of the derived allele at each position
+    result['pi_SNPs'] = pi # list of pi measured at each position
+    result['pi'] = sum(pi) # total pi = sum of the pi = total number of differences over all positions + over pairwise comparisons between species
+    result['freq'] = freq # frequencies of the derived allele at each position
+    result['nSNPs'] = len([ i for i in freq if 0.0 < i <1.0 ]) # number of SNPs (with frequencies in ]0, 1[) in the alignement
+    return result
 
-def piTot(nDerA, nDerB, nSamA, nSamB, segsites):
+
+def piTot(nDerA, nDerB, nSampA, nSampB, segSites):
+    '''
     # returns pi tot for the pooled populations from two vectors of allele count per locus
+    '''
     piT = []
-    nTot = nSamA + nSamB
-    for i in range(segsites):
-        tmp = nDerA[i] + nDerB[i]
-        tmp = (nTot - tmp) * tmp / (nTot*(nTot-1)/2.0) # "n ancesral" x "n derived" / C(2,k)
-        piT.append(tmp)
-    return(piT)
+    nTot = nSampA + nSampB
+    for i in range(segSites):
+        if nDerA==nSampA and nDerB==nSampB:
+            piT.append(-9)
+        if nDerA==0 and nDerB==0:
+            piT.append(-9)
+        else:
+            piTmp = nDerA[i] + nDerB[i]
+            piTmp = (nTot - piTmp) * piTmp / (nTot*(nTot-1)/2.0) # "n ancesral" x "n derived" / C(2,k)
+            piT.append(piTmp)
+    return piT
 
 
-def Fst(piA, piB, piT, segsites):
+def Fst(pi_A, pi_B, piT):
+    '''
     # returns Fst as: 1 - mean_pi_over_populations / pi_in_the_whole_alignment
+    '''
     if piT==0:
-        res = 0.0
+        result = -9
     else:
-        res = 1.0 - (piA+piB)/(2.0*piT)
-    return(res)
+        result = 1.0 - (pi_A+pi_B)/(2.0*piT)
+    return result
 
-def sites(freqA, freqB, segsites):
+
+def sites(FreqA, FreqB, segSites):
+    '''
     # test whether the SNP is a polymorphism specific to species A (sxA), species B (sxB), is found in both species (Ss) or differentialy fixed among species (Sf)
-    sxA, sxB, ss, sf = 0, 0, 0, 0
+    '''
+    sxA, sxB, ss, sf, same = 0, 0, 0, 0, 0
     successive_ss = [0]
     previous_site = ""
-    for i in range(segsites):
-        if freqA[i] == 0:
-            if freqB[i] == 1:
+    for i in range(segSites):
+        if FreqA[i] == 0:
+            if FreqB[i] == 0:
+                same += 1
+            if FreqB[i] == 1:
                 sf += 1
-                if previous_site == "ss" or previous_site == "":
+                if previous_site in("ss",''):
                     successive_ss.append(0)
                 previous_site = "sf"
-            if freqB[i] < 1:
+            if FreqB[i] < 1:
                 sxB += 1
-                if previous_site == "ss" or previous_site == "":
+#                if previous_site == "ss" or previous_site == "":
+                if previous_site in("ss",''):
                     successive_ss.append(0)
                 previous_site = "sxB"
             continue
-        if freqA[i] == 1:
-            if freqB[i] == 0:
+        if FreqA[i] == 1:
+            if FreqB[i] == 1:
+                same += 1
+            if FreqB[i] == 0:
                 sf += 1
-                if previous_site == "ss" or previous_site == "":
+#                if previous_site == "ss" or previous_site == "":
+                if previous_site in("ss",''):
                     successive_ss.append(0)
                 previous_site = "sf"
-            if freqB[i] > 0:
+            if FreqB[i] > 0:
                 sxB += 1
-                if previous_site == "ss" or previous_site == "":
+#                if previous_site == "ss" or previous_site == "":
+                if previous_site in("ss",''):
                     successive_ss.append(0)
                 previous_site = "sxB"
             continue
+        if FreqB[i] == 0 or FreqB[i] == 1:
+            sxA += 1
+#            if previous_site == "ss" or previous_site == "":
+            if previous_site in("ss",''):
+                successive_ss.append(0)
+            previous_site = "sxA"
         else:
-            if freqB[i] == 0 or freqB[i] == 1:
-                sxA += 1
-                if previous_site == "ss" or previous_site == "":
-                    successive_ss.append(0)
-                previous_site = "sxA"
-            else:
-                ss += 1
-                if previous_site == "ss" or previous_site == "":
-                    successive_ss[len(successive_ss)-1] += 1
-                previous_site = "ss"
-            continue
-    res = {'sxA':sxA, 'sxB':sxB, 'sf':sf, 'ss':ss, 'successive_ss':max(successive_ss)}
-    return(res)
+            ss += 1
+#            if previous_site == "ss" or previous_site == "":
+            if previous_site in("ss",''):
+                successive_ss[len(successive_ss)-1] += 1
+            previous_site = "ss"
+        continue
+    result = {'sxA':sxA, 'sxB':sxB, 'sf':sf, 'ss':ss, 'same':same, 'successive_ss':max(successive_ss)}
+    return result
 
 
 def tajD(pi, theta, n, S, a1, a2):
+    '''
     # returns Tajima D
     # pi = pi for a locus
     # theta = theta for a locus
@@ -168,6 +220,7 @@ def tajD(pi, theta, n, S, a1, a2):
     # S = number of polymorphic positions
     # a1 = sum(1/i)
     # a2 = sum(1/i**2)
+    '''
     b1 = (n + 1.0) / (3*(n-1))
     b2 = 2.0 * (n**2 + n + 3) / (9*n*(n-1.0))
     c1 = b1 - 1.0/a1
@@ -178,36 +231,43 @@ def tajD(pi, theta, n, S, a1, a2):
     if denom != 0:
         D = (pi - theta) / denom
     else:
-        D = 0.0
-    return(D)
+        D = -9
+    return D
 
-def compDiv(spA, spB, segsites):
-    div = [] # vector of divergence between A and B
-    nPair = 0 
-    for i in spA:
-        for j in spB:
+
+def compDiv(sp_A, sp_B, segSites):
+    '''
+    # sp_A and sp_B are list of haplotypes sequenced from species A and from species B
+    '''
+    div = [] # vector of divergence between A and B: length = number of pairwise comparisons. Contains the number of differences between individuals sp_A_i and sp_B_j
+    nPair = 0
+    for i in sp_A:
+        for j in sp_B:
             nPair += 1
             div.append(0)
-            for k in range(segsites):
+            for k in range(segSites):
                 if i[k]!=j[k]:
                     div[nPair - 1] += 1
-    res = {}
-    res['divAB'] = cr_mean(div)
-    res['minDivAB'] = min(div)
-    res['maxDivAB'] = max(div)
-    if res['divAB'] > 0:
-        res['Gmin'] = res['minDivAB']/res['divAB']
-        res['Gmax'] = res['maxDivAB']/res['divAB']
+    result = {}
+    result['div'] = cr_mean(div) # div = average of the raw divergence between individuals from A and those from B
+    result['minDiv'] = min(div) # minimum div among all pairwises between A and B
+    result['maxDiv'] = max(div)
+    if result['div'] > 0:
+        result['Gmin'] = result['minDiv']/result['div'] # Gmin = smallest divergence measured throughout all pairwise comp. / average div
+        result['Gmax'] = result['maxDiv']/result['div']
     else:
-        res['Gmin'] = 0.0
-        res['Gmax'] = 0.0
-    return(res)
+        result['Gmin'] = -9
+        result['Gmax'] = -9
+    return result
+
 
 def nSs_nSf(ss, sf):
+    '''
     # returns the number of loci with ss and sf, with ss but no sf, etc ...
-    nLoci = len(ss)
+    '''
+    nLocii = len(ss)
     ss_sf, noSs_sf, ss_noSf, noSs_noSf = 0, 0, 0, 0
-    for i in range(nLoci):
+    for i in range(nLocii):
         if ss[i] == 0:
             if sf[i] == 0:
                 noSs_noSf += 1
@@ -218,8 +278,10 @@ def nSs_nSf(ss, sf):
                 ss_noSf += 1
             if sf[i] > 0:
                 ss_sf += 1
-    res = {'ss_sf': ss_sf, 'ss_noSf': ss_noSf, 'noSs_sf': noSs_sf, 'noSs_noSf': noSs_noSf}
-    return(res)
+    result = {'ss_sf': ss_sf, 'ss_noSf': ss_noSf, 'noSs_sf': noSs_sf, 'noSs_noSf': noSs_noSf}
+    return result
+
+
 
 # read information about loci from the bpfile
 if os.path.isfile(timeStamp + "/bpfile") is False:
@@ -237,11 +299,11 @@ with open(timeStamp +"/bpfile", "r", encoding='utf-8') as infile:
 
 a1_spA, a1_spB, a2_spA, a2_spB= [], [], [], []
 for nsam in nSamA:
-    a1_spA.append(sum([ 1.0/i for i in range(1, nsam) ]))
-    a2_spA.append(sum([ 1.0/(i**2) for i in range(1, nsam) ]))
+    a1_spA.append(sum( 1.0/i for i in range(1, nsam) ))
+    a2_spA.append(sum( 1.0/(i**2) for i in range(1, nsam) ))
 for nsam in nSamB:
-    a1_spB.append(sum([ 1.0/i for i in range(1, nsam) ]))
-    a2_spB.append(sum([ 1.0/(i**2) for i in range(1, nsam) ]))
+    a1_spB.append(sum( 1.0/i for i in range(1, nsam) ))
+    a2_spB.append(sum( 1.0/(i**2) for i in range(1, nsam) ))
 
 # jSFS
 nBins_spA = max(nSamA)+1
@@ -253,17 +315,17 @@ for i in range(nBins_spA):
 
 # ms' output file
 if outgroup == 1:
-    outfile_jsfs = open("{0}/ABCjsfs.txt".format(project_name), "w")
+    outfile_jsfs = open(timeStamp, "ABCjsfs.txt", "w")
 header = ''
 for i in range(nBins_spA):
     for j in range(nBins_spB):
-        header += 'fA{0}_fB{1}\t'.format(i, j)
+        header += 'fA{i}_fB{j}\t'
 header = header.strip() + '\n'
 if outgroup == 1:
     outfile_jsfs.write(header)
 
-outfile = open("{0}/ABCstat_global.txt".format(project_name), "w")
-outfile_loci = open("{0}/ABCstat_loci.txt".format(project_name), "w")
+outfile = open(timeStamp, "ABCstat_global.txt", "w")
+outfile_loci = open(timeStamp, "ABCstat_loci.txt", "w")
 
 res = "dataset\tbialsites_avg\tbialsites_std\t"
 res += "sf_avg\tsf_std\t"
@@ -322,7 +384,7 @@ outfile_loci.write(res)
 
 #infile = open(msfile, "r")
 
-test = 0 
+test = 0
 nSim_cnt = 0 # count the number of treated multilocus simulations
 nLoci_cnt = 0 # count the number of treated loci within a simulation
 
@@ -399,11 +461,11 @@ for line in sys.stdin: # read the ms's output from the stdin
                     tmpA = compFreq(spA, segsites)
                     freqA = tmpA['freq']
                     piA.append(tmpA['pi']/L[nLoci_cnt - 1])
-                    
+
                     tmpB = compFreq(spB, segsites)
                     freqB = tmpB['freq']
                     piB.append(tmpB['pi']/L[nLoci_cnt - 1])
-                    
+
                     tmp = sites(freqA, freqB, segsites) # determines the # of sxA, sxB, ss, sf
                     sf.append(tmp['sf']/(1.0*L[nLoci_cnt - 1]))
                     sxA.append(tmp['sxA']/(1.0*L[nLoci_cnt - 1]))
@@ -421,17 +483,17 @@ for line in sys.stdin: # read the ms's output from the stdin
                             ss_noSf += 1
                         if tmp['ss'] == 0:
                             noSs_noSf += 1
-                    
+
                     # theta = sx + ss
                     thetaA_locus = (tmp['sxA']+tmp['ss'])/a1_spA[nLoci_cnt - 1]
                     thetaB_locus = (tmp['sxB']+tmp['ss'])/a1_spB[nLoci_cnt - 1]
                     thetaA.append(thetaA_locus/L[nLoci_cnt - 1 ])
                     thetaB.append(thetaB_locus/L[nLoci_cnt - 1 ])
-                    
+
                     # Taj
                     DtajA.append(tajD(tmpA['pi'], thetaA_locus, nSamA[nLoci_cnt - 1], tmp['sxA']+tmp['ss'], a1_spA[nLoci_cnt-1], a2_spA[nLoci_cnt-1]))
                     DtajB.append(tajD(tmpB['pi'], thetaB_locus, nSamB[nLoci_cnt - 1], tmp['sxB']+tmp['ss'], a1_spB[nLoci_cnt-1], a2_spB[nLoci_cnt-1]))
-                    
+
                     # divAB
                     div = compDiv(spA, spB, segsites)
                     divAB.append(div['divAB']/L[nLoci_cnt - 1 ])
@@ -440,23 +502,23 @@ for line in sys.stdin: # read the ms's output from the stdin
                     maxDivAB.append(div['maxDivAB']/L[nLoci_cnt - 1 ])
                     Gmin.append(div['Gmin'])
                     Gmax.append(div['Gmax'])
-                    
+
                     # Fst
                     # vector of piT over segsites
                     piT = piTot(tmpA['nDer'], tmpB['nDer'], nSamA[nLoci_cnt - 1], nSamB[nLoci_cnt - 1], segsites)
                     # mean Fst
                     FST.append(Fst(sum(tmpA['pi_SNPs']), sum(tmpB['pi_SNPs']), sum(piT), segsites))
-                    
+
                     # SFS
                     for SNPi in range(len(tmpA['nDer'])):
                         sfs[int(tmpA['nDer'][SNPi])][int(tmpB['nDer'][SNPi])] += 1
-                    
+
     # compute average and std over of statistics over loci
     if nLoci_cnt != 0 and len(ss) == nLoci:
         test = 0
         nSim_cnt += 1
         nLoci_cnt = 0
-        
+
         # statistics
         bialsites_avg = cr_mean(bialsites)
         bialsites_std = cr_std(bialsites, bialsites_avg)
@@ -501,38 +563,36 @@ for line in sys.stdin: # read the ms's output from the stdin
         pearson_r_div_netDiv = cr_pearsonR(divAB, netdivAB)
         pearson_r_div_FST = cr_pearsonR(divAB, FST)
         pearson_r_netDiv_FST = cr_pearsonR(netdivAB, FST)
-        
-        #print("dataset {0}: {1} loci".format(nSim_cnt-1, len(ss)))
+
         res = ""
-        res += "{0}\t{1:.5f}\t{2:.5f}\t".format(nSim_cnt-1, bialsites_avg, bialsites_std)
-        res += "{0:.5f}\t{1:.5f}\t".format(sf_avg, sf_std)
-        res += "{0:.5f}\t{1:.5f}\t".format(sxA_avg, sxA_std)
-        res += "{0:.5f}\t{1:.5f}\t".format(sxB_avg, sxB_std)
-        res += "{0:.5f}\t{1:.5f}\t".format(ss_avg, ss_std)
-        res += "{0:.5f}\t{1:.5f}\t".format(successive_ss_avg, successive_ss_std)
-        res += "{0:.5f}\t{1:.5f}\t".format(piA_avg, piA_std)
-        res += "{0:.5f}\t{1:.5f}\t".format(piB_avg, piB_std)
-        res += "{0:.5f}\t".format(pearson_r_pi)
-        res += "{0:.5f}\t{1:.5f}\t".format(thetaA_avg, thetaA_std)
-        res += "{0:.5f}\t{1:.5f}\t".format(thetaB_avg, thetaB_std)
-        res += "{0:.5f}\t".format(pearson_r_theta)
-        res += "{0:.5f}\t{1:.5f}\t".format(DtajA_avg, DtajA_std)
-        res += "{0:.5f}\t{1:.5f}\t".format(DtajB_avg, DtajB_std)
-        res += "{0:.5f}\t{1:.5f}\t".format(divAB_avg, divAB_std)
-        res += "{0:.5f}\t{1:.5f}\t".format(netdivAB_avg, netdivAB_std)
-        res += "{0:.5f}\t{1:.5f}\t".format(minDivAB_avg, minDivAB_std)
-        res += "{0:.5f}\t{1:.5f}\t".format(maxDivAB_avg, maxDivAB_std)
-        res += "{0:.5f}\t{1:.5f}\t".format(Gmin_avg, Gmin_std)
-        res += "{0:.5f}\t{1:.5f}\t".format(Gmax_avg, Gmax_std)
-        res += "{0:.5f}\t{1:.5f}\t".format(FST_avg, FST_std)
-        res += "{0:.5f}\t".format(pearson_r_div_netDiv)
-        res += "{0:.5f}\t".format(pearson_r_div_FST)
-        res += "{0:.5f}\t".format(pearson_r_netDiv_FST)
-        #res += "{0:.5f}\t{1:.5f}\t{2:.5f}\t{3:.5f}".format(ss_sf, ss_noSf, noSs_sf, noSs_noSf) # total number of ss_sf, ss_noSf and noSs_sf noSs_noSf loci
-        res += "{0:.5f}\t{1:.5f}\t{2:.5f}\t{3:.5f}".format(ss_sf/(1.0*nLoci), ss_noSf/(1.0*nLoci), noSs_sf/(1.0*nLoci), noSs_noSf/(1.0*nLoci)) # proportion of ss_sf, ss_noSf, etc ... loci
+        res += f"{nSim_cnt-1}\t{bialsites_avg}\t{bialsites_std}\t"
+        res += f"{sf_avg:.5f}\t{sf_std:.5f}\t"
+        res += f"{sxA_avg:.5f}\t{sxA_std:.5f}\t"
+        res += f"{sxB_avg:.5f}\t{sxB_std:.5f}\t"
+        res += f"{ss_avg:.5f}\t{ss_std:.5f}\t"
+        res += f"{successive_ss_avg:.5f}\t{successive_ss_std:.5f}\t"
+        res += f"{piA_avg:.5f}\t{piA_std:.5f}\t"
+        res += f"{piB_avg:.5f}\t{piB_std:.5f}\t"
+        res += f"{pearson_r_pi:.5f}\t"
+        res += f"{thetaA_avg:.5f}\t{thetaA_std:.5f}\t"
+        res += f"{thetaB_avg:.5f}\t{thetaB_std:.5f}\t"
+        res += f"{pearson_r_theta:.5f}\t"
+        res += f"{DtajA_avg:.5f}\t{DtajA_std:.5f}\t"
+        res += f"{DtajB_avg:.5f}\t{DtajB_std:.5f}\t"
+        res += f"{divAB_avg:.5f}\t{divAB_std:.5f}\t"
+        res += f"{netdivAB_avg:.5f}\t{netdivAB_std:.5f}\t"
+        res += f"{minDivAB_avg:.5f}\t{minDivAB_std:.5f}\t"
+        res += f"{maxDivAB_avg:.5f}\t{maxDivAB_std:.5f}\t"
+        res += f"{Gmin_avg:.5f}\t{Gmin_std:.5f}\t"
+        res += f"{Gmax_avg:.5f}\t{Gmax_std:.5f}\t"
+        res += f"{FST_avg:.5f}\t{FST_std:.5f}\t"
+        res += "f{pearson_r_div_netDiv:.5f}\t"
+        res += "f{pearson_r_div_FST:.5f}\t"
+        res += "f{pearson_r_netDiv_FST:.5f}\t"
+        res += "{ss_sf/(1.0*nLoci):.5f}\t{ss_noSf/(1.0*nLoci):.5f}\t{noSs_sf/(1.0*nLoci):.5f}\t{noSs_noSf/(1.0*nLoci:.5f}" # proportion of ss_sf, ss_noSf, etc ... loci
         res += "\n"
         outfile.write(res)
-        
+
         # write ABCstat for all loci
         for locus_tmp in range(nLoci):
             bialsites_avg = bialsites[locus_tmp]
@@ -566,28 +626,27 @@ for line in sys.stdin: # read the ms's output from the stdin
                 noSs_sf_tmp = 1
             if ss_avg==0 and sf_avg==0:
                 noSs_noSf_tmp = 1
-            #print("dataset {0}: {1} loci".format(nSim_cnt-1, len(ss)))
             res = ""
-            res += "{0}\t{1:.5f}\t".format(dataset[locus_tmp], bialsites_avg)
-            res += "{0:.5f}\t".format(sf_avg)
-            res += "{0:.5f}\t".format(sxA_avg)
-            res += "{0:.5f}\t".format(sxB_avg)
-            res += "{0:.5f}\t".format(ss_avg)
-            res += "{0:.5f}\t".format(successive_ss_avg)
-            res += "{0:.5f}\t".format(piA_avg)
-            res += "{0:.5f}\t".format(piB_avg)
-            res += "{0:.5f}\t".format(thetaA_avg)
-            res += "{0:.5f}\t".format(thetaB_avg)
-            res += "{0:.5f}\t".format(DtajA_avg)
-            res += "{0:.5f}\t".format(DtajB_avg)
-            res += "{0:.5f}\t".format(divAB_avg)
-            res += "{0:.5f}\t".format(netdivAB_avg)
-            res += "{0:.5f}\t".format(minDivAB_avg)
-            res += "{0:.5f}\t".format(maxDivAB_avg)
-            res += "{0:.5f}\t".format(Gmin_avg)
-            res += "{0:.5f}\t".format(Gmax_avg)
-            res += "{0:.5f}\t".format(FST_avg)
-            res += "{0:.5f}\t{1:.5f}\t{2:.5f}\t{3:.5f}".format(ss_sf_tmp, ss_noSf_tmp, noSs_sf_tmp, noSs_noSf_tmp) # proportion of ss_sf, ss_noSf, etc ... loci
+            res += f"{dataset[locus_tmp]}\t{bialsites_avg}\t"
+            res += f"{sf_avg:.5f}\t"
+            res += f"{sxA_avg:.5f}\t"
+            res += f"{sxB_avg:.5f}\t"
+            res += f"{ss_avg:.5f}\t"
+            res += f"{successive_ss_avg:.5f}\t"
+            res += f"{piA_avg:.5f}\t"
+            res += f"{piB_avg:.5f}\t"
+            res += f"{thetaA_avg:.5f}\t"
+            res += f"{thetaB_avg:.5f}\t"
+            res += f"{DtajA_avg:.5f}\t"
+            res += f"{DtajB_avg:.5f}\t"
+            res += f"{divAB_avg:.5f}\t"
+            res += f"{netdivAB_avg:.5f}\t"
+            res += f"{minDivAB_avg:.5f}\t"
+            res += f"{maxDivAB_avg:.5f}\t"
+            res += f"{Gmin_avg:.5f}\t"
+            res += f"{Gmax_avg:.5f}\t"
+            res += f"{FST_avg:.5f}\t"
+            res += f"{ss_sf_tmp:.5f}\t{ss_noSf_tmp:.5f}\t{noSs_sf_tmp:.5f}\t{noSs_noSf_tmp:.5f}"
             res += "\n"
             outfile_loci.write(res)
         # write sfs
@@ -604,6 +663,4 @@ if outgroup == 1:
     outfile_jsfs.close()
 
 infile.close()
-
 outfile.close()
-

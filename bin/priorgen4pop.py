@@ -5,12 +5,10 @@
 generate prior under a 4 population model
 """
 
-import os
 import sys
 import gzip
 from random import randint
 from random import shuffle
-import numpy
 from numpy import median
 from numpy.random import uniform
 #from numpy.random import binomial
@@ -25,7 +23,7 @@ def produceBarriers(nLoc, nBarriers):
     return barriers
 
 def randomBeta(posterior, nMultilocus):
-    """ random beta to sample from posterior and rescale """
+    """generates random noise around the median estimated values of the posterior parameter"""
     estimate = median(posterior)
     a = 50.0
     b = 50.0
@@ -3342,7 +3340,7 @@ if topology == "topo1":
                                 {Tsplit_23[sim]:.5f}\t{Tsplit_23[sim]:.5f}\t{Na_23_vec[locus]:.5f}\t\
                                 {Tsplit_24[sim]:.5f}\t{Tsplit_24[sim]:.5f}\t{Na_24_vec[locus]:.5f}\t\
                                 {Tsplit[sim]:.5f}\t{Tsplit[sim]:.5f}\t{Na_vec[locus]}".replace("  ",""))
- 
+
             with gzip.open(f"{simulationpath}/priorfile.txt.gz", "wt" ) as outfile:
                 outfile.write(priorfile)
                 outfile.close()
@@ -5639,7 +5637,7 @@ if topology == "topo2":
                                 {Tsc_14[sim]:.5f}\t{Tsc_14[sim]:.5f}\t\
                                 {Tsplit_34[sim]:.5f}\t{Tsplit_34[sim]:.5f}\t{Na_34[sim]:.5f}\t\
                                 {Tsplit_24[sim]:.5f}\t{Tsplit_24[sim]:.5f}\t{Na_24[sim]:.5f}\t\
-                                {Tsplit[sim]:.5f}\t{Tsplit[sim]:.5f}\t{Na[sim]}".replace(" ","")) 
+                                {Tsplit[sim]:.5f}\t{Tsplit[sim]:.5f}\t{Na[sim]}".replace(" ",""))
 
             with gzip.open(f"{simulationpath}/priorfile.txt.gz", "wt" ) as outfile:
                 outfile.write(priorfile)

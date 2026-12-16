@@ -13,7 +13,9 @@
 #       CREATED: 22/10/2026 22:05:17
 #      REVISION:  ---
 #===============================================================================
-set -o nounset                              # Treat unset variables as an error
+#set -o nounset                              # Treat unset variables as an error
+eval "$(conda shell.bash hook)"
+conda activate multidils
 #===============================================================================
 # Global variables:
 source config.sh
@@ -206,7 +208,7 @@ if [[ "${SLURM}" = "YES" ]] ; then
             p13=$(sbatch "$DEPENDS""$createInput" "${submit_sim}" "${nReps}" SI topo1 N 00_modelComp topo1_constant_SI_1N_1M 1N 1M  |awk '{print $4}' )
             p14=$(sbatch "$DEPENDS""$createInput" "${submit_sim}" "${nReps}" SI topo1 N 00_modelComp topo1_constant_SI_2N_1M 2N 1M  |awk '{print $4}' )
             jobCheck=$(sbatch "$DEPENDS""$p3":"$p4":"$p5":"$p6":"$p7":"$p8":"$p9":"$p10" "${submit_check}" |awk '{print $4}')
-            for i in $(seq 1 14) ; do pvar="p0$i" ; printf "SLURM simulation job_iD: $pvar: ${!pvar} \n" >> slurm_JOB_ID  ; done
+            for i in $(seq 1 14) ; do pvar="p$i" ; printf "SLURM simulation job_iD: $pvar: ${!pvar} \n" >> slurm_JOB_ID  ; done
         else
             p1=$(sbatch "$DEPENDS""$createInput" "${submit_sim}" "${nReps}" IM topo1 N 00_modelComp topo1_constant_IM_1N_1M 1N 1M  |awk '{print $4}' )
             p2=$(sbatch "$DEPENDS""$createInput" "${submit_sim}" "${nReps}" IM topo1 N 00_modelComp topo1_constant_IM_1N_2M 1N 2M  |awk '{print $4}' )
@@ -239,7 +241,7 @@ if [[ "${SLURM}" = "YES" ]] ; then
             p27=$(sbatch "$DEPENDS""$createInput" "${submit_sim}" "${nReps}" SI topo1 Y 00_modelComp topo1_bott_SI_1N_1M 1N 1M  |awk '{print $4}' )
             p28=$(sbatch "$DEPENDS""$createInput" "${submit_sim}" "${nReps}" SI topo1 Y 00_modelComp topo1_bott_SI_2N_1M 2N 1M  |awk '{print $4}' )
             jobCheck=$(sbatch "$DEPENDS""$p21":"$p22":"$p23":"$p24":"$p25":"$p26":"$p27":"$p28" "${submit_check}" |awk '{print $4}')
-            for i in $(seq 1 28) ; do pvar="p0$i" ; printf "SLURM simulation job_iD: $pvar: ${!pvar} \n" >> slurm_JOB_ID  ; done
+            for i in $(seq 1 28) ; do pvar="p$i" ; printf "SLURM simulation job_iD: $pvar: ${!pvar} \n" >> slurm_JOB_ID  ; done
         fi
     fi
     if [[ "${topo2}" = "YES" ]] ; then
@@ -261,7 +263,7 @@ if [[ "${SLURM}" = "YES" ]] ; then
             p41=$(sbatch "$DEPENDS""$createInput" "${submit_sim}" "${nReps}" SI topo2 N 00_modelComp topo2_constant_SI_1N_1M 1N 1M  |awk '{print $4}' )
             p42=$(sbatch "$DEPENDS""$createInput" "${submit_sim}" "${nReps}" SI topo2 N 00_modelComp topo2_constant_SI_2N_1M 2N 1M  |awk '{print $4}' )
             jobCheck=$(sbatch "$DEPENDS""$p41":"$p42" "${submit_check}" |awk '{print $4}')
-            for i in $(seq 29 42) ; do pvar="p0$i" ; printf "SLURM simulation job_iD: $pvar: ${!pvar} \n" >> slurm_JOB_ID  ; done
+            for i in $(seq 29 42) ; do pvar="p$i" ; printf "SLURM simulation job_iD: $pvar: ${!pvar} \n" >> slurm_JOB_ID  ; done
         else    
             p29=$(sbatch "$DEPENDS""$createInput" "${submit_sim}" "${nReps}" IM topo2 N 00_modelComp topo2_constant_IM_1N_1M 1N 1M  |awk '{print $4}' )
             p30=$(sbatch "$DEPENDS""$createInput" "${submit_sim}" "${nReps}" IM topo2 N 00_modelComp topo2_constant_IM_1N_2M 1N 2M  |awk '{print $4}' )
@@ -295,7 +297,7 @@ if [[ "${SLURM}" = "YES" ]] ; then
             p55=$(sbatch "$DEPENDS""$createInput" "${submit_sim}" "${nReps}" SI topo2 Y 00_modelComp topo2_bott_SI_1N_1M 1N 1M  |awk '{print $4}' )
             p56=$(sbatch "$DEPENDS""$createInput" "${submit_sim}" "${nReps}" SI topo2 Y 00_modelComp topo2_bott_SI_2N_1M 2N 1M  |awk '{print $4}' )
             jobCheck=$(sbatch "$DEPENDS""$p51":"$p52":"$p53":"$p54":"$p55":"$p56" "${submit_check}" |awk '{print $4}')
-            for i in $(seq 29 56) ; do pvar="p0$i" ; printf "SLURM simulation job_iD: $pvar: ${!pvar} \n" >> slurm_JOB_ID  ; done
+            for i in $(seq 29 56) ; do pvar="p$i" ; printf "SLURM simulation job_iD: $pvar: ${!pvar} \n" >> slurm_JOB_ID  ; done
         fi
     fi
     if [[ "${topo3}" = "YES" ]] ; then
@@ -316,7 +318,7 @@ if [[ "${SLURM}" = "YES" ]] ; then
             p69=$(sbatch "$DEPENDS""$createInput" "${submit_sim}"  "${nReps}" SI topo3 N 00_modelComp topo3_constant_SI_1N_1M 1N 1M  |awk '{print $4}' )
             p70=$(sbatch "$DEPENDS""$createInput" "${submit_sim}"  "${nReps}" SI topo3 N 00_modelComp topo3_constant_SI_2N_1M 2N 1M  |awk '{print $4}' )
             jobCheck=$(sbatch "$DEPENDS""$p61":"$p62":"$p63":"$p64":"$p65":"$p66":"$p67":"$p68":"$p69":"$p70" "${submit_check}" |awk '{print $4}')
-            for i in $(seq 57 70) ; do pvar="p0$i" ; printf "SLURM simulation job_iD: $pvar: ${!pvar} \n" >> slurm_JOB_ID  ; done
+            for i in $(seq 57 70) ; do pvar="p$i" ; printf "SLURM simulation job_iD: $pvar: ${!pvar} \n" >> slurm_JOB_ID  ; done
         else 
             p57=$(sbatch "$DEPENDS""$createInput" "${submit_sim}"  "${nReps}" IM topo3 N 00_modelComp topo3_constant_IM_1N_1M 1N 1M  |awk '{print $4}' )
             p58=$(sbatch "$DEPENDS""$createInput" "${submit_sim}"  "${nReps}" IM topo3 N 00_modelComp topo3_constant_IM_1N_2M 1N 2M  |awk '{print $4}' )
@@ -350,7 +352,7 @@ if [[ "${SLURM}" = "YES" ]] ; then
             p83=$(sbatch "$DEPENDS""$createInput" "${submit_sim}"  "${nReps}" SI topo3 Y 00_modelComp topo3_bott_SI_1N_1M 1N 1M  |awk '{print $4}' )
             p84=$(sbatch "$DEPENDS""$createInput" "${submit_sim}"  "${nReps}" SI topo3 Y 00_modelComp topo3_bott_SI_2N_1M 2N 1M  |awk '{print $4}' )
             jobCheck=$(sbatch "$DEPENDS""$p81":"$p82":"$p83":"$p84" "${submit_check}" |awk '{print $4}')
-            for i in $(seq 57 84) ; do pvar="p0$i" ; printf "SLURM simulation job_iD: $pvar: ${!pvar} \n" >> slurm_JOB_ID  ; done
+            for i in $(seq 57 84) ; do pvar="p$i" ; printf "SLURM simulation job_iD: $pvar: ${!pvar} \n" >> slurm_JOB_ID  ; done
        fi
     fi
 fi

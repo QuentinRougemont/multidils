@@ -169,7 +169,7 @@ region=noncoding                            #[coding noncoding]
 nspecies=3                                  #[sting: 3 or 4 ] 
 nameA=pop1                                  #pop1 ID
 nameB=pop2                                  #pop2 ID
-nameC=hel_CA                                #pop3 ID
+nameC=pop3                                  #pop3 ID
 nameD=NA #                                  #pop4 ID NA if none
 list_topo=("topo1" "topo2" )                #[if 1 = population2 derived from pop1, if 2: pop2 derived from pop3, topo3: if 3 from pop1 ]
 list_bottleneck=("Y" "N")					#only necessay if no SLURM

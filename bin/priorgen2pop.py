@@ -5,13 +5,13 @@ Generating prior for MS
 """
 
 import sys
+import gzip
 from random import shuffle
 from random import randint
+from numpy import median
 from numpy.random import uniform
 from numpy.random import beta
-from numpy import median
-from random import choice
-import gzip
+
 def produceBarriers(nLoc, nBarriers):
     """produces a vector of 0 (non barrier) or 1 (barrier), of size equal to the number of loci"""
     barriers = [0]*nBarriers + [1]*(nLoc-nBarriers)
@@ -19,13 +19,14 @@ def produceBarriers(nLoc, nBarriers):
     return barriers
 
 def randomBeta(posterior, nMultilocus):
+    """generates random noise around the median estimated values of the posterior parameter"""
     estimate = median(posterior)
     a = 50.0
     b = 50.0
     scalar_tmp = beta(a=a, b=b, size=nMultilocus)
     scalar = [ i/(a/(a+b)) for i in scalar_tmp ]
     res = [ estimate * i for i in scalar ]
-    return(res)
+    return res
 
 #these parameters will be read from config file instead of used as commandline arguments
 list_model = ['SI','IM','AM','SC']
@@ -196,26 +197,26 @@ for tmp in sys.argv:
 
 # get the posterior of a previous estimate to optimize, just in case
 if target in ['opti1', 'opti2', 'opti3', 'opti4', 'opti5', 'gof']:
-    infile = open(posteriorFile, 'r')
-    posterior = {}
-    params_posterior = []
-    header = infile.readline().strip().split('\t')
-    for i in header:
-        params_posterior.append(i)
-        if i not in posterior:
-            posterior[i] = []
-    nLines = 0
-    for line in infile:
-        nLines += 1
-        line = line.strip().split('\t')
-        cnt=0
-        for i in line:
-            cnt += 1
-            posterior_value = float(i)
-            if(posterior_value)<0.004:
-                posterior_value = 0.01
-            posterior[ params_posterior[cnt-1] ].append(posterior_value)
-    infile.close()
+    with open(posteriorFile, 'r', encoding = 'utf-8') as infile:
+        posterior = {}
+        params_posterior = []
+        header = infile.readline().strip().split('\t')
+        for i in header:
+            params_posterior.append(i)
+            if i not in posterior:
+                posterior[i] = []
+        nLines = 0
+        for line in infile:
+            nLines += 1
+            line = line.strip().split('\t')
+            cnt=0
+            for i in line:
+                cnt += 1
+                posterior_value = float(i)
+                if(posterior_value)<0.004:
+                    posterior_value = 0.01
+                posterior[ params_posterior[cnt-1] ].append(posterior_value)
+        infile.close()
 
     if target == 'opti1':
         shapeOpti = 10
@@ -271,6 +272,7 @@ if target in ['opti1', 'opti2', 'opti3', 'opti4', 'opti5', 'gof']:
         if modePrior == "disjoint":
             used_posteriorN1 = [ randint(0, nLines-1) if nLines>1 else 0 for i in range(nMultilocus) ]
             used_posteriorN2 = [ randint(0, nLines-1) if nLines>1 else 0 for i in range(nMultilocus) ]
+            used_posteriorNa = [ randint(0, nLines-1) if nLines>1 else 0 for i in range(nMultilocus) ]
             used_posteriorN1_bott = [ randint(0, nLines-1) if nLines>1 else 0 for i in range(nMultilocus) ]
             used_posteriorN2_bott = [ randint(0, nLines-1) if nLines>1 else 0 for i in range(nMultilocus) ]
             N1 = [ posterior['N1'][i] for i in used_posteriorN1 ]
@@ -313,7 +315,7 @@ if target in ['opti1', 'opti2', 'opti3', 'opti4', 'opti5', 'gof']:
 else:
     N1 = uniform(low = min(N_bound), high = max(N_bound), size = nMultilocus)
     N2 = uniform(low = min(N_bound), high = max(N_bound), size = nMultilocus)
-    Na = uniform(low = min(N_bound), high = max(N_bound), size = nMultilocus) # 
+    Na = uniform(low = min(N_bound), high = max(N_bound), size = nMultilocus) #
     if bott == 'Y':
         N1_bott = uniform(low = min(N_bound), high = max(N_bound), size = nMultilocus)
         N2_bott = uniform(low = min(N_bound), high = max(N_bound), size = nMultilocus)
@@ -405,7 +407,7 @@ if target in ['opti1', 'opti2', 'opti3', 'opti4', 'opti5', 'gof']:
             if BA == '1':
                 M21 = randomBeta(posterior['M21'], nMultilocus)
                 if MigType == '2M':
-                    if modeBarrier == 'beta': 
+                    if modeBarrier == 'beta':
                         shape_M21_a = randomBeta(posterior['shape_M21_a'], nMultilocus)
                         shape_M21_b = randomBeta(posterior['shape_M21_b'], nMultilocus)
                     else:
@@ -447,8 +449,8 @@ if target in ['opti1', 'opti2', 'opti3', 'opti4', 'opti5', 'gof']:
                     shape_M21_b = [ posterior['shape_M21_b'] * i/0.5
                                    for i in beta(a=shapeOpti, b=shapeOpti, size=nMultilocus) ]
                 else:
-                   nBarriersM21 = [ int(posterior['nBarriersM21'][i])  for i in used_posterior ]
-                   nBarriersM21 = [ i if i <= nLoci else nLoci for i in nBarriersM21 ]
+                    nBarriersM21 = [ int(posterior['nBarriersM21'][i])  for i in used_posterior ]
+                    nBarriersM21 = [ i if i <= nLoci else nLoci for i in nBarriersM21 ]
         else:
             M21 = [0]*nMultilocus
             shape_M21_a = [0]*nMultilocus
@@ -671,7 +673,7 @@ if bott == 'N' and (model in ('SI' 'SC')):
 
     elif Ne == '2N' and MigType == '1M':
     # param monolocus: values that will be read by ms
-        priorfile = "N1\tN2\tNa\tshape_N_a\tshape_N_b\t\Tsplit\tTsc\tM12\tM21\n"
+        priorfile = "N1\tN2\tNa\tshape_N_a\tshape_N_b\tTsplit\tTsc\tM12\tM21\n"
         for sim in range(nMultilocus):
             priorfile += f"{N1[sim]:.5f}\t{N2[sim]:.5f}\t{Na[sim]:.5f}\t\
                 {shape_N_a[sim]:.5f}\t{shape_N_b[sim]:.5f}\t\
