@@ -617,7 +617,7 @@ if(predicted_model_iso_mig$allocation=='isolation'){
     variableImpPlot(mod)
     dev.off()
    
-    write('\n#####\n\nMODEL COMPARISON #2: AM versus SI', outfile, append=T,
+    write.table('\n#####\n\nMODEL COMPARISON #2: AM versus SI', outfile, append=T,
               col.names=F,row.names=F,quote=F)
     write('#confusion matrix:', outfile, append=T)
     write.table(mod$model.rf$confusion.matrix,
@@ -675,7 +675,7 @@ if(predicted_model_iso_mig$allocation=='isolation'){
     variableImpPlot(mod_Nhomo_Nhetero)
     dev.off()
    
-    write('\n#####\n\nMODEL COMPARISON #3: Nhomo versus Nhetero', outfile, append=T,
+    write.table('\n#####\n\nMODEL COMPARISON #3: Nhomo versus Nhetero', outfile, append=T,
               col.names=F,row.names=F,quote=F)
     write('#confusion matrix:', outfile, append=T)
     write.table(mod_Nhomo_Nhetero$model.rf$confusion.matrix,
@@ -746,7 +746,7 @@ if(predicted_model_iso_mig$allocation=='isolation'){
         dev.off()
 
     } else if( predicted_model$allocation == 'AM' ){
-        write('\n#####\n\nMODEL COMPARISON #4: within AM', outfile, append=T, col.names=F,row.names=F,quote=F)
+        write.table('\n#####\n\nMODEL COMPARISON #4: within AM', outfile, append=T, col.names=F,row.names=F,quote=F)
 
         AM <- filter(allIso, model == "AM")
         AM$full <- paste0(AM$model,'_', AM$NeType, "_", AM$MigType)
@@ -809,11 +809,23 @@ if(predicted_model_iso_mig$allocation=='isolation'){
             row.names=T,
             sep='\t',
             quote=F)
-    write(paste(predicted_best$allocation,
-            '\n',
-            sep=''),
-            outfile_best,
-            append=F)
+
+    best_hierarchical <- paste(best_hierarchical, 
+                predicted_best$allocation, 
+                sep = "_")
+         
+    write(paste(best_hierarchical, 
+                '\n', 
+                sep=''), 
+                outfile_best, 
+                append=F)
+
+    #write(paste(predicted_best$allocation,
+            #'\n',
+            #sep=''),
+            #outfile_best,
+            #append=F)
+       
 }
 
 # summarized output
