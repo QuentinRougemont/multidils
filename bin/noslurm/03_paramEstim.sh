@@ -30,21 +30,24 @@ nPosterior=$4
 Nref=$(echo "scale=2; $N_max /10" |bc -l ) #N_max from config file - 
                                            #to generate better priors 
                                            #we divide by 10 instead of 2
-if [ "$nspecies" == 3 ] ; then 
-    fourpop=0 ; 
-elif [ "$nspecies" == 4 ] ; then 
-    fourpop=1 ; 
-else 
-    echo "error you specified a wrong number of species {3/4}" ; 
-    exit ; 
-fi 
 best=$(cat "$timeStamp"/best_model.txt)
 if [ -s "$timeStamp"/01_paramEstim/"$best"_"$subdirmodel"/posterior_"$best".pdf ]
 then
     echo "pdf already present" 
     exit 0
 else
-    if [[ "$fourpop" = 0 ]] ; 
+    if [[ "$nspecies" = 2 ]] ; 
+    then
+        Rscript "$binpath"/Rscripts/04_estimates_2pop_best.R Nref="${Nref}" \
+            nameA=${nameA} \
+            nameB=${nameB} \
+            ncores=$ncores \
+            sub_dir_model=${subdirmodel} \
+            bestModel="${best_model}"\
+            nPosterior="${nPosterior}"\
+            binpath="${binpath}" \
+            path2observation=${timeStamp}
+    elif [[ "$nspecies" = 3 ]] ; 
     then
         Rscript "$binpath"/Rscripts/04_estimates_3pop_best.R Nref="${Nref}" \
             nameA=${nameA} \
@@ -56,7 +59,8 @@ else
             nPosterior="${nPosterior}"\
             binpath="${binpath}" \
             path2observation=${timeStamp}
-    else
+   elif  [[ "$nspecies" = 4 ]] ; 
+   then 
         Rscript "$binpath"/Rscripts/04_estimates_4pop_best.R Nref="${Nref}" \
             nameA=${nameA} \
             nameB=${nameB} \

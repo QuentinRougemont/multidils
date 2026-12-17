@@ -16,16 +16,16 @@ topo3="NO"                                  # if SLURM
 list_bottleneck=("Y" "N")                   #used if NO SLURM scheduler for post-divergence reduction in Ne in descending pop
 bottleneck="YES"                            # YES or NO for post-divergence reduction in Ne in descending pop
 outgroup=NA                                 # ID of outgroup 
-lightMode=FALSE                             #
 nCPUsSims=40                                # either 20/40/80/100 the number of CPU that will be used in job_array or parallel mode 
 nCPUsABC=12                                 # either 8/10/12 higher probably not usefull
 timeStamp=01_results                        # better let it like that  
+
 #population_growth: constant #[constant or bottleneck]
 modeBarrier=beta                            # string: [beta, uniform] 
 max_N_tolerated=0.6                         # amount of missing data in seq
 Lmin=800                                    # minimal seq length
 nMin=4                                      # minimal number of indv
-mutations=mu
+mutations=mu                                #mutation rate for the species
 mu=0.00000001                               # the species estimated mutation rate
 rho_over_theta=0.5
 N_min=15000                                 # lower  bound of prior for Ne
@@ -34,18 +34,19 @@ Tsplit_min=10000                            # lower  bound of prior for T
 Tsplit_max=1200000                          # higher bound of prior for T
 M_min=0.1                                   # lower  bound of prior for the number of migrants per generation
 M_max=10                                    # higher bound of prior for the number of migrants per generation
-#migdir parameters
-m12=1 #[0 = no migration 1 = migration ]
-m21=1 #[0 = no migration 1 = migration ]
-m13=1 #[0 = no migration 1 = migration ]
-m31=1 #[0 = no migration 1 = migration ]
-m23=0 #[0 = no migration 1 = migration ]
-m32=0 #[0 = no migration 1 = migration ]
-m14=0
-m41=0
-m24=0
-m42=0
-m34=0
-m43=0
+#migdir parameters 
+m12=1 #[0 = no migration 1 = migration ]    #shared by : 2-3-4 populations models
+m21=1 #[0 = no migration 1 = migration ]    #shared by : 2-3-4 populations models
+m13=1 #[0 = no migration 1 = migration ]    #shared by : 3-4 populations models
+m31=1 #[0 = no migration 1 = migration ]    #shared by : 3-4 populations models
+m23=0 #[0 = no migration 1 = migration ]    #shared by : 3-4 populations models
+m32=0 #[0 = no migration 1 = migration ]    #shared by : 3-4 populations models
+m14=0                                       #only for : 4 populations models
+m41=0                                       #only for : 4 populations models
+m24=0                                       #only for : 4 populations models
+m42=0                                       #only for : 4 populations models
+m34=0                                       #only for : 4 populations models
+m43=0                                       #only for : 4 populations models
 RefTabSize=10000
 testGhost=NO                                #a string YES/NO
+FAI=""                                      #if a fasta index file is provided the barriers/introgression landscape can be plotted 

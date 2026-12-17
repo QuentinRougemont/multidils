@@ -39,15 +39,6 @@ modePrior=${11} 	#joint/disjoint/randombeta
 #get outgroup info
 if [ -z ${outgroup} ] ; then og=0 ; else og=1 ; fi 
 if [ ${bott} == 'bott' ] ; then bottle=Y ; else bottle=N ; fi
-#if [ -z ${nameD}  ] ; then fourpop=0 ; else fourpop=1 ; fi 
-if [ "$nspecies" == 3 ] ; then 
-    fourpop=0 ; 
-elif [ "$nspecies" == 4 ] ; then 
-    fourpop=1 ; 
-else 
-    echo "error you specified a wrong number of species {3/4}" ; 
-    exit ; 
-fi 
 #===============================================================================
 #check if sims are present before running them :
 target="$RefTabSize"
@@ -76,7 +67,24 @@ if [ "$sumstat" -ge "$target" ] ; then
         exit
 fi
 #===============================================================================
-if [[ "$fourpop" = 0 ]] ; 
+if [[ "$snpecies" = 2 ]] ; 
+then
+    seq 1 "$nCPUsSims" | parallel -j "$nCPUsSims" "$binpath"/04_submit_simulations_2popGof.py \
+        "$og" \
+        "$nReps" \
+        {} \
+        "$model" \
+        "$bottle" \
+        "$folder" \
+        "$subfolder" \
+        "$Netype" \
+        "$migtype" \
+        "$m12" "$m21"  \
+        "$posteriorFile" \
+        "$target" \
+        "$modePrior"\
+        "$binpath"
+elif [[ "$snpecies" = 2 ]] ; 
 then
     seq 1 "$nCPUsSims" | parallel -j "$nCPUsSims" "$binpath"/04_submit_simulations_3popGof.py \
         "$og" \
@@ -94,7 +102,8 @@ then
         "$target" \
         "$modePrior"\
         "$binpath"
-else 
+elif [[ "$snpecies" = 4 ]] ; 
+then
     seq 1 "$nCPUsSims" | parallel -j "$nCPUsSims" "$binpath"/04_submit_simulations_4popGof.py \
         "$og" \
         "$nReps" \
@@ -117,4 +126,3 @@ if [[  "${status}" -ne 0 ]] ; then
     printf "error python code failed\n"
     exit   1
 fi
-

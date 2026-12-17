@@ -127,4 +127,3 @@ if(model_demographic == 'migration'){
 	res = data.frame(obs_loci[, c(1, stats_obs)], allocation, post_proba)
 	write.table(res, outfile, col.names=T, row.names=F, quote=F, sep='\t', append=F)
 }
-

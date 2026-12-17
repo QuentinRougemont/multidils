@@ -50,7 +50,6 @@ SLURM=${SLURM^^}
 topo1=${topo1^^}
 topo2=${topo2^^}
 topo3=${topo3^^}
-#echo "nreps is $nReps"
 #===============================================================================
 #declare paths and slurm/noSlurm scripts:
 if [[ "${SLURM}" = "NO" ]] ; then
@@ -103,7 +102,6 @@ cp config.sh "$timeStamp"
 #===============================================================================
 #create help file here if missing parameters from config file ??
 #Help
-
 #===============================================================================
 #step 00 - vcf2fasta 
 if [[ "${SLURM}" = "YES" ]] ; then
@@ -207,7 +205,7 @@ if [[ "${SLURM}" = "YES" ]] ; then
             p12=$(sbatch "$DEPENDS""$createInput" "${submit_sim}" "${nReps}" SC topo1 N 00_modelComp topo1_constant_SC_2N_2M 2N 2M  |awk '{print $4}' )
             p13=$(sbatch "$DEPENDS""$createInput" "${submit_sim}" "${nReps}" SI topo1 N 00_modelComp topo1_constant_SI_1N_1M 1N 1M  |awk '{print $4}' )
             p14=$(sbatch "$DEPENDS""$createInput" "${submit_sim}" "${nReps}" SI topo1 N 00_modelComp topo1_constant_SI_2N_1M 2N 1M  |awk '{print $4}' )
-            jobCheck=$(sbatch "$DEPENDS""$p3":"$p4":"$p5":"$p6":"$p7":"$p8":"$p9":"$p10" "${submit_check}" |awk '{print $4}')
+            jobCheck=$(sbatch "$DEPENDS""$p3":"$p4":"$p5":"$p6":"$p7":"$p8":"$p9":"$p10":"$p11":"$p12" "${submit_check}" |awk '{print $4}')
             for i in $(seq 1 14) ; do pvar="p$i" ; printf "SLURM simulation job_iD: $pvar: ${!pvar} \n" >> slurm_JOB_ID  ; done
         else
             p1=$(sbatch "$DEPENDS""$createInput" "${submit_sim}" "${nReps}" IM topo1 N 00_modelComp topo1_constant_IM_1N_1M 1N 1M  |awk '{print $4}' )
@@ -357,32 +355,7 @@ if [[ "${SLURM}" = "YES" ]] ; then
     fi
 fi
 #===============================================================================
-## 2 - check model completion #especially for SLURM node :
-#if [[ "${SLURM}" = "YES" ]] ; then
-#    echo "using SLURM"
-#    if [ "$topo1" = "YES" ] && [ "$topo2" = "YES" ] && [ "$bottleneck" = NO ] ; then
-#        deps=$(echo \p{01..14..1} \p{29..42..1}|sed 's/ /:/g')
-#    elif [ "$topo1" = "YES" ] && [ "$topo2" = "YES" ] && [ "$bottleneck" = YES ] ; then
-#        deps=$(echo \$p{01..56..1} |sed 's/ /:/g')
-#    elif [ "$topo1" = "YES" ] && [ "$topo3" = "YES" ] && [ "$bottleneck" = NO ] ; then
-#        deps=$(echo \p{01..14..1} \p{57..70..1}|sed 's/ /:/g')
-#    elif [ "$topo1" = "YES" ] && [ "$topo3" = "YES" ] && [ "$bottleneck" = YES ] ; then
-#       deps=$(echo \p{01..28..1} \p{57..84..1}|sed 's/ /:/g')
-#    elif [ "$topo2" = "YES" ] && [ "$topo3" = "YES" ] && [ "$bottleneck" = NO ] ; then
-#       deps=$(echo \p{29..42..1} \p{57..70..1}|sed 's/ /:/g')
-#    elif [ "$topo2" = "YES" ] && [ "$topo3" = "YES" ] && [ "$bottleneck" = YES ] ; then
-#      deps=$(echo \p{29..85..1} |sed 's/ /:/g')
-#    elif [ "$topo1" = "YES" ] && [ "$topo2" = "$YES"  ] && [ "$topo3" = "YES" ] && [ "$bottleneck" = NO ] ; then
-#     deps=$(echo \p{01..14..1} \p{29..42..1} \p{57..70..1} |sed 's/ /:/g')
-#    elif [ "$topo1" = "YES" ] && [ "$topo2" = "$YES" ] && [ "$topo3" = "YES" ] && [ "$bottleneck" = YES ] ; then
-#      deps=$(echo \p{01..85..1} |sed 's/ /:/g')
-#    fi
-#    jobCheck=$(sbatch "$DEPENDS""$deps" "$submit_check" |awk '{print $4}')
-#else
-#    echo "no SLURM scheduler"
-#fi
-#===============================================================================
-# 3 - MODEL COMPARISON
+# 2 - MODEL COMPARISON
 if [[ "${SLURM}" = "YES" ]] ; then
      comp0=$(sbatch "$DEPENDS""$jobCheck" "$submit_modelCompR" "$ncores" "$ntrees"  | awk '{print $4}')
      printf "slurm model comparison job ID : $comp0\n" >> slurm_JOB_ID
@@ -396,9 +369,8 @@ else
 fi
 #===============================================================================
 # 3 - PARAMETER ESTIMATION
-#get central values:
 if [[ "${SLURM}" = "NO" ]] ; then
-    #get param:
+    #get info on the best model:
     best="$timeStamp"/best_model.txt
     best_model=$(cat "$timeStamp"/best_model.txt)
     bestTopo=$( awk -F"_" '{print $1}' <(echo "$best_model" ) )
@@ -585,10 +557,8 @@ if [[ "${SLURM}" = "NO" ]] ; then
     #===============================================================================
     # 6 correlation between parameters
     #very quick and small
-    #do the bash code for that
     grep -A80 'iter05' "$timeStamp"/report_*.txt |sed 1d > $timeStamp/param.txt
     "$submit_corrparam"  
-
     #final plots:
     if [ -z "$FAI" ] ; then 
        "$submit_landscape" "$FAI" 

@@ -5,7 +5,6 @@ source config.sh
 #===============================================================================
 #set -o nounset                              # Treat unset variables as an error
 #===============================================================================
-if [ -z ${pop4}     ] ; then fourpop=0 ; else fourpop=1 ; fi
 #run Rscript
 timeStamp="$1"
 ncores=$2
@@ -16,7 +15,7 @@ then
     echo "locus specific model comparison exists"
     exit
 fi
-Rscript "$binpath"/Rscripts/07_model_comp_3pop_locus.R \
+Rscript "$binpath"/Rscripts/07_model_comp_pop_locus.R \
     timeStamp="$timeStamp" \
     ntree="$ntree" \
     ncores="$ncores"

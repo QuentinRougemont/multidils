@@ -5,7 +5,7 @@
 # 
 #         USAGE: ./00_submit_fasta2bp.sh 
 # 
-#   DESCRIPTION: 
+#   DESCRIPTION: converts fasta to bpfile 
 # 
 #       OPTIONS: ---
 #  REQUIREMENTS: ---

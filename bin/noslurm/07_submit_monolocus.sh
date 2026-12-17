@@ -51,11 +51,28 @@ if [ "$sumstat" -ge "$target" ] ; then
         echo "sumstat for $subfolder ok"
         exit
 fi
-
-seq 1 "$nCPUsSims" | parallel -j "$nCPUsSims" "$binpath"/05_submit_simulations_3popGof_monolocus.py \
+if [[ "$snpecies" = 2 ]] ; 
+then
+    seq 1 "$nCPUsSims" | parallel -j "$nCPUsSims" "$binpath"/05_submit_simulations_2popGof_monolocus.py \
         "$og" \
         "$nReps" \
-	{} \
+	    {} \
+        "$model" \
+        "$bottle" \
+        "$folder" \
+        "$subfolder" \
+        "$Netype" \
+        "$migtype" \
+        "$m12" "$m21" \
+	    "$posteriorFile" \
+	    "$mode"\
+        "$binpath"       
+elif [[ "$snpecies" = 3 ]] ; 
+then
+    seq 1 "$nCPUsSims" | parallel -j "$nCPUsSims" "$binpath"/05_submit_simulations_3popGof_monolocus.py \
+        "$og" \
+        "$nReps" \
+	    {} \
         "$model" \
         "$topo"  \
         "$bottle" \
@@ -64,10 +81,27 @@ seq 1 "$nCPUsSims" | parallel -j "$nCPUsSims" "$binpath"/05_submit_simulations_3
         "$Netype" \
         "$migtype" \
         "$m12" "$m21" "$m13" "$m31" "$m23" "$m32" \
-	"$posteriorFile" \
-	"$mode"\
+	    "$posteriorFile" \
+	    "$mode"\
         "$binpath"       
-
+elif [[ "$snpecies" = 4 ]] ; 
+then
+    seq 1 "$nCPUsSims" | parallel -j "$nCPUsSims" "$binpath"/05_submit_simulations_4popGof_monolocus.py \
+        "$og" \
+        "$nReps" \
+	    {} \
+        "$model" \
+        "$topo"  \
+        "$bottle" \
+        "$folder" \
+        "$subfolder" \
+        "$Netype" \
+        "$migtype" \
+        "$m12" "$m21" "$m13" "$m31" "$m23" "$m32" "$m14" "$m41" "$m24" "$m42" "$m34" "$m43" \
+	    "$posteriorFile" \
+	    "$mode"\
+        "$binpath"       
+fi
 status=$?
 if [[  "${status}" -ne 0 ]] ; then
     printf "error python code failed\n"
