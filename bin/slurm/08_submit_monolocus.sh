@@ -12,7 +12,6 @@ cd "$SLURM_SUBMIT_DIR"
 #===============================================================================
 source config.sh
 #===============================================================================
-conda activate multidils
 
 #get external parameters:
 nReps=$1    #argument from runall

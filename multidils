@@ -1,7 +1,7 @@
 #!/bin/bash - 
 #===============================================================================
-#          FILE: multidilsh.sh
-#         USAGE: ./multidilsh.sh 
+#          FILE: multidilsh
+#         USAGE: ./multidilsh 
 #   DESCRIPTION: Launch all jobs with dependencies - work on SLURM or without 
 #   HINT: Give meaningful job names in submission scripts to distinguish them
 #       OPTIONS: all option must be set in config.sh
@@ -65,7 +65,7 @@ if [[ "${SLURM}" = "NO" ]] ; then
     submit_monolocus="$NOSLURMPATH/07_submit_monolocus.sh"      #monolocus
     submit_monolocusR="$NOSLURMPATH/08_submit_monolocusComp.sh" #Rscript modelComp monolocus
     submit_corrparam="$NOSLURMPATH/10_correlation_param.sh"     #correlation bw RF and nnet
-    submit_landscape="$NOSLURMPATH/11_landscape.sh"             #plotting the landscape of introgression/barriers and test correlation with chromosomes size
+    submit_landscape="$NOSLURMPATH/11_plot_landscape.sh"             #plotting the landscape of introgression/barriers and test correlation with chromosomes size
 else #assumes SLURM cluster:
     DEPENDS="--dependency=afterok:"
     SLURMPATH=$binpath/slurm/
@@ -82,7 +82,7 @@ else #assumes SLURM cluster:
     submit_monolocus="$SLURMPATH"/"08_submit_monolocus.sh"      #monolocus
     submit_monolocusR="$SLURMPATH"/"09_submit_monolocusComp.sh" #Rscript modelComp monolocus
     submit_corrparam="$SLURMPATH"/"10_correlation_param.sh"     #correlation bw RF and nnet
-    submit_landscape="$SLURMPATH"/"11_landscape.sh"             #plotting the landscape of introgression/barriers and test correlation with chromosomes size
+    submit_landscape="$SLURMPATH"/"11_plot_landscape.sh"             #plotting the landscape of introgression/barriers and test correlation with chromosomes size
 
     sed -i "s/ARRAYSIZE/$nCPUsSims/" "$submit_sim"
     sed -i "s/ARRAYSIZE/$nCPUsSims/" "$submit_sim_optim"

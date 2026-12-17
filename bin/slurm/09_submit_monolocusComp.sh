@@ -8,8 +8,6 @@
 #SBATCH --cpus-per-task=12
 # Move to directory where job was submitted
 cd "$SLURM_SUBMIT_DIR"
-#source /local/env/envconda3.sh
-#conda activate multidils
 #===============================================================================
 source config.sh
 #===============================================================================
