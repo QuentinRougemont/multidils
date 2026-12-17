@@ -17,7 +17,7 @@
 #       CREATED: 08/09/2026 08:14:19
 #      REVISION:  ---
 #===============================================================================
-set -o nounset                              # Treat unset variables as an error
+#set -o nounset                              # Treat unset variables as an error
 #===============================================================================
 eval "$(conda shell.bash hook)"
 conda activate multidils

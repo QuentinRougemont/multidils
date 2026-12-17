@@ -20,7 +20,7 @@
 #set -o nounset                              # Treat unset variables as an error
 #===============================================================================
 eval "$(conda shell.bash hook)"
-conda activate my_cool_pypy
+conda activate multidils
 #===============================================================================
 #get parameter from files and args
 source config.sh
