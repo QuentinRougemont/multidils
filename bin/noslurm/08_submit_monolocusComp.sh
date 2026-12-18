@@ -1,6 +1,4 @@
 #!/bin/bash - 
-conda activate multidils
-
 source config.sh
 #===============================================================================
 #set -o nounset                              # Treat unset variables as an error

@@ -17,24 +17,21 @@ ntrees=$2
 Nref=$(echo "scale=2; $N_max /10" |bc -l ) #N_max from config file - 
                                            #to generate better priors 
                                            #we divide by 10 instead of 2
-if [ "$nspecies" == 3 ] ; 
-then 
-    fourpop=0 ; 
-elif [ "$nspecies" == 4 ] ;
-then 
-    fourpop=1 ; 
-else 
-    echo "error you specified a wrong number of species {3/4}" ; 
-    exit ; 
-fi 
-
 if [ -s "array*tmp" ] ; then rm array*tmp ; fi
 
 if [ -s "$timeStamp"/"best_model.txt" ]; then
     echo -e "\nmodel choice already done\n" ;
     exit 0
 fi
-if [[ "$fourpop" = 0 ]] ; 
+if [[ "$nspecies" = 2 ]] ; 
+then
+    Rscript "$binpath"/Rscripts/03_model_comp_2pop_allModels.R \
+        nameA=${nameA} \
+        nameB=${nameB} \
+        nameC=${nameC} \
+        ncores=$ncores \
+        ntree=$ntrees 
+elif [[ "$nspecies" = 3 ]] ; 
 then
     Rscript "$binpath"/Rscripts/03_model_comp_3pop_allModels.R \
         nameA=${nameA} \
@@ -42,7 +39,8 @@ then
         nameC=${nameC} \
         ncores=$ncores \
         ntree=$ntrees 
-else 
+elif [[ "$nspecies" = 4 ]] ;
+then 
     Rscript "$binpath"/Rscripts/03_model_comp_4pop_allModels.R \
         nameA=${nameA} \
         nameB=${nameB} \

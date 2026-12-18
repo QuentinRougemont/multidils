@@ -1,6 +1,4 @@
 #!/bin/bash
-#source /local/env/envconda3.sh
-#conda activate multidils
 source config.sh
 
 nReps=$1

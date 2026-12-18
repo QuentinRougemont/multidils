@@ -19,9 +19,6 @@
 #===============================================================================
 #set -o nounset                              # Treat unset variables as an error
 #===============================================================================
-eval "$(conda shell.bash hook)"
-conda activate multidils
-
 source config.sh
 #===============================================================================
 set -o nounset                              # Treat unset variables as an error

@@ -18,9 +18,6 @@
 #===============================================================================
 #set -o nounset                              # Treat unset variables as an error
 #===============================================================================
-eval "$(conda shell.bash hook)"
-conda activate multidils
-#===============================================================================
 #get parameter from files and args
 source config.sh
 ncores=$1
