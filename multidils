@@ -50,6 +50,9 @@ SLURM=${SLURM^^}
 topo1=${topo1^^}
 topo2=${topo2^^}
 topo3=${topo3^^}
+
+
+
 #===============================================================================
 #declare paths and slurm/noSlurm scripts:
 if [[ "${SLURM}" = "NO" ]] ; then
@@ -89,6 +92,10 @@ else #assumes SLURM cluster:
 fi
 if [ ! -d "$timeStamp" ] ; then
     mkdir "$timeStamp"
+fi
+if [ "$nspecies" == 2 ] ; then  
+    sed 's/=/: /' config.sh |sed 's/ #.*$//' > config2pop.yaml 
+    cp config2pop.yaml "$timeStamp" ; 
 fi
 if [ "$nspecies" == 3 ] ; then  
     sed 's/=/: /' config.sh |sed 's/ #.*$//' > config3pop.yaml 
@@ -147,8 +154,50 @@ fi
 if [[ "${SLURM}" = "NO" ]] ; then
     target=$(( $(("$nReps" + 1 )) * "$nCPUsSims" ))
     #run the short way:
-    for model in IM AM SC ; do
-        for topo in "${list_topo[@]}" ; do
+    if [ "${nspecies}" = 3 ] || [ ${nspecies} = 4 ] ; 
+    then
+        for model in IM AM SC ; do
+            for topo in "${list_topo[@]}" ; do
+                for bottleneck in "${list_bottleneck[@]}" ; do
+                    for migType in 1M 2M ; do
+                        for NeType in 1N 2N ; do 
+                        if [ "$bottleneck" == "Y" ] ; then b="bott" ; else b="constant" ; fi
+                            echo -e " "${submit_sim}" "${nReps}" "$model" "$topo" \
+                                "$bottleneck" 00_modelComp "$topo"_"$b"_"$model"_"$NeType"_"$migType" \
+                                "$NeType" "$migType" " > run.tmp ;
+                            bash run.tmp ; 
+        	                if [[  "${PIPESTATUS[0]}" -ne 0 ]] ; then 
+                                printf "error "$topo"_"$b"_"$model"_"$NeType"_"$migType" failed\n
+                                check your setting/data/cluster\n"
+                                rm run.tmp
+                                exit   1
+        	                fi 
+                            rm run.tmp
+                       done
+                   done
+                done
+            done
+        done
+        for model in SI ; do
+            for topo in "${list_topo[@]}" ; do
+                for bottleneck in "${list_bottleneck[@]}" ; do
+                    for migType in 1M ; do
+                        for NeType in 1N 2N ; do 
+                        if [ "$bottleneck" == "Y" ] ; then b="bott" ; else b="constant" ; fi
+                            echo -e " "${submit_sim}" "${nReps}" "$model" "$topo" \
+                                "$bottleneck" 00_modelComp \
+                                "$topo"_"$b"_"$model"_"$NeType"_"$migType" \
+                                "$NeType" "$migType" " > run.tmp ;
+                            bash run.tmp ; 
+                            rm run.tmp
+                       done
+                   done
+                done
+            done
+        done
+    elif [ "${nspecies}" = 2 ] 
+    then
+        for model in IM AM SC ; do
             for bottleneck in "${list_bottleneck[@]}" ; do
                 for migType in 1M 2M ; do
                     for NeType in 1N 2N ; do 
@@ -167,10 +216,8 @@ if [[ "${SLURM}" = "NO" ]] ; then
                    done
                done
             done
-        done
-    done
-    for model in SI ; do
-        for topo in "${list_topo[@]}" ; do
+            done
+        for model in SI ; do
             for bottleneck in "${list_bottleneck[@]}" ; do
                 for migType in 1M ; do
                     for NeType in 1N 2N ; do 
@@ -185,7 +232,7 @@ if [[ "${SLURM}" = "NO" ]] ; then
                done
             done
         done
-    done
+    fi
 fi
 if [[ "${SLURM}" = "YES" ]] ; then
 #step 1 - run simuls
