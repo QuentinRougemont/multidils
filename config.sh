@@ -22,8 +22,8 @@ timeStamp=01_results                        # better let it like that
 
 #population_growth: constant #[constant or bottleneck]
 modeBarrier=beta                            # string: [beta, uniform] 
-max_N_tolerated=0.6                         # amount of missing data in seq
-Lmin=800                                    # minimal seq length
+max_N_tolerated=0.25                         # amount of missing data in seq
+Lmin=400                                    # minimal seq length
 nMin=4                                      # minimal number of indv
 mutations=mu                                #mutation rate for the species
 mu=0.00000001                               # the species estimated mutation rate
