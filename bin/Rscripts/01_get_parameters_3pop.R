@@ -246,62 +246,7 @@ abc_nnet_multivar <- function(target,
 		    }
 		}
 		    return(l1)
-	#	    write.table(l1$x, col.names=F, row.names=F, file=paste(output,L,sep=""))
-		}
-}
-
-# function to plot the prior and posterior
-babar<-function(a,b,space=2,
-                breaks="auto",
-                AL=0.5,
-                nameA="A",nameB="B",
-                xl="",yl="",
-                mn="",
-                legx="topright", 
-                legende=TRUE){ 
-       aprime=a;
-       bprime=b;
-       if(length(a)>length(b)){ bprime=b; aprime=sample(a,length(b),replace=F) }
-       if(length(a)<length(b)){ aprime=a; bprime=sample(b,length(a),replace=F) }
-
-       if(breaks=="auto"){
-            bks=hist(c(aprime,bprime),plot=F)$breaks
-            bklong=space*length(bks)
-            bks=hist(c(aprime,bprime),plot=F,breaks=bklong)$breaks
-       }
-       else{
-            bks=breaks
-       }
-
-       h1=hist(a,breaks=bks,plot=F)
-       h2=hist(b,breaks=bks,plot=F)
-       w1=sum(h1$density)
-       w2=sum(h2$density)
-       d1=max(h1$density)/w1
-       d2=max(h2$density)/w2
-       d=max(d1,d2)
-       par(lwd=1)
-       x=barplot(h1$density/w1,col="white",
-                 border=par("fg"),
-                 ylim=c(0,d),
-                 width=.8,space=.2,
-                 ylab=yl,
-                 xlab=xl,
-                 main=mn, 
-                 cex.lab=1.2) 
-       y=c(x,x[length(x)]+.96)-.5
-       axis(side=1,at=y,labels=h1$breaks)
-       par(lwd=2,lty=1)
-       barplot(h2$density/w2,
-               col=rgb(red=.25,blue=.25,green=.25,alpha=AL),
-               border=NA,
-               ylim=c(0,d/w2),
-               width=.8,space=.2,add=T) 
-       if(legende==TRUE){
-           legend(legx,legend=c(nameA,nameB),
-                  fill=c("white",rgb(red=.25,blue=.25,green=.25,alpha=.5)),
-                  cex=1.5,bty="n")
-       }
+    }
 }
 
 get_posterior<-function(nameA='spA', nameB='spB', nameC='spC', 
@@ -388,14 +333,14 @@ get_posterior<-function(nameA='spA', nameB='spB', nameC='spC',
     # RANDOM FOREST	
     library(abcrf)
     sim_training = 1:10000 # in case of debug
-    print("dimension of priorfile:")
-    print(dim(priors))
-    print("dimension of simulation")
-    print(dim(sims))
-    print(paste0("model is::::",  model ))
-    print("dimension of obs data")
-    print(dim(obs))
-    print(summary(priors))
+#    print("dimension of priorfile:")
+#    print(dim(priors))
+#    print("dimension of simulation")
+#    print(dim(sims))
+#    print(paste0("model is::::",  model ))
+#    print("dimension of obs data")
+#    print(dim(obs))
+#    print(summary(priors))
 
     params_model_rf = as.matrix(priors[sim_training,]) # in case of debug
     stats_model_rf = sims[sim_training, ] # in case of debug
@@ -490,9 +435,15 @@ get_posterior<-function(nameA='spA', nameB='spB', nameC='spC',
             param_name = colnames(priors)[i]
             
             scale = 1
-            if(param_name == 'N1' || param_name == 'N2' || param_name == 'N3'|| 
-            param_name == 'Na'|| 
-            param_name == 'Na_12'|| param_name == 'Na_13'|| param_name == 'Na_23'){
+            if(param_name == 'N1'        || 
+                param_name == 'N2'      || 
+                param_name == 'N3'      || 
+                param_name == 'Na'      || 
+                param_name == 'Na_12'   || 
+                param_name == 'Na_13'   || 
+                param_name == 'Na_23'   ||
+                param_name == 'N1_bott'|| 
+                param_name == 'N2_bott'   ){
                 scale = Nref
             }else if(param_name == 'Tsplit' || param_name == 'Tsplit_12' ||
                     param_name == 'Tsplit_23' || param_name == 'Tsplit_13' || 
@@ -536,8 +487,5 @@ get_posterior<-function(nameA='spA', nameB='spB', nameC='spC',
             width=22, 
             height=10)
     }
-    
-    # retur inferences	
     return(res_tot)
 }
-

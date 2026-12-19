@@ -1,392 +1,720 @@
 #!/usr/bin/env Rscript
-
-TO RECODE 
-
 #################################################################################################################################
 #################################################################################################################################
 #####                                                                                                                       #####
 #####    This file is part of Demographic Inferences with Linked Selection : DILS.                                          #####
-#####                                                                                                                       #####   
+#####                                                                                                                       #####
 #####    DILS is free software: you can redistribute it and/or modify                                                       #####
 #####    it under the terms of the GNU General Public License as published by                                               #####
 #####    the Free Software Foundation, either version 3 of the License, or                                                  #####
 #####    (at your option) any later version.                                                                                #####
-#####                                                                                                                       #####    
+#####                                                                                                                       #####
 #####    DILS is distributed in the hope that it will be useful,                                                            #####
 #####    but WITHOUT ANY WARRANTY; without even the implied warranty of                                                     #####
 #####    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the                                                      #####
 #####    GNU General Public License for more details.                                                                       #####
-#####                                                                                                                       #####    
+#####                                                                                                                       #####
 #####    You should have received a copy of the GNU General Public License                                                  #####
 #####    along with DILS.  If not, see <https://www.gnu.org/licenses/>.                                                     #####
-#####                                                                                                                       #####    
+#####                                                                                                                       #####
 #####    Please send bugreports with examples or suggestions to                                                             #####
 #####    camille.roux@univ-lille.fr                                                                                         #####
-#####                                                                                                                       #####    
+#####                                                                                                                       #####
 #####    Or write a post on https://groups.google.com/forum/#!forum/dils---demographic-inferences-with-linked-selection     #####
 #####                                                                                                                       #####
 #################################################################################################################################
 #################################################################################################################################
+libs <- c('dplyr','ggplot2','data.table', 'abcrf','viridis','tidyverse','hrbrthemes' )
+install.packages(setdiff(libs, rownames(installed.packages())), repos="https://cloud.r-project.org" )
+invisible(lapply(libs, suppressWarnings(suppressMessages(library)), character.only = TRUE))
 
-library('abcrf')
-source(file.path(dirname(sub('^--file=', '', grep('^--file=', commandArgs(), value=TRUE))),
-                 'model_comparison_lda.R'), local=TRUE)
-library('viridis')
-
-parse_useSFS <- function(x) {
-	x <- trimws(as.character(x))
-	if(x %in% c("0", "1")) {
-		return(as.integer(x))
-	}
-	xl <- tolower(x)
-	if(xl %in% c("false", "f")) {
-		return(0L)
-	}
-	if(xl %in% c("true", "t")) {
-		return(1L)
-	}
-	stop(paste("Invalid useSFS value:", x))
-}
-
-# model_comp_2pop.R nameA=txn nameB=ama nSubdir=20  ntree=1000 
+# ex: model_comp_2pop.R nameA=pif nameB=paf ncores=10  ntree=2000 #timeStamp=01_results
 for(i in commandArgs()){
-	tmp = strsplit(i, '=')
-	if(tmp[[1]][1] == 'nameA'){ nameA = tmp[[1]][2] }
-	if(tmp[[1]][1] == 'nameB'){ nameB = tmp[[1]][2] }
-	if(tmp[[1]][1] == 'timeStamp'){ timeStamp = tmp[[1]][2] }
-	if(tmp[[1]][1] == 'nMin'){ nMin = as.integer(tmp[[1]][2]) }
-	if(tmp[[1]][1] == 'sub_dir_sim'){ sub_dir_sim = tmp[[1]][2] }
-	if(tmp[[1]][1] == 'nSubdir'){ nSubdir = as.integer(tmp[[1]][2]) } # number of subdirectories where simulations were ran
-	if(tmp[[1]][1] == 'ncores'){ ncores = as.integer(tmp[[1]][2]) } # number of cores for the random forest
-	if(tmp[[1]][1] == 'ntree'){ ntree = as.integer(tmp[[1]][2]) }
-	if(tmp[[1]][1] == 'population_growth'){ population_growth = tmp[[1]][2] } # constant; variable
-	if(tmp[[1]][1] == 'modeBarrier'){ modeBarrier = tmp[[1]][2] } # beta; bimodal
-	if(tmp[[1]][1] == 'binpath'){ binpath = tmp[[1]][2] } # path to the bin directory
-	if(tmp[[1]][1] == 'posterior2use'){ posterior2use = tmp[[1]][2] } # path to the posterior file used for the locus specific model comp
-	if(tmp[[1]][1] == 'useSFS'){ useSFS = parse_useSFS(tmp[[1]][2]) } # 0: no SFS used. 1: SFS used
+    tmp = strsplit(i, '=')
+    if(tmp[[1]][1] == 'nameA'){ nameA = tmp[[1]][2] }
+    if(tmp[[1]][1] == 'nameB'){ nameB = tmp[[1]][2] }
+    if(tmp[[1]][1] == 'ncores'){ ncores = as.integer(tmp[[1]][2]) } #nb cores for RF
+    if(tmp[[1]][1] == 'ntree'){ ntree = as.integer(tmp[[1]][2]) }
 }
+nSims=1e4
+timeStamp="01_results/00_modelComp/"
 
-outfile = paste(timeStamp, '/', sub_dir_sim, '/report_', nameA, '_', nameB, '.txt', sep='')
-outfile_best = paste(timeStamp, '/', sub_dir_sim, '/best_model.txt', sep='')
-
-# colors
-coul = c('#ffffcc', '#c7e9b4', '#7fcdbb', '#41b6c4', '#1d91c0', '#225ea8', '#0c2c84')
-coul = colorRampPalette(coul)
+#===============================================================================
+options(error = function() {
+  sink(stderr())
+  on.exit(sink(NULL))
+  traceback(3, max.lines = 1L)
+  if (!interactive()) {
+    q(status = 1)
+  }
+})
+#===============================================================================
+outfile = paste('01_results/report_', nameA, '_', nameB,'.txt', sep='')
+outfile_best = paste('01_results/best_model.txt', sep='')
 
 # observed data
-ss = c(1:11, 14:31, 40, 41)
-obs_ss = read.table(paste(timeStamp, '/ABCstat_global.txt', sep=''), h=T)[, ss] # global statistics over all loci (avg and std)
-obs_sfs = read.table(paste(timeStamp, '/ABCjsfs.txt', sep=''), h=T)
+# global statistics over all loci (avg and std)
+ss_obs    <- read.table(paste('01_results/ABCstat_global.txt', sep=''), h=T)
+listfiles <- list.files(path=timeStamp, pattern="priorfile.txt1.gz", recursive=T, full.names=T)
+listsimul <- list.files(path=timeStamp, pattern="ABCstat.txt.gz", recursive=T, full.names=T)
 
-ss_obs = if(useSFS==1) cbind(obs_ss, obs_sfs) else obs_ss
+sims <- do.call(rbind,lapply(listsimul, function(x)
+                cbind(read.table(x,h=T), modelname=strsplit(x,'/')[[1]][4])))
+#make sur to keep same number of row by model:
+sims <- sims |>
+    group_by(modelname) |>
+    slice_max(modelname, n = nSims, with_ties=FALSE)
+print(table(sims$modelname))
 
-sfs=matrix(as.numeric(obs_sfs), byrow=T, ncol=nMin+1)
-colnames(sfs) = paste('f', nameB, 0:nMin, sep='_')
-rownames(sfs) = paste('f', nameA, 0:nMin, sep='_')
-write.table(sfs, paste(timeStamp, '/sfs_table.txt', sep=''), col.names=T, row.names=T, sep='\t', quote=F)
+#===============================================================================
+# remove uninformative summary statistics (ss): those with no variation
+#ss2remove  <-sapply(sims[,-c(1,76)],sd) <0.0001  #this will have to be attapt to the 4-pops sumstat -
+s1 <- sims |> select(-modelname)
+ss2remove <-sapply(s1,sd) <0.0001  #this will have to be attapt to the 4-pops sumstat -
+# a better solution is to grepl the std/avg into a matrice
+# separate it from the model name to have it fixed.
 
-sfs[1,2]=0; sfs[2,1]=0 # remove the singletons, ONLY FOR THE REPRESENTATION
-pdf(paste(timeStamp, '/sfs_plot.pdf', sep=''), bg="white")
-image(log10(sfs), col=rev(viridis(100)), xlab = paste('frequency in ', nameA, sep=''), ylab = paste('frequency in ', nameB, sep=''), cex=1.5, cex.axis=1.5, cex.lab=1.5)
+ss2removeID <- rownames(filter(data.frame(ss2remove) , ss2remove == "TRUE"))
+sims <- sims |>
+    select(-all_of(ss2removeID)) |>
+    separate(modelname, c("bottleneck","model", "NeType","MigType"), "_")
+#sims <- sims[,sapply(sims[-c(1,76)],sd) >0.0001 , drop =TRUE]
+
+summary_modelComp = NULL #
+summary_bestModel = NULL #
+summary_proba = NULL     
+#===============================================================================
+# model comparison #0 --> two models: constant size versus bottleneck
+modIndexes <- as.factor(sims$bottleneck)
+sumstat <- sims |>
+    select(-dataset, -bottleneck,-model, -NeType, -MigType)
+
+data <- data.frame(modIndexes, sumstat)
+
+#keep same stats in obs:
+ss_obsComp <- data.frame(ss_obs[,(colnames(ss_obs) %in% colnames(sumstat)), drop =TRUE])
+
+#same idea but with topologies before migration first
+mod = abcrf(modIndexes~.,
+                 data = data,
+                 ntree = ntree, paral = T, ncores = ncores)
+
+#plot:
+pdf(file=paste0(timeStamp,"VarImp.comp0_bott_nobott.pdf"))
+variableImpPlot(mod)
 dev.off()
+pdf(file=paste0(timeStamp,"error.Comp0.pdf"))
+e0 <- err.abcrf(mod, data)
+dev.off()
+e0 <- as.data.frame(e0)
+e0$model <- "comp0: Bott - No Bott"
 
 
-# simulated data
-models = c('SC_1M_1N', 'SC_1M_2N', 'SC_2M_1N', 'SC_2M_2N', 'AM_1M_1N', 'AM_1M_2N', 'AM_2M_1N', 'AM_2M_2N', 'IM_1M_1N', 'IM_1M_2N', 'IM_2M_1N', 'IM_2M_2N', 'SI_1N', 'SI_2N')
-migration = c('migration', 'migration', 'migration', 'migration', 'isolation', 'isolation', 'isolation', 'isolation', 'migration', 'migration', 'migration', 'migration', 'isolation', 'isolation')
-homoM = c('1M', '1M', '2M', '2M', 'null', 'null', 'null', 'null', '1M', '1M', '2M', '2M', 'null', 'null')
-homoN = c('1N', '2N', '1N', '2N', '1N', '2N', '1N', '2N', '1N', '2N', '1N', '2N', '1N', '2N')
-ss_sim = list()
-params_sim = list()
-all_models_sim = NULL
+predicted_model = predict(mod,
+                         data.frame(ss_obsComp),
+                         training=data,
+                         ntree = ntree, paral = T, ncores = ncores)
 
-for(m in models){
-	ss_sim_tmp = NULL
-	params_sim_tmp = NULL
-	for(rep in seq(0, nSubdir-1, 1)){
-		# check if the simulation went well
-		if(file.exists(paste(timeStamp, '/', sub_dir_sim, '/', m, '_', rep, '/priorfile.txt', sep='')) == TRUE){
-			# statistics
-			tmp_ss = read.table(paste(timeStamp, '/', sub_dir_sim, '/', m, '_', rep, '/ABCstat.txt', sep=''), h=T)[, ss]
-			
-			tmp = tmp_ss
-			if(useSFS==1){
-				tmp_sfs = read.table(paste(timeStamp, '/', sub_dir_sim, '/', m, '_', rep, '/ABCjsfs.txt', sep=''), h=T)
-				tmp = cbind(tmp_ss, tmp_sfs)
-			}
-			
-			ss_sim_tmp = rbind(ss_sim_tmp, tmp)
-			
-			# params
-			tmp_params = read.table(paste(timeStamp, '/', sub_dir_sim, '/', m, '_', rep, '/priorfile.txt', sep=''), h=T)
-			params_sim_tmp = rbind(params_sim_tmp, tmp_params)
-		}
-	}
-	# statistics
-	ss_sim[[m]] = ss_sim_tmp 
-	all_models_sim = rbind(all_models_sim, ss_sim_tmp)
-	
-	# params
-	params_sim[[m]] = params_sim_tmp
+write.table('\n=================================================\n
+   MODEL COMPARISON #0: bottleneck versus constant size\n', outfile, append=F,
+   col.names=F,row.names=F,quote=F)
+write.table('#confusion matrix:', outfile, append=T)
+write.table(mod$model.rf$confusion.matrix,outfile, append=T,sep='\t', quote=F)
+write.table(paste('\n#best model: ',
+    predicted_model$allocation,
+    sep=''),
+    outfile,
+    col.names=F,
+    row.names=F,
+    append=T)
+write(paste('#proba best model: ',
+    predicted_model$post.prob,
+    sep=''),
+    outfile,
+    append=T)
+write.table('\n#votes:',
+    outfile,
+    col.names=F,
+    row.names=F,
+    append=T)
+write.table(t(as.matrix(predicted_model$vote,
+    ncol=1)),
+    outfile,
+    append=T,
+    col.names=F,
+    row.names=T,
+    sep='\t',
+    quote=F)
+
+summary_modelComp = c(summary_modelComp, 'bottleneck versus constant')
+summary_bestModel = c(summary_bestModel, as.character(predicted_model$allocation))
+summary_proba = c(summary_proba, predicted_model$post.prob)
+best_size = as.character(predicted_model$allocation)
+#===============================================================================
+# model comparison #1 --> migrations versus isolation
+if(predicted_model$allocation=='bott'){
+  sims <- sims %>%
+        filter(str_detect(bottleneck, "^bott"))
+} else{
+    sims <- sims %>%
+        filter(str_detect(bottleneck, "^constant"))
 }
+# -- create vector index "iso" vs "mig"
+sims$migration <- if_else(sims$model == "IM", "migration",
+                  if_else(sims$model == "SC", "migration", "isolation"))
 
+modIndexes <- select(sims, migration)
+modIndexes <- as.vector(modIndexes$migration)
+modIndexes <- as.factor(modIndexes)
 
-summary_modelComp = NULL # ex: c('migration_vs_isolation', 'IM_vs_AM', 'Mhomo_vs_Mhetero', 'Nhomo_vs_Nhetero')
-summary_bestModel = NULL # ex: c('migration', 'IM', 'Mhetero', 'Nhetero')
-summary_proba = NULL # ex: c(0.9, 0.6, 0.8, 0.7)
+sumstats <- sims |>
+    select(-dataset, -migration -bottleneck,-model, -NeType, -MigType)
 
-# model comparison #1 --> two models: isolation versus migration
-modIndexes = NULL
-for(i in 1:length(models)){
-	modIndexes = c(modIndexes, rep(migration[i], nrow(ss_sim[[models[i]]])))
-}
+ss2remove <-sapply(sumstats,sd) <0.0001  
+ss2removeID <- rownames(filter(data.frame(ss2remove) , ss2remove == "TRUE"))
+sumstat <- sumstats |>
+    select(-all_of(ss2removeID)) 
 
-modIndexes = as.factor(modIndexes)
+data <- data.frame(modIndexes, sumstat)
 
-comparison = prepare_model_comparison(data.frame(modIndexes, all_models_sim[, -1, drop=FALSE]), ss_obs[, -1, drop=FALSE])
-print(colnames(comparison$obs))
-mod_iso_mig = abcrf(modIndexes~., data = comparison$training, lda=FALSE, ntree = ntree, paral = T, ncores = ncores)
-predicted_model_iso_mig = predict(mod_iso_mig, comparison$obs, training=comparison$training, ntree = ntree, paral = T, ncores = ncores)
+#keep same stats in obs:
+ss_obsComp <- data.frame(ss_obs[,(colnames(ss_obs) %in% colnames(sumstat)), drop =TRUE])
 
-write('\n#####\n\nMODEL COMPARISON #1: migration versus isolation', outfile, append=F)
+mod_iso_mig = abcrf(modIndexes~.,
+                    data = data,
+                    ntree = ntree, paral = T, ncores = ncores)
+pdf(file=paste0(timeStamp,"VarImp.comp1_iso_mig.pdf"))
+variableImpPlot(mod_iso_mig)
+dev.off()
+pdf(file=paste0(timeStamp,"error.Comp2_iso_mig.pdf"))
+e2 <- err.abcrf(mod_iso_mig, data)
+dev.off()
+e2 <- as.data.frame(e2)
+e2$model <- "comp1: Iso vs Mig"
+
+predicted_model_iso_mig = predict(mod_iso_mig,
+                                  data.frame(ss_obsComp),
+                                  training=data,
+                                  ntree = ntree,
+                                  paral = T, ncores = ncores)
+
+write.table('\n=================================================\n
+      MODEL COMPARISON #1: migration versus isolation', outfile, append=T,
+      col.names=F,row.names=F,quote=F)
 write('#confusion matrix:', outfile, append=T)
-write.table(mod_iso_mig$model.rf$confusion.matrix, outfile, append=T, col.names=T, row.names=T, sep='\t', quote=F)
-write(paste('\n#best model: ', predicted_model_iso_mig$allocation, sep=''), outfile, append=T)
-write(paste('#proba best model: ', predicted_model_iso_mig$post.prob, sep=''), outfile, append=T)
-write('\n#votes:', outfile, append=T)
-write.table(t(as.matrix(predicted_model_iso_mig$vote, ncol=1)), outfile, append=T, col.names=F, row.names=T, sep='\t', quote=F)
+write.table(mod_iso_mig$model.rf$confusion.matrix,
+        outfile,
+        append=T,
+        col.names=T,
+        row.names=T,
+        sep='\t',
+        quote=F)
+write(paste('\n#best model: ',
+        predicted_model_iso_mig$allocation,
+        sep=''),
+        outfile,
+        append=T)
+write(paste('#proba best model: ',
+        predicted_model_iso_mig$post.prob,
+        sep=''),
+        outfile,
+        append=T)
+write('\n#votes:',
+        outfile,
+        append=T)
+write.table(t(as.matrix(predicted_model_iso_mig$vote,
+        ncol=1)),
+        outfile,
+        append=T,
+        col.names=F,
+        row.names=T,
+        sep='\t',
+        quote=F)
 
 summary_modelComp = c(summary_modelComp, 'migration versus isolation')
-summary_bestModel = c(summary_bestModel, as.character(predicted_model_iso_mig$allocation))
+summary_bestModel = c(summary_bestModel,
+                      as.character(predicted_model_iso_mig$allocation))
 summary_proba = c(summary_proba, predicted_model_iso_mig$post.prob)
-
-
-
+#==========================================================================
+#==========================================================================
 # if ongoing migration
 if(predicted_model_iso_mig$allocation=='migration'){
-	# model comparison #2 --> IM versus SC
-	IM = c('IM_1M_1N', 'IM_1M_2N', 'IM_2M_1N', 'IM_2M_2N')
-	SC = c('SC_1M_1N', 'SC_1M_2N', 'SC_2M_1N', 'SC_2M_2N')
-	all_models = NULL
-	modIndexes = NULL
-	for(i in IM){
-		all_models = rbind(all_models, ss_sim[[i]])
-		modIndexes = c(modIndexes, rep('IM', nrow(ss_sim[[i]])))
-	}
-	for(i in SC){
-		all_models = rbind(all_models, ss_sim[[i]])
-		modIndexes = c(modIndexes, rep('SC', nrow(ss_sim[[i]])))
-	}
-	
-	#model comparison	
-	modIndexes = as.factor(modIndexes)
+    # model comparison #3 --> IM versus SC
+    all <- sims %>% filter(model=="IM" | model=="SC")
+    modIndexes <- as.factor(all$model)
+    all <- select(all, -dataset, -migration -bottleneck,-model, -NeType, -MigType)
 
-	comparison = prepare_model_comparison(data.frame(modIndexes, all_models[, -1, drop=FALSE]), ss_obs[, -1, drop=FALSE])
-	mod = abcrf(modIndexes~., data = comparison$training, lda=FALSE, ntree = ntree, paral = T, ncores = ncores)
-	predicted_model = predict(mod, comparison$obs, training=comparison$training, ntree = ntree, paral = T, ncores = ncores)
-	
-	write('\n#####\n\nMODEL COMPARISON #2: IM versus SC', outfile, append=T)
-	write('#confusion matrix:', outfile, append=T)
-	write.table(mod$model.rf$confusion.matrix, outfile, append=T, col.names=T, row.names=T, sep='\t', quote=F)
-	write(paste('\n#best model: ', predicted_model$allocation, sep=''), outfile, append=T)
-	write(paste('#proba best model: ', predicted_model$post.prob, sep=''), outfile, append=T)
-	write('\n#votes:', outfile, append=T)
-	write.table(t(as.matrix(predicted_model$vote, ncol=1)), outfile, append=T, col.names=F, row.names=T, sep='\t', quote=F)
+    # remove useless stats
+    ss2remove <-sapply(all,sd) < 0.0001
+    ss2removeID <- rownames(filter(data.frame(ss2remove) , ss2remove == "TRUE"))
+    sumstat <- all |>
+        select(-all_of(ss2removeID)) 
+    data <- data.frame(modIndexes, sumstat)
 
-	
-	summary_modelComp = c(summary_modelComp, 'IM versus SC')
-	summary_bestModel = c(summary_bestModel, as.character(predicted_model$allocation))
-	summary_proba = c(summary_proba, predicted_model$post.prob)
+    #keep same stats in obs:
+    ss_obsComp <- data.frame(ss_obs[,(colnames(ss_obs) %in% colnames(sumstat)), drop =TRUE])
+    #model comparison
+    mod = abcrf(modIndexes~.,
+                data = data,
+                ntree = ntree,
+                paral = T,
+                ncores = ncores)
+pdf(file=paste0(timeStamp,"VarImp.comp2_IM_SC.pdf"))
+variableImpPlot(mod)
+dev.off()
+pdf(file=paste0(timeStamp,"error.Comp3_IM_SC.pdf"))
+e3 <- err.abcrf(mod, data)
+dev.off()
+e3 <- as.data.frame(e3)
+e3$model <- "comp2: IM vs SC"
 
-	best_hierarchical = as.character(predicted_model$allocation)
-	
+    predicted_model = predict(mod, data.frame(ss_obsComp),
+                              training=data,
+                              ntree = ntree,
+                              paral = T,
+                              ncores = ncores)
 
-	# model comparison #3 --> two models: mig homo versus mig hetero
-	Mhomo = NULL
-	for( i in c('SC_1M_1N', 'SC_1M_2N', 'IM_1M_1N', 'IM_1M_2N')){
-		Mhomo = rbind(Mhomo, ss_sim[[i]])
-	}
+    write.table('\n=================================================\n
+          MODEL COMPARISON #2: IM versus SC', outfile, append=T,
+          col.names=F,row.names=F,quote=F)
+    write('#confusion matrix:', outfile, append=T)
+    write.table(mod$model.rf$confusion.matrix,
+            outfile,
+            append=T,
+            col.names=T,
+            row.names=T,
+            sep='\t',
+            quote=F)
+    write(paste('\n#best model: ',
+            predicted_model$allocation,
+            sep=''),
+            outfile,
+            append=T)
+    write(paste('#proba best model: ',
+            predicted_model$post.prob,
+            sep=''),
+            outfile,
+            append=T)
+    write('\n#votes:',
+            outfile,
+            append=T)
+    write.table(t(as.matrix(predicted_model$vote,
+            ncol=1)),
+            outfile,
+            append=T,
+            col.names=F,
+            row.names=T,
+            sep='\t',
+            quote=F)
 
-	Mhetero = NULL
-	for( i in c('SC_2M_1N', 'SC_2M_2N', 'IM_2M_1N', 'IM_2M_2N')){
-		Mhetero = rbind(Mhetero, ss_sim[[i]])
-	}
+    summary_modelComp = c(summary_modelComp, 'IM versus SC')
+    summary_bestModel = c(summary_bestModel,
+                          as.character(predicted_model$allocation))
+    summary_proba = c(summary_proba, predicted_model$post.prob)
 
-	#model comparison
-	modIndexes = c(rep('Mhomo', nrow(Mhomo)), rep('Mhetero', nrow(Mhetero)))
-	modIndexes = as.factor(modIndexes)
-	comparison = prepare_model_comparison(data.frame(modIndexes, rbind(Mhomo, Mhetero)[, -1, drop=FALSE]), ss_obs[, -1, drop=FALSE])
-	mod_Mhomo_Mhetero = abcrf(modIndexes~., data = comparison$training, lda=FALSE, ntree = ntree, paral = T, ncores = ncores)
-	predicted_model_Mhomo_Mhetero = predict(mod_Mhomo_Mhetero, comparison$obs, training=comparison$training, ntree = ntree, paral = T, ncores = ncores)
+    best_model = as.character(predicted_model$allocation)
+    best_hierarchical = paste0(best_hierarchical, "_", best_model)
+    #===============================================================================
+    # model comparison #4 --> two models: mig homo versus mig hetero
+    modIndexes <- as.factor(all$MigType)
+    data <- data.frame(modIndexes, sumstat)
 
-	write('\n#####\n\nMODEL COMPARISON #3: Mhomo versus Mhetero', outfile, append=T)
-	write('#confusion matrix:', outfile, append=T)
-	write.table(mod_Mhomo_Mhetero$model.rf$confusion.matrix, outfile, append=T, col.names=T, row.names=T, sep='\t', quote=F)
-	write(paste('\n#best model: ', predicted_model_Mhomo_Mhetero$allocation, sep=''), outfile, append=T)
-	write(paste('#proba best model: ', predicted_model_Mhomo_Mhetero$post.prob, sep=''), outfile, append=T)
-	write('\n#votes:', outfile, append=T)
-	write.table(t(as.matrix(predicted_model_Mhomo_Mhetero$vote, ncol=1)), outfile, append=T, col.names=F, row.names=T, sep='\t', quote=F)
-	
-	summary_modelComp = c(summary_modelComp, 'M-homo versus M-hetero')
-	summary_bestModel = c(summary_bestModel, as.character(predicted_model_Mhomo_Mhetero$allocation))
-	summary_proba = c(summary_proba, predicted_model_Mhomo_Mhetero$post.prob)
+    #model comparison
+    mod_Mhomo_Mhetero =
+        abcrf(modIndexes~.,
+              data = data,
+              ntree = ntree,
+              paral = T,
+              ncores = ncores)
+     pdf(file=paste0(timeStamp,"VarImp.comp3_1M_2M.pdf"))
+     variableImpPlot(mod_Mhomo_Mhetero)
+     dev.off()
+     pdf(file=paste0(timeStamp,"error.Comp4_1M_2M.pdf"))
+     e4 <- err.abcrf(mod_Mhomo_Mhetero, data)
+     dev.off()
+     e4 <- as.data.frame(e4)
+     e4$model <- "comp3: 1M vs 2M"
 
-	if(as.character(predicted_model_Mhomo_Mhetero$allocation) == 'Mhomo'){
-		best_hierarchical = paste(best_hierarchical, '1M', sep='_')
-	}else{
-		best_hierarchical = paste(best_hierarchical, '2M', sep='_')
 
-	}
-	
-	# model comparison #4 --> Nhomo versus Nhetero
-	Nhomo = NULL
-	for( i in c('SC_1M_1N', 'SC_2M_1N', 'IM_1M_1N', 'IM_2M_1N')){
-		Nhomo = rbind(Nhomo, ss_sim[[i]])
-	}
+    predicted_model_Mhomo_Mhetero =
+        predict(mod_Mhomo_Mhetero,
+                data.frame(ss_obsComp),
+                training=data,
+                ntree = ntree,
+                paral = T,
+                ncores = ncores)
 
-	Nhetero = NULL
-	for( i in c('SC_1M_2N', 'SC_2M_2N', 'IM_1M_2N', 'IM_2M_2N')){
-		Nhetero = rbind(Nhetero, ss_sim[[i]])
-	}
+    write.table('\n=================================================\n
+          MODEL COMPARISON #3: Mhomo versus Mhetero', outfile, append=T,
+              col.names=F,row.names=F,quote=F)
+    write('#confusion matrix:', outfile, append=T)
+    write.table(mod_Mhomo_Mhetero$model.rf$confusion.matrix,
+            outfile,
+            append=T,
+            col.names=T,
+            row.names=T,
+            sep='\t',
+            quote=F)
+    write(paste('\n#best model: ',
+            predicted_model_Mhomo_Mhetero$allocation,
+            sep=''),
+            outfile,
+            append=T)
+    write(paste('#proba best model: ',
+            predicted_model_Mhomo_Mhetero$post.prob,
+            sep=''),
+            outfile,
+            append=T)
+    write('\n#votes:',
+            outfile,
+            append=T)
+    write.table(t(as.matrix(predicted_model_Mhomo_Mhetero$vote,
+            ncol=1)),
+            outfile,
+            append=T,
+            col.names=F,
+            row.names=T,
+            sep='\t',
+            quote=F)
 
-	#model comparison
-	modIndexes = c(rep('Nhomo', nrow(Nhomo)), rep('Nhetero', nrow(Nhetero)))
-	modIndexes = as.factor(modIndexes)
-	comparison = prepare_model_comparison(data.frame(modIndexes, rbind(Nhomo, Nhetero)[, -1, drop=FALSE]), ss_obs[, -1, drop=FALSE])
-	mod_Nhomo_Nhetero = abcrf(modIndexes~., data = comparison$training, lda=FALSE, ntree = ntree, paral = T, ncores = ncores)
-	predicted_model_Nhomo_Nhetero = predict(mod_Nhomo_Nhetero, comparison$obs, training=comparison$training, ntree = ntree, paral = T, ncores = ncores)
-	
-	
-	write('\n#####\n\nMODEL COMPARISON #4: Nhomo versus Nhetero', outfile, append=T)
-	write('#confusion matrix:', outfile, append=T)
-	write.table(mod_Nhomo_Nhetero$model.rf$confusion.matrix, outfile, append=T, col.names=T, row.names=T, sep='\t', quote=F)
-	write(paste('\n#best model: ', predicted_model_Nhomo_Nhetero$allocation, sep=''), outfile, append=T)
-	write(paste('#proba best model: ', predicted_model_Nhomo_Nhetero$post.prob, sep=''), outfile, append=T)
-	write('\n#votes:', outfile, append=T)
-	write.table(t(as.matrix(predicted_model_Nhomo_Nhetero$vote, ncol=1)), outfile, append=T, col.names=F, row.names=T, sep='\t', quote=F)
+    summary_modelComp = c(summary_modelComp, 'M-homo versus M-hetero')
+    summary_bestModel = c(summary_bestModel,
+                          as.character(predicted_model_Mhomo_Mhetero$allocation))
+    summary_proba = c(summary_proba, predicted_model_Mhomo_Mhetero$post.prob)
 
-	summary_modelComp = c(summary_modelComp, 'N-homo versus N-hetero')
-	summary_bestModel = c(summary_bestModel, as.character(predicted_model_Nhomo_Nhetero$allocation))
-	summary_proba = c(summary_proba, predicted_model_Nhomo_Nhetero$post.prob)
+    if(as.character(predicted_model_Mhomo_Mhetero$allocation) == '1M'){
+        best_M = paste('1M')
+    }else{
+        best_M = paste('2M')
+    }
+#===============================================================================
+# model comparison #4 --> Nhomo versus Nhetero
+    #model comparison
+    modIndexes <- as.factor(all$NeType)
+    data <- data.frame(modIndexes, sumstat)
 
-	if(as.character(predicted_model_Nhomo_Nhetero$allocation) == 'Nhomo'){
-		best_hierarchical = paste(best_hierarchical, '1N', sep='_')
-	}else{
-		best_hierarchical = paste(best_hierarchical, '2N', sep='_')
+       mod_Nhomo_Nhetero = abcrf(modIndexes~.,
+                        data = data,
+                        ntree = ntree, paral = T, ncores = ncores)
+    predicted_model_Nhomo_Nhetero =
+        predict(mod_Nhomo_Nhetero,
+                data.frame(ss_obsComp),
+                training=data,
+                ntree = ntree,
+                paral = T,
+                ncores = ncores)
+    pdf(file=paste0(timeStamp,"VarImp.comp4_1N_2N.pdf"))
+    variableImpPlot(mod_Nhomo_Nhetero)
+    dev.off()
+    pdf(file=paste0(timeStamp,"error.Comp5_1N_2N.pdf"))
+    e5 <- err.abcrf(mod_Nhomo_Nhetero, data)
+    dev.off()
+    e5 <- as.data.frame(e5)
+    e5$model <- "comp4 - 1N vs 2N"
 
-	}
-	write(paste(best_hierarchical, '\n', sep=''), outfile_best, append=F)
+    write.table('\n=================================================\n
+          MODEL COMPARISON #4: Nhomo versus Nhetero', outfile, append=T,
+              col.names=F,row.names=F,quote=F)
+    write('#confusion matrix:', outfile, append=T)
+    write.table(mod_Nhomo_Nhetero$model.rf$confusion.matrix,
+            outfile,
+            append=T,
+            col.names=T,
+            row.names=T,
+            sep='\t',
+            quote=F)
+    write(paste('\n#best model: ',
+            predicted_model_Nhomo_Nhetero$allocation,
+            sep=''),
+            outfile,
+            append=T)
+    write(paste('#proba best model: ',
+            predicted_model_Nhomo_Nhetero$post.prob,
+            sep=''),
+            outfile,
+            append=T)
+    write('\n#votes:',
+            outfile,
+            append=T)
+    write.table(t(as.matrix(predicted_model_Nhomo_Nhetero$vote,
+            ncol=1)),
+            outfile,
+            append=T,
+            col.names=F,
+            row.names=T,
+            sep='\t',
+            quote=F)
+
+    summary_modelComp = c(summary_modelComp, 'N-homo versus N-hetero')
+    summary_bestModel = c(summary_bestModel, as.character(predicted_model_Nhomo_Nhetero$allocation))
+    summary_proba = c(summary_proba, predicted_model_Nhomo_Nhetero$post.prob)
+
+    if(as.character(predicted_model_Nhomo_Nhetero$allocation) == '1N'){
+        best_hierarchical = paste(best_hierarchical, '1N', best_M, sep='_')
+    }else{
+        best_hierarchical = paste(best_hierarchical, '2N', best_M, sep='_')
+
+    }
+    write(paste(best_hierarchical, '\n', sep=''), outfile_best, append=F)
+
+
+    summary_modelComp = c(summary_modelComp, 'N-homo versus N-hetero')
+    summary_bestModel = c(summary_bestModel, as.character(predicted_model_Nhomo_Nhetero$allocation))
+    summary_proba = c(summary_proba, predicted_model_Nhomo_Nhetero$post.prob)
+
+    err<- rbind(e0,e1,e2,e3,e4,e5)
+    write.table(err,paste0(timeStamp, "err.txt"),quote=F,row.names=F,sep="\t")
+    pdf(file=paste0(timeStamp,"errorall.pdf"))
+    ggplot(err, aes(x=ntree, y = error.rate, group = model, color=model)) +
+        geom_line() +
+        scale_color_viridis(discrete = TRUE)  +
+        theme_ipsum_rc(base_family='serif')
+        #theme_classic()
+   dev.off()
 }
+#===============================================================================
+#===============================================================================
 
-
-
-# if ongoing migration
+# if no-ongoing migration
 if(predicted_model_iso_mig$allocation=='isolation'){
-	AM = c('AM_1M_1N', 'AM_1M_2N', 'AM_2M_1N', 'AM_2M_2N')
-	SI = c('SI_1N', 'SI_2N')
-	# model comparison #2 --> IM versus SC
-	all_models = NULL
-	modIndexes = NULL
-	for(i in AM){
-		all_models = rbind(all_models, ss_sim[[i]])
-		modIndexes = c(modIndexes, rep('AM', nrow(ss_sim[[i]])))
-	}
-	for(i in SI){
-		all_models = rbind(all_models, ss_sim[[i]])
-		modIndexes = c(modIndexes, rep('SI', nrow(ss_sim[[i]])))
-	}
-	
-	#model comparison
-	modIndexes = as.factor(modIndexes)
-	comparison = prepare_model_comparison(data.frame(modIndexes, all_models[, -1, drop=FALSE]), ss_obs[, -1, drop=FALSE])
-	mod = abcrf(modIndexes~., data = comparison$training, lda=FALSE, ntree = ntree, paral = T, ncores = ncores)
-	predicted_model = predict(mod, comparison$obs, training=comparison$training, ntree = ntree, paral = T, ncores = ncores)
-	
-	write('\n#####\n\nMODEL COMPARISON #2: AM versus SI', outfile, append=T)
-	write('#confusion matrix:', outfile, append=T)
-	write.table(mod$model.rf$confusion.matrix, outfile, append=T, col.names=T, row.names=T, sep='\t', quote=F)
-	write(paste('\n#best model: ', predicted_model$allocation, sep=''), outfile, append=T)
-	write(paste('#proba best model: ', predicted_model$post.prob, sep=''), outfile, append=T)
-	write('\n#votes:', outfile, append=T)
-	write.table(t(as.matrix(predicted_model$vote, ncol=1)), outfile, append=T, col.names=F, row.names=T, sep='\t', quote=F)
 
-	summary_modelComp = c(summary_modelComp, 'AM versus SI')
-	summary_bestModel = c(summary_bestModel, as.character(predicted_model$allocation))
-	summary_proba = c(summary_proba, predicted_model$post.prob)
-	
-	
-	# model comparison #3 --> Nhomo versus Nhetero
-	Nhomo = NULL
-	for( i in c('AM_1M_1N', 'AM_2M_1N', 'SI_1N')){
-		Nhomo = rbind(Nhomo, ss_sim[[i]])
-	}
+    allIso <- sims %>% filter(model=="AM" | model=="SI")
+    modIndexes = as.factor(allIso$model)
+    # remove useless stats
+    ss2remove <-sapply(allIso[,-c(1,76:81)],sd) <1e-04
+    ss2removeID <- rownames(filter(data.frame(ss2remove) , ss2remove == "TRUE"))
+    sumstat <- allIso |> select(-all_of(ss2removeID)) |>
+        select(-dataset, -topology, -bottleneck,-model, -NeType, -MigType, -migration)
 
-	Nhetero = NULL
-	for( i in c('AM_1M_2N', 'AM_2M_2N', 'SI_2N')){
-		Nhetero = rbind(Nhetero, ss_sim[[i]])
-	}
+    data <- data.frame(modIndexes, sumstat)
 
-	#model comparison
-	modIndexes = c(rep('Nhomo', nrow(Nhomo)), rep('Nhetero', nrow(Nhetero)))
-	modIndexes = as.factor(modIndexes)
-	comparison = prepare_model_comparison(data.frame(modIndexes, rbind(Nhomo, Nhetero)[, -1, drop=FALSE]), ss_obs[, -1, drop=FALSE])
-	mod_Nhomo_Nhetero = abcrf(modIndexes~., data = comparison$training, lda=FALSE, ntree = ntree, paral = T, ncores = ncores)
-	predicted_model_Nhomo_Nhetero = predict(mod_Nhomo_Nhetero, comparison$obs, training=comparison$training, ntree = ntree, paral = T, ncores = ncores)
-	
-	
-	write('\n#####\n\nMODEL COMPARISON #3: Nhomo versus Nhetero', outfile, append=T)
-	write('#confusion matrix:', outfile, append=T)
-	write.table(mod_Nhomo_Nhetero$model.rf$confusion.matrix, outfile, append=T, col.names=T, row.names=T, sep='\t', quote=F)
-	write(paste('\n#best model: ', predicted_model_Nhomo_Nhetero$allocation, sep=''), outfile, append=T)
-	write(paste('#proba best model: ', predicted_model_Nhomo_Nhetero$post.prob, sep=''), outfile, append=T)
-	write('\n#votes:', outfile, append=T)
-	write.table(t(as.matrix(predicted_model_Nhomo_Nhetero$vote, ncol=1)), outfile, append=T, col.names=F, row.names=T, sep='\t', quote=F)
-	
-	summary_modelComp = c(summary_modelComp, 'N-homo versus N-hetero')
-	summary_bestModel = c(summary_bestModel, as.character(predicted_model_Nhomo_Nhetero$allocation))
-	summary_proba = c(summary_proba, predicted_model_Nhomo_Nhetero$post.prob)
-	
-	
-	# model comparison #4 --> within demographic scenario
-	if( predicted_model$allocation == 'SI' ){
-		write('\n#####\n\nMODEL COMPARISON #4: within SI', outfile, append=T)
-		SI_1N = ss_sim[['SI_1N']]
-		SI_2N = ss_sim[['SI_2N']]
-		
-		#model comparison
-		modIndexes = c(rep('SI_1N', nrow(SI_1N)), rep('SI_2N', nrow(SI_2N)))
-		modIndexes = as.factor(modIndexes)
-		comparison = prepare_model_comparison(data.frame(modIndexes, rbind(SI_1N, SI_2N)[, -1, drop=FALSE]), ss_obs[, -1, drop=FALSE])
-		mod_best = abcrf(modIndexes~., data = comparison$training, lda=FALSE, ntree = ntree, paral = T, ncores = ncores)
-		predicted_best = predict(mod_best, comparison$obs, training=comparison$training, ntree = ntree, paral = T, ncores = ncores)
-		}else if( predicted_model$allocation == 'AM' ){
-		write('\n#####\n\nMODEL COMPARISON #4: within AM', outfile, append=T)
-		AM_1M_1N = ss_sim[['AM_1M_1N']]
-		AM_1M_2N = ss_sim[['AM_1M_2N']]
-		AM_2M_1N = ss_sim[['AM_2M_1N']]
-		AM_2M_2N = ss_sim[['AM_2M_2N']]
-		
-		#model comparison
-		modIndexes = c(rep('AM_1M_1N', nrow(AM_1M_1N)), rep('AM_1M_2N', nrow(AM_1M_2N)), rep('AM_2M_1N', nrow(AM_2M_1N)), rep('AM_2M_2N', nrow(AM_2M_2N)))
-		modIndexes = as.factor(modIndexes)
-		comparison = prepare_model_comparison(data.frame(modIndexes, rbind(AM_1M_1N, AM_1M_2N, AM_2M_1N, AM_2M_2N)[, -1, drop=FALSE]), ss_obs[, -1, drop=FALSE])
-		mod_best = abcrf(modIndexes~., data = comparison$training, lda=FALSE, ntree = ntree, paral = T, ncores = ncores)
-		predicted_best = predict(mod_best, comparison$obs, training=comparison$training, ntree = ntree, paral = T, ncores = ncores)
-		}
-		
-	write('#confusion matrix:', outfile, append=T)
-	write.table(mod_best$model.rf$confusion.matrix, outfile, append=T, col.names=T, row.names=T, sep='\t', quote=F)
-	write(paste('\n#best model: ', predicted_best$allocation, sep=''), outfile, append=T)
-	write(paste('#proba best model: ', predicted_best$post.prob, sep=''), outfile, append=T)
-	write('\n#votes:', outfile, append=T)
-	write.table(t(as.matrix(predicted_best$vote, ncol=1)), outfile, append=T, col.names=F, row.names=T, sep='\t', quote=F)
-	write(paste(predicted_best$allocation, '\n', sep=''), outfile_best, append=F)
+    #keep same stats in obs:
+    ss_obsComp <- data.frame(ss_obs[,(colnames(ss_obs) %in% colnames(sumstat)), drop =TRUE])
+
+    # model comparison #2 --> AM versus SI
+    #model comparison
+    mod = abcrf(modIndexes~.,
+            data = data,
+            ntree = ntree,
+            paral = T,
+            ncores = ncores)
+    predicted_model = predict(mod, data.frame(ss_obsComp),
+                      training=data,
+            ntree = ntree,
+            paral = T,
+            ncores = ncores)
+    pdf(file=paste0(timeStamp,"VarImp.comp2_AM_SI.pdf"))
+    variableImpPlot(mod)
+    dev.off()
+
+    write.table('\n#####\n\nMODEL COMPARISON #2: AM versus SI', outfile, append=T,
+              col.names=F,row.names=F,quote=F)
+    write('#confusion matrix:', outfile, append=T)
+    write.table(mod$model.rf$confusion.matrix,
+            outfile,
+            append=T,
+            col.names=T,
+            row.names=T,
+            sep='\t',
+            quote=F)
+    write(paste('\n#best model: ',
+            predicted_model$allocation,
+            sep=''),
+            outfile,
+            append=T)
+    write(paste('#proba best model: ',
+            predicted_model$post.prob,
+            sep=''),
+            outfile,
+            append=T)
+    write('\n#votes:',
+            outfile,
+            append=T)
+    write.table(t(as.matrix(predicted_model$vote,
+            ncol=1)),
+            outfile,
+            append=T,
+            col.names=F,
+            row.names=T,
+            sep='\t',
+            quote=F)
+
+    summary_modelComp = c(summary_modelComp, 'AM versus SI')
+    summary_bestModel = c(summary_bestModel, as.character(predicted_model$allocation))
+    summary_proba = c(summary_proba, predicted_model$post.prob)
+
+    #===============================================================================
+    # model comparison #3 --> Nhomo versus Nhetero
+    modIndexes <- as.factor(allIso$NeType)
+    data <- data.frame(modIndexes, sumstat)
+
+    #model comparison
+    mod_Nhomo_Nhetero = abcrf(modIndexes~.,
+            data = data,
+            ntree = ntree,
+            paral = T,
+            ncores = ncores)
+    predicted_model_Nhomo_Nhetero =
+            predict(mod_Nhomo_Nhetero,
+            data.frame(ss_obsComp),
+            training=data,
+            ntree = ntree,
+            paral = T,
+            ncores = ncores)
+    pdf(file=paste0(timeStamp,"VarImp.comp3_1N_2N.pdf"))
+    variableImpPlot(mod_Nhomo_Nhetero)
+    dev.off()
+
+    write.table('\n#####\n\nMODEL COMPARISON #3: Nhomo versus Nhetero', outfile, append=T,
+              col.names=F,row.names=F,quote=F)
+    write('#confusion matrix:', outfile, append=T)
+    write.table(mod_Nhomo_Nhetero$model.rf$confusion.matrix,
+            outfile,
+            append=T,
+            col.names=T,
+            row.names=T,
+            sep='\t',
+            quote=F)
+    write(paste('\n#best model: ',
+            predicted_model_Nhomo_Nhetero$allocation,
+            sep=''),
+            outfile,
+            append=T)
+    write(paste('#proba best model: ',
+            predicted_model_Nhomo_Nhetero$post.prob,
+            sep=''),
+            outfile,
+            append=T)
+    write('\n#votes:',
+            outfile,
+            append=T)
+    write.table(t(as.matrix(predicted_model_Nhomo_Nhetero$vote,
+            ncol=1)),
+            outfile,
+            append=T,
+            col.names=F,
+            row.names=T,
+            sep='\t',
+            quote=F)
+
+    summary_modelComp = c(summary_modelComp, 'N-homo versus N-hetero')
+    summary_bestModel = c(summary_bestModel, as.character(predicted_model_Nhomo_Nhetero$allocation))
+    summary_proba = c(summary_proba, predicted_model_Nhomo_Nhetero$post.prob)
+
+
+    # model comparison #4 --> within demographic scenario
+    if( predicted_model$allocation == 'SI' ){
+        write('\n#####\n\nMODEL COMPARISON #5: within SI', outfile, append=T)
+
+        SI <- filter(allIso, model == "SI")
+        SI$full <- paste0(SI$model,'_', SI$NeType)
+        modIndexes <- as.factor(SI$full)
+        SI <- SI |> select(-dataset, -topology, -bottleneck,-model, -NeType, -MigType, -migration, -full)
+
+        ss2remove <-sapply(SI,sd) <1e-04
+        ss2removeID <- rownames(filter(data.frame(ss2remove) , ss2remove == "TRUE"))
+        sumstat <- SI |> select(-all_of(ss2removeID))
+
+        data <- data.frame(modIndexes, sumstat)
+
+        ss_obsComp <- data.frame(ss_obs[,(colnames(ss_obs) %in% colnames(sumstat)), drop =TRUE])
+
+        #model comparison
+        mod_best = abcrf(modIndexes~.,
+            data = data,
+            ntree = ntree,
+            paral = T,
+            ncores = ncores)
+        predicted_best =
+            predict(mod_best, data.frame(ss_obsComp),
+                    training=data,
+                    ntree = ntree,
+                    paral = T,
+                    ncores = ncores)
+        pdf(file=paste0(timeStamp,"VarImp.comp5_SI_1N_2N.pdf"))
+        variableImpPlot(mod_best)
+        dev.off()
+
+    } else if( predicted_model$allocation == 'AM' ){
+        write.table('\n#####\n\nMODEL COMPARISON #4: within AM', outfile, append=T, col.names=F,row.names=F,quote=F)
+
+        AM <- filter(allIso, model == "AM")
+        AM$full <- paste0(AM$model,'_', AM$NeType, "_", AM$MigType)
+        modIndexes <- as.factor(AM$full)
+
+        # remove useless stats
+        AM <- AM |> select(-dataset, -topology, -bottleneck,-model, -NeType, -MigType, -migration, -full)
+        ss2remove <-sapply(AM,sd) <1e-05
+        ss2removeID <- rownames(filter(data.frame(ss2remove) , ss2remove == "TRUE"))
+        sumstat <- AM |> select(-all_of(ss2removeID))
+
+        data <- data.frame(modIndexes, sumstat)
+
+        ss_obsComp <- data.frame(ss_obs[,(colnames(ss_obs) %in% colnames(sumstat)), drop =TRUE])
+
+        #model comparison
+        modIndexes = as.factor(modIndexes)
+        mod_best = abcrf(modIndexes~.,
+                         data = data,
+                         ntree = ntree,
+                         paral = T,
+                         ncores = ncores)
+        predicted_best =
+            predict(mod_best, data.frame(ss_obsComp),
+                    training=data,
+                    ntree = ntree,
+                    paral = T,
+                    ncores = ncores)
+        }
+        pdf(file=paste0(timeStamp,"VarImp.comp5_AM_1N_2N.pdf"))
+        variableImpPlot(mod_best)
+        dev.off()
+
+    write('#confusion matrix:', outfile, append=T)
+    write.table(mod_best$model.rf$confusion.matrix,
+            outfile,
+            append=T,
+            col.names=T,
+            row.names=T,
+            sep='\t',
+            quote=F)
+    write(paste('\n#best model: ',
+            predicted_best$allocation,
+            sep=''),
+            outfile,
+            append=T)
+    write(paste('#proba best model: ',
+            predicted_best$post.prob,
+            sep=''),
+            outfile,
+            append=T)
+    write('\n#votes:',
+            outfile,
+            append=T)
+    write.table(t(as.matrix(predicted_best$vote,
+            ncol=1)),
+            outfile,
+            append=T,
+            col.names=F,
+            row.names=T,
+            sep='\t',
+            quote=F)
+
+    best_hierarchical <- paste(best_hierarchical,
+                predicted_best$allocation,
+                sep = "_")
+    write(paste(best_hierarchical, '\n', sep=''), outfile_best, append=F)
+    write(paste(predicted_best$allocation,
+            '\n',
+            sep=''),
+            outfile_best,
+            append=F)
+
 }
+## summarized output
+#summary_outfile = paste(timeStamp,  '/hierarchical_models.txt', sep='')
+#write(paste(c(summary_modelComp), collapse='\t'), summary_outfile, append=F)
+#write(paste(c(summary_bestModel), collapse='\t'), summary_outfile, append=T)
+#write(paste(c(summary_proba), collapse='\t'), summary_outfile, append=T)
 
-
-# summarized output
-summary_outfile = paste(timeStamp, '/', sub_dir_sim, '/hierarchical_models.txt', sep='')
-write(paste(c(summary_modelComp), collapse='\t'), summary_outfile, append=F)
-write(paste(c(summary_bestModel), collapse='\t'), summary_outfile, append=T)
-write(paste(c(summary_proba), collapse='\t'), summary_outfile, append=T)
-
+traceback()

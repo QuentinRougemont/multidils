@@ -4,23 +4,23 @@
 #################################################################################################################################
 #####                                                                                                                       #####
 #####    This file is part of Demographic Inferences with Linked Selection : DILS.                                          #####
-#####                                                                                                                       #####   
+#####                                                                                                                       #####
 #####    DILS is free software: you can redistribute it and/or modify                                                       #####
 #####    it under the terms of the GNU General Public License as published by                                               #####
 #####    the Free Software Foundation, either version 3 of the License, or                                                  #####
 #####    (at your option) any later version.                                                                                #####
-#####                                                                                                                       #####    
+#####                                                                                                                       #####
 #####    DILS is distributed in the hope that it will be useful,                                                            #####
 #####    but WITHOUT ANY WARRANTY; without even the implied warranty of                                                     #####
 #####    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the                                                      #####
 #####    GNU General Public License for more details.                                                                       #####
-#####                                                                                                                       #####    
+#####                                                                                                                       #####
 #####    You should have received a copy of the GNU General Public License                                                  #####
 #####    along with DILS.  If not, see <https://www.gnu.org/licenses/>.                                                     #####
-#####                                                                                                                       #####    
+#####                                                                                                                       #####
 #####    Please send bugreports with examples or suggestions to                                                             #####
 #####    camille.roux@univ-lille.fr                                                                                         #####
-#####                                                                                                                       #####    
+#####                                                                                                                       #####
 #####    Or write a post on https://groups.google.com/forum/#!forum/dils---demographic-inferences-with-linked-selection     #####
 #####                                                                                                                       #####
 #################################################################################################################################
@@ -30,7 +30,7 @@ libs <- c('FactoMineR','factoextra')
 install.packages(setdiff(libs, rownames(installed.packages())), repos="https://cloud.r-project.org" )
 invisible(lapply(libs, suppressWarnings(suppressMessages(suppressPackageStartupMessages(library))), character.only = TRUE))
 for(i in commandArgs()){
-	tmp = strsplit(i, '=')
+    tmp = strsplit(i, '=')
     if(tmp[[1]][1] == 'timeStamp'){ timeStamp = tmp[[1]][2] }
     if(tmp[[1]][1] == 'sub_dir'){ sub_dir = tmp[[1]][2] } # name of the directory where the simulations were run
 
@@ -41,9 +41,9 @@ input = read.table( paste( timeStamp, sub_dir, '/distribution_PCA.txt', sep=''),
 
 toRemove = c(1)
 for(i in 1:(ncol(input)-1)){
-	if(sd(input[,i]) < 0.00001){
-		toRemove = c(toRemove, i)
-	}
+    if(sd(input[,i]) < 0.00001){
+        toRemove = c(toRemove, i)
+    }
 }
 
 toRemove = unique(toRemove)
