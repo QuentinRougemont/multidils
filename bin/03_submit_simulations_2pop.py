@@ -34,7 +34,7 @@ import os
 if len(sys.argv) != 14:
     print("\n\t03_submit_simulations_3pop.py [outgroup] [nmultilocus] [iteration] [model: SI_x AM_x IM_x SC_x ] [bottleneck: Y or N] [sub_dir_sim] [sub_dir_model] [genomicNe: 1  N or 2N] [migType: 1M or 2M] [migAB] [migBA] [ 01_results (directory's name) ] [binpath]")
     print("\n\tex: 03_submit_simulations_2pop.py 1 1000 2 IM Y 00_modelComp twopop_bott_IM_2N_2M 2N 2M 1 1 0 0 1 1 01_results /home/quentin/.soft/bin/  \n\tto simulate 1000 multilocus simulations at the seco  nd iteration, in the folder sim_SI_1N, with outgroup")
-    sys.exit(0)
+    sys.exit(1)
 
 outgroup =     int(sys.argv[1])
 nmultilocus =  int(sys.argv[2]) # 10000
@@ -54,7 +54,8 @@ path = os.getcwd() + timeStamp
 sub_path= os.getcwd() + timeStamp + sub_dir_sim
 test_bpfile = os.path.isfile( path + '/bpfile')
 if test_bpfile is False:
-    sys.exit(print(f'\n\tERROR in submit_simulations_2pop.py : the file {path}/bpfile is not found\n'))
+    print(f'\n\tERROR in submit_simulations_2pop.py : the file {path}/bpfile is not found\n')
+    sys.exit(1)
 else:
     with open( path + '/bpfile', 'r', encoding='utf-8') as infile:
         tmp = infile.readline()
@@ -64,7 +65,7 @@ else:
 test_yaml = os.path.isfile(path + '/config2pop.yaml')
 if test_yaml is False:
     print(f'\n\tERROR in 03_submit_simulations_2pop.py : the file {path}/config2pop.yaml is not found\n')
-    sys.exit()
+    sys.exit(1)
 
 datapath = sub_path + '/' + sub_dir_model + '/' + sub_dir_model + '_' + str(iteration)
 create = 'mkdir -p ' + datapath + '; '
@@ -114,7 +115,7 @@ if "PAN" in model:
 
 if mscommand == "":
     print("You specified a wrong model: SI_x, AM_x, AM_x or SC_x\n")
-    sys.exit()
+    sys.exit(1)
 
 tmp = "cd " + datapath+" ; "
 tmp += 'python3 '+binpath+'/priorgen2pop.py '+priorcommand+' |'+binpath+'/msnsam tbs '+str(nmultilocus*nlocus)+' '+mscommand +'|pypy ' + binpath + '/mscalc_2pop.py ' + str(outgroup)

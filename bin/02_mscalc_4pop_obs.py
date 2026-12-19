@@ -700,8 +700,8 @@ def ABBA_BABA(spA, spB, spC, spD):
 
 # read information about loci from the bpfile
 if os.path.isfile(timeStamp + "/bpfile") is False:
-    sys.exit("\n\t\033[1;31;40mERROR: bpfile was not found\n\033[0m\n")
-
+    print("\n\t\033[1;31;40mERROR: bpfile was not found\n\033[0m\n")
+    exit(1)
 with open(timeStamp +"/bpfile", "r", encoding='utf-8') as infile:
     tmp = infile.readline() # first empty line
     L = [ float(i) for i in infile.readline().strip().split("\t") ]
@@ -712,10 +712,6 @@ with open(timeStamp +"/bpfile", "r", encoding='utf-8') as infile:
     nSamD = [ int(i) for i in infile.readline().strip().split("\t") ]
     nLoci = len(L)
     infile.close()
-
-if os.path.isfile("bpfile") is False:
-    sys.exit("\n\t\033[1;31;40mERROR: bpfile was not found\n\033[0m\n")
-
 
 a1_spA, a1_spB, a2_spA, a2_spB = [], [], [], []
 a1_spC, a1_spD, a2_spC, a2_spD = [], [], [], []

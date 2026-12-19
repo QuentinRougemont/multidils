@@ -52,10 +52,11 @@ if len(sys.argv) != 14:
     print("\t\targ12 =\tratio of the recombination rate over mutation. example: 1")
     print("\t\targ13 =\tpathway to the binary files of DILS: /path/to/DILS/bin")
     if len(sys.argv)<14:
-        sys.exit("\n\033[1;31m ERROR in 01_fasta2ABC_2pops.py: 13 arguments are required: {14-len(sys.argv)} missing\033[0m\n")
+        print("\n\033[1;31m ERROR in 01_fasta2ABC_2pops.py: 13 arguments are required: {14-len(sys.argv)} missing\033[0m\n")
+        sys.exit(1)
     if len(sys.argv)>14:
-        sys.exit("\n\033[1;31m ERROR in 01_fasta2ABC_2pops.py: 13 arguments are required: {len(sys.argv)-14)} too much\033[0m\n")
-
+        print("\n\033[1;31m ERROR in 01_fasta2ABC_2pops.py: 13 arguments are required: {len(sys.argv)-14)} too much\033[0m\n")
+        sys.exit(1)
 fileName = sys.argv[1] # example: all_loci.fasta
 timeStamp = sys.argv[2] # example: timeStamp used as directory for the project
 nameA = sys.argv[3] # name of species A. example: flo
@@ -72,13 +73,14 @@ binpath = sys.argv[13] # pathway to the directory of DILS (fastABC / ABConline) 
 
 test = os.path.isfile(fileName)
 if test is False:
-    sys.exit("\n\t\033[1;31m ERROR in fasta2ABC_2pops.py: alignement '{fileName}' is not found\033[0m\n")
-
+    print("\n\t\033[1;31m ERROR in fasta2ABC_2pops.py: alignement '{fileName}' is not found\033[0m\n")
+    sys.exit(1)
 if nameA == nameB:
-    sys.exit("\n\t\033[1;31m ERROR in fasta2ABC_2pops.py: argument #2 ({nameA} provided here) and arugment #3 ({nameB}) have to be different\033[0m\n")
+    print("\n\t\033[1;31m ERROR in fasta2ABC_2pops.py: argument #2 ({nameA} provided here) and arugment #3 ({nameB}) have to be different\033[0m\n")
+    sys.exit(1)
 if region not in ['coding', 'noncoding']:
-    sys.exit("\n\t\033[1;31m ERROR in fasta2ABC_2pops.py: '{region}' is not an expected argument. 'coding' or 'noncoding' are expected here\033[0m\n")
-
+    print("\n\t\033[1;31m ERROR in fasta2ABC_2pops.py: '{region}' is not an expected argument. 'coding' or 'noncoding' are expected here\033[0m\n")
+    sys.exit(1)
 def myopen(_file, mode="rt"):
     '''
     function to read compressed file

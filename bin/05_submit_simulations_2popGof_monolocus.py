@@ -34,7 +34,7 @@ import os
 
 if len(sys.argv) != 15:
     print("\n\t05_submit_simulations_2popGof_monolocus.py [outgroup] [nmultilocus] [iteration] [model: SI_x AM_x IM_x SC_x ] [bottleneck: Y or N][sub_dir_sim] [sud_dir_model] [genomicNe] [migType] [migAB] [migBA]  [posteriorFile] [locusType: migration or isolation] [/bin/path]  ")
-    sys.exit(0)
+    sys.exit(1)
 
 outgroup = int(sys.argv[1])
 nmultilocus = int(sys.argv[2]) # 10000
@@ -58,7 +58,8 @@ test_bpfile = os.path.isfile( path + '/bpfile')
 #print(test_bpfile)
 
 if test_bpfile is False:
-    sys.exit(print(f'\n\tERROR in 05_submit_simulations_2popGof_monolocus.py : the file {path}/bpfile is not found\n'))
+    print(f'\n\tERROR in 05_submit_simulations_2popGof_monolocus.py : the file {path}/bpfile is not found\n')
+    sys.exit(1)
 else:
     with open( path + '/bpfile', 'r', encoding='utf-8') as infile:
         tmp = infile.readline()
@@ -69,7 +70,7 @@ else:
 test_yaml = os.path.isfile(path + '/config2pop.yaml')
 if test_yaml is False:
     print(f'\n\tERROR in 05_submit_simulations_2popGof_monolocus.py : the file {path}/config2pop.yaml is not found\n')
-    sys.exit()
+    sys.exit(1)
 
 datapath = sub_path+'/'+locusType+'_rep'+str(iteration)
 
@@ -118,7 +119,7 @@ if "IM" in model:
 
 if mscommand == "":
     print("You specified a wrong model: SI_x, AM_x, AM_x or SC_x\n")
-    sys.exit()
+    sys.exit(1)
 else:
     if locusType == "migration":
         #migration

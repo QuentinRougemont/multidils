@@ -35,7 +35,7 @@ import os
 if len(sys.argv) != 24:
     print("\n\t03_submit_simulations_4pop.py [outgroup] [nmultilocus] [iteration] [model: SI_x AM_x IM_x SC_x ] [topology: 1 or 2 or 3] [bottleneck: Y or N]  [sub_dir_sim] [sub_dir_model] [genomicNe: 1N or 2N] [migType: 1M or 2M] [migAB] [migBA] [migAC] [migCA] [migBC] [migCB] [migAD] [migDA] [migBD] [migDB] [migCD] [migDC] [binpath]")
     print("\n\tex: submit_simulations_3pop.py 1 1000 2 IM topo1 Y 00_modelComp topo1_bott_IM_2N_2M 2N 2M 1 1 0 0 1 1 1 1 0 0 1 1 /home/quentin/.soft/bin/  \n\tto simulate 1000 multilocus simulations at the second iteration, in the folder sim_SI_1N, with outgroup")
-    sys.exit(0)
+    sys.exit(1)
 
 outgroup = int(sys.argv[1])
 nmultilocus = int(sys.argv[2]) # 10000
@@ -68,7 +68,8 @@ test_bpfile = os.path.isfile( path + '/bpfile')
 
 
 if test_bpfile is False:
-    sys.exit(print(f'\n\tERROR in 03_submit_simulations_4pop.py : the file {path}/bpfile is not found\n'))
+    print(f'\n\tERROR in 03_submit_simulations_4pop.py : the file {path}/bpfile is not found\n')
+    sys.exit(1)
 else:
     #infile = open( path + '/bpfile', 'r', encoding='utf-8')
     with open( path + '/bpfile', 'r', encoding='utf-8') as infile:
@@ -80,7 +81,7 @@ else:
 test_yaml = os.path.isfile(path + '/config4pop.yaml')
 if test_yaml is False:
     print(f'\n\tERROR in 03_submit_simulations_4pop.py : the file {path}/config4pop.yaml is not found\n')
-    sys.exit()
+    sys.exit(1)
 
 datapath = sub_path + '/' + sub_dir_model + '/' + sub_dir_model + '_' + str(iteration)
 
@@ -130,7 +131,6 @@ if "AM" in model:
         mscommand = "-t tbs -r tbs tbs -I 4 tbs tbs tbs tbs 0 -n 1 tbs -n 2 tbs -n 3 tbs -n 4 tbs -en tbs 1 tbs -en tbs 2 tbs -en tbs 3 tbs -en tbs 4 tbs -em tbs 1 2 tbs -em tbs 2 1 tbs -em tbs 1 3 tbs -em tbs 3 1 tbs -em tbs 1 4 tbs -em tbs 4 1 tbs -em tbs 2 4 tbs -em tbs 4 2 tbs  -em tbs 2 3 tbs -em tbs 3 2 tbs -em tbs 3 4 tbs -em tbs 4 3 tbs -ej tbs 2 1 -en tbs 1 tbs -ej tbs 4 3 -en tbs 3 tbs -ej tbs 3 1 -eN tbs tbs"
 
 if "SI" in model:
-    print("si")
     if topology == "topo1" and bottleneck == "N":
         mscommand = "-t tbs -r tbs tbs -I 4 tbs tbs tbs tbs 0 -n 1 tbs -n 2 tbs -n 3 tbs -n 4 tbs -m 1 3 tbs -m 3 1 tbs -m 2 4 tbs -m 4 2 tbs -m 1 2 tbs -m 2 1 tbs -m 2 3 tbs -m 3 2 tbs -m 1 4 tbs -m 4 1 tbs -m 3 4 tbs -m 4 3 tbs -em tbs 2 3 0 -em tbs 3 2 0 -em tbs 3 1 0 -em tbs 1 3 0 -em tbs 3 4 0 -em tbs 4 3 0 -em tbs 2 4 0 -em tbs 4 2 0 -em tbs 1 2 0 -em tbs 2 1 0 -em tbs 4 1 0 -em tbs 1 4 0 -ej tbs 3 2 -en tbs 2 tbs -ej tbs 2 4 -en tbs 4 tbs -ej tbs 4 1 -eN tbs tbs"
     if topology == "topo1" and bottleneck == "Y":
@@ -146,7 +146,6 @@ if "SI" in model:
         mscommand = "-t tbs -r tbs tbs -I 4 tbs tbs tbs tbs 0 -n 1 tbs -n 2 tbs -n 3 tbs  -n 4 tbs -m 1 2 tbs -m 2 1 tbs -m 1 3 tbs -m 3 1 tbs -m 2 3 tbs -m 3 2 tbs -m 1 4 tbs -m 4 1 tbs -m 2 4 tbs -m 4 2 tbs -m 3 4 tbs -m 4 3 tbs -en tbs 1 tbs -en tbs 2 tbs -en tbs 3 tbs -en tbs 4 tbs -em tbs 1 2 0 -em tbs 2 1 0 -em tbs 1 3 0 -em tbs 3 1 0 -em tbs 1 4 0 -em tbs 4 1 0 -em tbs 2 3 0 -em tbs 3 2 0 -em tbs 2 4 0 -em tbs 4 2 0 -em tbs 3 4 0 -em tbs 4 3 0 -ej tbs 2 1 -en tbs 1 tbs -ej tbs 4 3 -en tbs 3 tbs -ej tbs 3 1 -eN tbs tbs"
 
 if "SC" in model:
-    print("sc")
     if topology == "topo1" and bottleneck == "N":
         mscommand = "-t tbs -r tbs tbs -I 4 tbs tbs tbs tbs 0 -n 1 tbs -n 2 tbs -n 3 tbs -n 4 tbs -m 1 3 tbs -m 3 1 tbs -m 2 4 tbs -m 4 2 tbs -m 1 2 tbs -m 2 1 tbs -m 2 3 tbs -m 3 2 tbs -m 1 4 tbs -m 4 1 tbs -m 3 4 tbs -m 4 3 tbs -em tbs 2 3 0 -em tbs 3 2 0 -em tbs 3 1 0 -em tbs 1 3 0 -em tbs 3 4 0 -em tbs 4 3 0 -em tbs 2 4 0 -em tbs 4 2 0 -em tbs 1 2 0 -em tbs 2 1 0 -em tbs 4 1 0 -em tbs 1 4 0 -ej tbs 3 2 -en tbs 2 tbs -ej tbs 2 4 -en tbs 4 tbs -ej tbs 4 1 -eN tbs tbs"
     if topology == "topo1" and bottleneck == "Y":
@@ -163,7 +162,6 @@ if "SC" in model:
         mscommand = "-t tbs -r tbs tbs -I 4 tbs tbs tbs tbs 0 -n 1 tbs -n 2 tbs -n 3 tbs -n 4 tbs -m 1 2 tbs -m 2 1 tbs -m 1 3 tbs -m 3 1 tbs -m 2 3 tbs -m 3 2 tbs -m 1 4 tbs -m 4 1 tbs -m 2 4 tbs -m 4 2 tbs -m 3 4 tbs -m 4 3 tbs -en tbs 1 tbs -en tbs 2 tbs -en tbs 3 tbs  -en tbs 4 tbs -em tbs 1 2 0 -em tbs 2 1 0 -em tbs 1 3 0 -em tbs 3 1 0 -em tbs 1 4 0 -em tbs 4 1 0 -em tbs 2 3 0 -em tbs 3 2 0 -em tbs 2 4 0 -em tbs 4 2 0 -em tbs 3 4 0 -em tbs 4 3 0 -ej tbs 2 1 -en tbs 1 tbs -ej tbs 4 3 -en tbs 3 tbs -ej tbs 3 1 -eN tbs tbs"
 
 if "IM" in model:
-    print("IM")
     if topology == "topo1" and bottleneck == "N":
         mscommand ="-t tbs -r tbs tbs -I 4 tbs tbs tbs tbs 0 -n 1 tbs -n 2 tbs -n 3 tbs -n 4 tbs -m 1 3 tbs -m 3 1 tbs -m 2 4 tbs -m 4 2 tbs -m 1 2 tbs -m 2 1 tbs -m 2 3 tbs -m 3 2 tbs -m 1 4 tbs -m 4 1 tbs -m 3 4 tbs  -m 4 3 tbs -ej tbs 3 2 -en tbs 2 tbs -ej tbs 2 4 -en tbs 4 tbs -ej tbs 4 1 -eN tbs tbs"
     if topology == "topo1" and bottleneck == "Y":
@@ -179,7 +177,7 @@ if "IM" in model:
 
 if mscommand == "":
     print("You specified a wrong model: SI_x, AM_x, AM_x or SC_x\n")
-    sys.exit()
+    sys.exit(1)
 
 #tmp = "cd " + datapath
 #tmp += 'python3 '+binpath+'/priorgen4pop.py '+priorcommand+' |'+binpath+'/msnsam tbs '+str(nmultilocus*nlocus)+' '+mscommand +'|pypy' + binpath + '/mscalc_4pop.py ' + str(outgroup)

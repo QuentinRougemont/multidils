@@ -284,8 +284,8 @@ def nSs_nSf(ss, sf):
 
 # read information about loci from the bpfile
 if os.path.isfile("bpfile") is False:
-    sys.exit("\n\t\033[1;31;40mERROR: bpfile was not found\n\033[0m\n")
-
+    print("\n\t\033[1;31;40mERROR: bpfile was not found\n\033[0m\n")
+    sys.exit(1)
 with open("bpfile", "r", encoding='utf-8') as infile:
     tmp = infile.readline() # first empty line
     L = [ float(i) for i in infile.readline().strip().split("\t") ]

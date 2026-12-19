@@ -34,7 +34,7 @@ import os
 
 if len(sys.argv) != 16:
     print("\n\t04_submit_simulations_2popGof.py [outgroup] [nmultilocus] [iteration] [model: SI_x AM_x IM_x SC_x ] [bottleneck: Y or N][sub_dir_sim] [sud_dir_model] [genomicNe] [migType] [migAB] [migBA] [posteriorFile] [target: gof] [modePrior: disjoint/joint] [binpath] ")
-    sys.exit(0)
+    sys.exit(1)
 
 outgroup = int(sys.argv[1])
 nmultilocus = int(sys.argv[2]) # 10000
@@ -58,7 +58,8 @@ sub_path= os.getcwd() + timeStamp + sub_dir_sim
 test_bpfile = os.path.isfile( path + '/bpfile')
 
 if test_bpfile is False:
-    sys.exit(print(f'\n\tERROR in 04_submit_simulations_2popGof.py : the file {path}/bpfile is not found\n'))
+    print(f'\n\tERROR in 04_submit_simulations_2popGof.py : the file {path}/bpfile is not found\n')
+    sys.exit(1)
 else:
     with open( path + '/bpfile', 'r', encoding='utf-8') as infile:
         tmp = infile.readline()
@@ -69,7 +70,7 @@ else:
 test_yaml = os.path.isfile(path + '/config2pop.yaml')
 if test_yaml is False:
     print(f'\n\tERROR in 04_submit_simulations_2popGof.py : the file {path}/config2pop.yaml is not found\n')
-    sys.exit()
+    sys.exit(1)
 
 datapath = sub_path + '/' + sub_dir_model + '/' + sub_dir_model + '_' + str(iteration)
 
@@ -124,7 +125,7 @@ if "PAN" in model:
 
 if mscommand == "":
     print("You specified a wrong model: SI_x, AM_x, AM_x or SC_x\n")
-    sys.exit()
+    sys.exit(1)
 
 tmp = "cd " +datapath+" ; "
 tmp += 'python3 '+binpath+'/priorgen2pop.py '+priorcommand+' |'+binpath+'/msnsam tbs '+str(nmultilocus*nlocus)+' '+mscommand+'| pypy '+binpath+'/mscalc_2pop.py '+str(outgroup)

@@ -55,10 +55,10 @@ if len(sys.argv) != 15:
     print("\t\targ14 =\tpathway to the binary files of DILS: /home/quentin/software/bin")
     if len(sys.argv)<15:
         print(f"\n\033[1;31m ERROR in fasta2ABC_3pops.py: 14 arguments are required: {15-len(sys.argv)} missing\033[0m\n")
-        exit(1)
+        sys.exit(1)
     if len(sys.argv)>15:
         print(f"\n\033[1;31m ERROR in fasta2ABC_3pops.py: 14 arguments are required: {len(sys.argv)-15} too much\033[0m\n")
-        exit(1)
+        sys.exit(1)
 
 fileName = sys.argv[1] # example: all_loci.fasta
 timeStamp = sys.argv[2] # example: timeStamp used as directory for the project
