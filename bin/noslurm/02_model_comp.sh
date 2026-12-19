@@ -30,8 +30,7 @@ then
         nameB="${nameB}" \
         ncores="$ncores" \
         ntree="$ntrees" 
-fi
-if [ "$nspecies" == 3 ] ; 
+elif [ "$nspecies" == 3 ] ; 
 then
     Rscript "$binpath"/Rscripts/03_model_comp_3pop_allModels.R \
         nameA="${nameA}" \
@@ -39,8 +38,8 @@ then
         nameC="${nameC}" \
         ncores="$ncores" \
         ntree="$ntrees" 
-fi
-if [ "$nspecies" == 4 ] ; 
+
+elif [ "$nspecies" == 4 ] ; 
 then
     Rscript "$binpath"/Rscripts/03_model_comp_4pop_allModels.R \
         nameA="${nameA}" \

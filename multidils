@@ -75,9 +75,9 @@ if (( nspecies >= 2 )) ; then
       echo "please check your config file"
       exit 1
   else 
-      echo "not empty" ; 
+      echo "" ; 
   fi
-  echo "test topology"
+  echo "test number of topology"
 fi
 if [ -z "$bottleneck" ] ; 
 then
@@ -212,7 +212,7 @@ if [[ "${SLURM}" = "YES" ]] ; then
     fi
 fi
 if [[ "${SLURM}" = "NO" ]] ; then
-    echo "creating bpfile and computing empirical stat" 
+    echo "creating bpfile from fasta" 
     $submit_fa2bp
     if [[  "${PIPESTATUS[0]}" -ne 0 ]] ; then 
         printf "error in fasta2bpfile\n"
@@ -223,6 +223,7 @@ fi
 #===============================================================================
 if [[ "${SLURM}" = "NO" ]] ; then
     #run the short way:
+    echo "launching simulation - this can take a while" 
     if [ "${nspecies}" = 3 ] || [ ${nspecies} = 4 ] ; 
     then
         for model in IM AM SC ; do

@@ -59,9 +59,7 @@ then
         "$migtype" \
         "$m12" "$m21" \
         "$binpath"
-fi
-
-if [[ "$nspecies" = 3 ]] ; 
+elif [[ "$nspecies" = 3 ]] ; 
 then
     echo running three pop model
     seq 1 "$nCPUsSims" \
@@ -78,8 +76,8 @@ then
         "$migtype" \
         "$m12" "$m21" "$m13" "$m31" "$m23" "$m32" \
         "$binpath"
-fi
-if [[ "$nspecies" = 4 ]] ; 
+
+elif [[ "$nspecies" = 4 ]] ; 
 then
 #    echo running four pop model
     seq 1 "$nCPUsSims" \

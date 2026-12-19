@@ -8,7 +8,7 @@ channels:
 dependencies:
   - python #=3.12.8
   - pypy
-  - numpy #=1.26.4
+  - numpy #=2.6.0rc1
   - biopython #=1.83
   - bedtools=2.31.1
   - parallel=20250622

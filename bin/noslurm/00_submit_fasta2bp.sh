@@ -52,9 +52,7 @@ if [ "$nspecies" == 2 ] ; then
             "$mu" \
             "$rho_over_theta" \
             "$binpath"
-fi
-
-if [ "$nspecies" == 3 ] ; then 
+elif [ "$nspecies" == 3 ] ; then 
         ${binpath}/01_fasta2ABC_3pops.py "$infile" \
             "$timeStamp" \
             "$nameA" \
@@ -69,9 +67,7 @@ if [ "$nspecies" == 3 ] ; then
             "$mu" \
             "$rho_over_theta" \
             "$binpath"
-
-fi
-if [ "$nspecies" == 4 ] ; then
+elif [ "$nspecies" == 4 ] ; then
          ${binpath}/01_fasta2ABC_4pops.py "$infile" \
             "$timeStamp" \
             "$nameA" \

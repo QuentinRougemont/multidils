@@ -54,9 +54,11 @@ if len(sys.argv) != 15:
     print("\t\targ13 =\tratio of the recombination rate over mutation. example: 1")
     print("\t\targ14 =\tpathway to the binary files of DILS: /home/quentin/software/bin")
     if len(sys.argv)<15:
-        sys.exit(f"\n\033[1;31m ERROR in fasta2ABC_3pops.py: 14 arguments are required: {15-len(sys.argv)} missing\033[0m\n")
+        print(f"\n\033[1;31m ERROR in fasta2ABC_3pops.py: 14 arguments are required: {15-len(sys.argv)} missing\033[0m\n")
+        exit(1)
     if len(sys.argv)>15:
-        sys.exit(f"\n\033[1;31m ERROR in fasta2ABC_3pops.py: 14 arguments are required: {len(sys.argv)-15} too much\033[0m\n")
+        print(f"\n\033[1;31m ERROR in fasta2ABC_3pops.py: 14 arguments are required: {len(sys.argv)-15} too much\033[0m\n")
+        exit(1)
 
 fileName = sys.argv[1] # example: all_loci.fasta
 timeStamp = sys.argv[2] # example: timeStamp used as directory for the project
@@ -76,19 +78,19 @@ binpath = sys.argv[14] # pathway to the directory of DILS (fastABC / ABConline) 
 test = os.path.isfile(fileName)
 if test is False:
     print(f"\n\t\033[1;31m ERROR in 01_fasta2ABC_4pops.py: alignement '{fileName}' is not found\033[0m\n")
-    sys.exit(0)
+    sys.exit(1)
 if nameA == nameB:
     print(f"\n\t\033[1;31m ERROR in 01_fasta2ABC_4pops.py: argument #2 ({nameA} provided here) and arugment #3 ({nameB}) have to be different\033[0m\n")
-    sys.exit(0)
+    sys.exit(1)
 if nameA == nameC:
     print(f"\n\t\033[1;31m ERROR in 01_fasta2ABC_4pops.py: argument #2 ({nameA} provided here) and arugment #4 ({nameC}) have to be different\033[0m\n")
-    sys.exit(0)
+    sys.exit(1)
 if nameB == nameC:
     print(f"\n\t\033[1;31m ERROR in 01_fasta2ABC_4pops.py: argument #3 ({nameB} provided here) and arugment #4 ({nameC}) have to be different\033[0m\n")
-    sys.exit(0)
+    sys.exit(1)
 if region not in ['coding', 'noncoding']:
     print(f"\n\t\033[1;31m ERROR in fasta2ABC_2pops.py: '{region}' is not an expected argument. 'coding' or 'noncoding' are expected here\033[0m\n")
-    sys.exit(0)
+    sys.exit(1)
 
 #if os.path.isdir(timeStamp) is True:
 #    commande = 'rm -rf '+timeStamp
@@ -391,11 +393,12 @@ align = fasta2list(fileName, nameA, nameB, nameC, nameOut, nMin, max_N_tolerated
 
 #TO BE CORRECTED:
 if len(align['align'][nameA]) == 0 or len(align['align'][nameB]) == 0 or len(align['align'][nameC]) == 0:
-    sys.exit(f'\n\tERROR in fasta2ABC_3pops.py: no locus found in file {fileName} corresponding to a correct alignement between {nameA} , {nameB} and {nameC}\n')
+    print(f'\n\tERROR in fasta2ABC_3pops.py: no locus found in file {fileName} corresponding to a correct alignement between {nameA} , {nameB} and {nameC}\n')
+    sys.exit(1)
 if nameOut != 'NA':
     if len(align['align'][nameOut]) == 0:
-        sys.exit(f'\n\tERROR in fasta2ABC_3pops.py: no locus found in file {fileName} corresponding {nameOut}\n')
-
+        print(f'\n\tERROR in fasta2ABC_3pops.py: no locus found in file {fileName} corresponding {nameOut}\n')
+        sys.exit(1)
 # if there is an outgroup -> make a concensus
 if nameOut != 'NA':
     consensus = getConsensus(align['align'][nameOut], align['L']) # consensus[locus] = sequence
