@@ -129,5 +129,4 @@ if mscommand == "":
 
 tmp = "cd " +datapath+" ; "
 tmp += 'python3 '+binpath+'/priorgen2pop.py '+priorcommand+' |'+binpath+'/msnsam tbs '+str(nmultilocus*nlocus)+' '+mscommand+'| pypy '+binpath+'/mscalc_2pop.py '+str(outgroup)
-#print(tmp)
 os.system(tmp) # to submit the job using slurm

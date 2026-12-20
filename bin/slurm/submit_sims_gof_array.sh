@@ -36,9 +36,7 @@ then
         "$gof" \
         "$deviation" \
         "$binpath"
-fi
-
-if [[ "$nspecies" = 3 ]] ; 
+elif [[ "$nspecies" = 3 ]] ; 
 then
     "$binpath"/04_submit_simulations_3popGof.py "$og" \
         "$nReps" \
@@ -55,8 +53,7 @@ then
         "$gof" \
         "$deviation" \
         "$binpath"
-fi
-if [[ "$nspecies" = 4 ]] ; 
+elif [[ "$nspecies" = 4 ]] ; 
 then
     $binpath/04_submit_simulations_3popGof.py "$og" \
         "$nReps" \
@@ -73,4 +70,9 @@ then
         "$gof" \
         "$deviation" \
         "$binpath"
+fi
+status=$?
+if [[  "${status}" -ne 0 ]] ; then
+    printf "error model comparison failed\n"
+    exit   1
 fi

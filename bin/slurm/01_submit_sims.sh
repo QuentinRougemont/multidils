@@ -61,4 +61,10 @@ $binpath/slurm/submit_sims_array.sh "$arraysize" \
     "$subfolder" \
     "$Netype" \
     "$migtype" \
-rm array."$subfolder".tmp
+status=$?
+if [[  "${status}" -ne 0 ]] ; then
+    printf "error model comparison failed\n"
+    exit   1
+else
+  rm array."$subfolder".tmp
+fi

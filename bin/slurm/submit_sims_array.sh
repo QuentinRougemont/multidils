@@ -17,7 +17,6 @@ if [ -z "${outgroup}" ] ; then og=0 ; else og=1 ; fi
 
 if [[ "$nspecies" = 2 ]] ; 
 then
-    echo running two pop model
     "$binpath"/03_submit_simulations_2pop.py \
         "$og" \
         "$nReps" \
@@ -36,7 +35,6 @@ fi
 
 if [[ "$nspecies" = 3 ]] ; 
 then
-    echo running three pop model
     "$binpath"/03_submit_simulations_3pop.py \
         "$og" \
         "$nReps" \
@@ -53,7 +51,6 @@ then
 fi
 if [[ "$nspecies" = 4 ]] ; 
 then
-    echo running four pop model
     "$binpath"/03_submit_simulations_3pop.py \
         "$og" \
         "$nReps" \

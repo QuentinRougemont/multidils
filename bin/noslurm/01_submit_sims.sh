@@ -45,7 +45,6 @@ fi
 #===============================================================================
 if [[ "$nspecies" = 2 ]] ; 
 then
-    echo running thwo pop model
     seq 1 "$nCPUsSims" \
         | parallel -j "$nCPUsSims" "$binpath"/03_submit_simulations_2pop.py \
         "$og" \
@@ -61,7 +60,6 @@ then
         "$binpath"
 elif [[ "$nspecies" = 3 ]] ; 
 then
-    echo running three pop model
     seq 1 "$nCPUsSims" \
         | parallel -j "$nCPUsSims" "$binpath"/03_submit_simulations_3pop.py \
         "$og" \
@@ -79,7 +77,6 @@ then
 
 elif [[ "$nspecies" = 4 ]] ; 
 then
-#    echo running four pop model
     seq 1 "$nCPUsSims" \
         | parallel -j "$nCPUsSims" "$binpath"/03_submit_simulations_4pop.py \
         "$og" \

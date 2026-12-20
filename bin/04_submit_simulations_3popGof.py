@@ -113,7 +113,6 @@ if "AM" in model:
     if topology == "topo1" and bottleneck == "N":
         mscommand = "-t tbs -r tbs tbs -I 3 tbs tbs tbs 0 -n 1 tbs -n 2 tbs -n 3 tbs -em tbs 1 2 tbs -em tbs 2 1 tbs -em tbs 1 3 tbs -em tbs 3 1 tbs -ej tbs 2 1 -en tbs 1 tbs -ej tbs 3 1 -eN tbs tbs"
     if topology == "topo1" and bottleneck == "Y":
-        print("here")
         mscommand="-t tbs -r tbs tbs -I 3 tbs tbs tbs 0 -n 1 tbs -n 2 tbs -n 3 tbs -en tbs 1 tbs -en tbs 2 tbs -en tbs 3 tbs -em tbs 1 2 tbs -em tbs 2 1 tbs -em tbs 1 3 tbs -em tbs 3 1 tbs -ej tbs 2 1 -en tbs 1 tbs -ej tbs 3 1 -eN tbs tbs"
 
     if topology == "topo2" and bottleneck == "N":
@@ -127,7 +126,6 @@ if "AM" in model:
         mscommand = "-t tbs -r tbs tbs -I 3 tbs tbs tbs 0 -n 1 tbs -n 2 tbs -n 3 tbs -en tbs 1 tbs -en tbs 2 tbs -en tbs 3 tbs -em tbs 1 3 tbs -em tbs 3 1 tbs -em tbs 1 2 tbs -em tbs 2 1 tbs -ej tbs 3 1 -en tbs 1 tbs -ej tbs 2 1 -eN tbs tbs"
 
 if "SI" in model:
-    print("si")
     if topology == "topo1" and bottleneck == "N":
         mscommand = "-t tbs -r tbs tbs -I 3 tbs tbs tbs 0  -n 1 tbs -n 2 tbs -n 3 tbs -m 1 2 tbs -m 2 1 tbs -m 1 3 tbs -m 3 1 tbs -m 2 3 tbs -m 3 2 tbs -em tbs 1 2 0 -em tbs 2 1 0 -em tbs 1 3 0 -em tbs 3 1 0 -em tbs 3 2 0 -em tbs 2 3 0 -ej tbs 2 1 -en tbs 1 tbs -ej tbs 3 1 -eN tbs tbs"
     if topology == "topo1" and bottleneck == "Y":
@@ -144,7 +142,6 @@ if "SI" in model:
         mscommand = "-t tbs -r tbs tbs -I 3 tbs tbs tbs 0 -n 1 tbs -n 2 tbs -n 3 tbs -m 1 2 tbs -m 2 1 tbs -m 1 3 tbs -m 3 1 tbs -m 2 3 tbs -m 3 2 tbs -em tbs 1 2 0 -em tbs 2 1 0 -em tbs 1 3 0 -em tbs 3 1 0 -em tbs 2 3 0 -em tbs 3 2 0 -en tbs 1 tbs -en tbs 2 tbs -en tbs 3 tbs -ej tbs 3 1 -en tbs 1 tbs -ej tbs 2 1 -eN tbs tbs"
 
 if "SC" in model:
-    print("sc")
     if topology == "topo1" and bottleneck == "N":
         mscommand = "-t tbs -r tbs tbs -I 3 tbs tbs tbs 0  -n 1 tbs -n 2 tbs -n 3 tbs -m 1 2 tbs -m 2 1 tbs -m 1 3 tbs -m 3 1 tbs -m 2 3 tbs -m 3 2 tbs -em tbs 1 2 0 -em tbs 2 1 0 -em tbs 1 3 0 -em tbs 3 1 0 -em tbs 3 2 0 -em tbs 2 3 0 -ej tbs 2 1 -en tbs 1 tbs -ej tbs 3 1 -eN tbs tbs"
     if topology == "topo1" and bottleneck == "Y":
@@ -161,7 +158,6 @@ if "SC" in model:
         mscommand = "-t tbs -r tbs tbs -I 3 tbs tbs tbs 0 -n 1 tbs -n 2 tbs -n 3 tbs -m 1 2 tbs -m 2 1 tbs -m 1 3 tbs -m 3 1 tbs -m 2 3 tbs -m 3 2 tbs -en tbs 1 tbs -en tbs 2 tbs -en tbs 3 tbs -em tbs 1 2 0 -em tbs 2 1 0 -em tbs 1 3 0 -em tbs 3 1 0 -em tbs 2 3 0 -em tbs 3 2 0 -ej tbs 3 1 -en tbs 1 tbs -ej tbs 2 1 -eN tbs tbs"
 
 if "IM" in model:
-    print("IM")
     if topology == "topo1" and bottleneck == "N":
         mscommand ="-t tbs -r tbs tbs -I 3 tbs tbs tbs 0 -n 1 tbs -n 2 tbs -n 3 tbs -m 1 2 tbs -m 2 1 tbs -m 1 3 tbs -m 3 1 tbs -m 2 3 tbs -m 3 2 tbs -ej tbs 2 1 -en tbs 1 tbs -ej tbs 3 1 -eN tbs tbs"
     if topology == "topo1" and bottleneck == "Y":

@@ -33,8 +33,7 @@ then
         "$posteriorfile" \
         "$mode" \
         "$binpath"
-fi
-if [[ "$nspecies" = 3 ]] ; 
+elif [[ "$nspecies" = 3 ]] ; 
 then
     "$binpath"/05_submit_simulations_3popGof_monolocus.py "${og}" \
         "$nReps" \
@@ -50,8 +49,7 @@ then
         "$posteriorfile" \
         "$mode" \
         "$binpath"
-fi
-if [[ "$nspecies" = 4 ]] ; 
+elif [[ "$nspecies" = 4 ]] ; 
 then
     "$binpath"/05_submit_simulations_3popGof_monolocus.py "${og}" \
         "$nReps" \

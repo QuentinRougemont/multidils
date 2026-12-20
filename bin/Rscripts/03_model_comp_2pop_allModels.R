@@ -77,9 +77,9 @@ ss2remove <-sapply(s1,sd) <0.0001  #this will have to be attapt to the 4-pops su
 ss2removeID <- rownames(filter(data.frame(ss2remove) , ss2remove == "TRUE"))
 sims <- sims |>
     select(-all_of(ss2removeID)) |>
-    separate(modelname, c("bottleneck","model", "NeType","MigType"), "_")
+    separate(modelname, c("nPop","bottleneck","model", "NeType","MigType"), "_")
 #sims <- sims[,sapply(sims[-c(1,76)],sd) >0.0001 , drop =TRUE]
-
+sims <- sims |> select(-nPop)
 summary_modelComp = NULL #
 summary_bestModel = NULL #
 summary_proba = NULL     
