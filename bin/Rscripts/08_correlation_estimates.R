@@ -28,7 +28,7 @@ p <- ggplot(d, aes(x=median, y=median.1)) +
     theme_classic() +
     th_plot3
 
-svg(paste0(timeStamp,'/correlationRF_ABC.svg')
+svg(paste0(timeStamp,'/correlationRF_ABC.svg'))
 p + stat_cor(method="pearson")
 dev.off()
 
