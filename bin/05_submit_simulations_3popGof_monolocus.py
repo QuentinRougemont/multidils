@@ -148,9 +148,9 @@ else:
         sub_dir_model='migration'
         tmp_migration = 'cp '+path+'/bpfile  '+datapath+'/ ;'
         tmp_migration += 'cd '+datapath+'/ ;'
-        #tmp_migration += 'python3 '+binpath+'/priorgen3pop_monolocus.py '+priorcommand+' | '+binpath+'/msnsam tbs '+str(nmultilocus*nlocus)+' '+mscommand+' >tmp.ms ;'
-        #tmp_migration += 'cat tmp.ms | pypy '+binpath+'/mscalc_3pop.py '+outgroup+';'
-        tmp_migration += 'python3 '+binpath+'/priorgen3pop_monolocus.py '+ priorcommand+' | '+binpath+'/msnsam tbs '+str(nmultilocus*nlocus)+' '+ mscommand+' | pypy '+binpath+'/mscalc_3pop.py'+';'
+        tmp_migration += 'python3 '+binpath+'/priorgen3pop_monolocus.py '+ priorcommand+' | '+\
+                binpath+'/msnsam tbs '+str(nmultilocus*nlocus)+' '+ mscommand+' | '+\
+                binpath+'/pypy3.12-v8.1.1-linux64/bin/pypy '+binpath+'/mscalc_3pop.py'+';'
         #print(tmp_migration)
         os.system(tmp_migration)
     else:
@@ -158,8 +158,8 @@ else:
         sub_dir_model='isolation'
         tmp_isolation = 'cp '+path+'/bpfile  '+datapath+'/ ;'
         tmp_isolation += 'cd '+datapath+'/ ;'
-        #tmp_isolation += 'python3 '+binpath+'/priorgen3pop_monolocus.py '+priorcommand+' | '+binpath+'/msnsam tbs '+str(nmultilocus*nlocus)+' '+mscommand+' >tmp.ms ;'
-        #tmp_isolation += 'cat tmp.ms | pypy '+binpath+'/mscalc_3pop.py '+outgroup+';'
-        tmp_isolation += 'python3 '+binpath+'/priorgen3pop_monolocus.py '+priorcommand+' | '+binpath+'/msnsam tbs '+str(nmultilocus*nlocus)+' '+mscommand+' | pypy '+binpath+'/mscalc_3pop.py'+';'
+        tmp_isolation += 'python3 '+binpath+'/priorgen3pop_monolocus.py '+priorcommand+' | '+\
+                binpath+'/msnsam tbs '+str(nmultilocus*nlocus)+' '+mscommand+' | '+\
+                binpath+'/pypy3.12-v8.1.1-linux64/bin/pypy '+binpath+'/mscalc_3pop.py'+';'
         #print(tmp_isolation)
         os.system(tmp_isolation)

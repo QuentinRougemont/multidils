@@ -951,11 +951,8 @@ if nameOut == 'NA':
     outgroup_present = 0
 else:
     outgroup_present = 1
-commande = 'cat {0}/{1}_{2}_{3}_{4}.ms | pypy {5}/mscalc_4pop_observedDataset_SFS.py {0} {4}'.format(timeStamp, nameA, nameB, nameC, nameD, outgroup_present, binpath)
-print(commande)
-#os.system(commande)
+commande = 'cat '+timeStamp+'/'+nameA+'_'+nameB+'_'+nameC+'_'+nameD+'.ms | '+\
+        binpath+'/pypy3.12-v8.1.1-linux64/bin/pypy '+binpath+'/02_mscalc_4pop_obs.py '+timeStamp+' '+binpath
 
-# remove the useless ms file
-commande = 'rm {0}/{1}_{2}_{3}_{4}.ms'.format(timeStamp, nameA, nameB, nameC, nameD)
-#print(commande)
+print(commande)
 #os.system(commande)

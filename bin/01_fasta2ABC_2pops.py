@@ -831,6 +831,7 @@ if nameOut == 'NA':
 else:
     outgroup_present = 1
 #commande = 'cat '+timeStamp+'/'+nameA+'_'+nameB+'.ms | pypy '+binpath+'/02_mscalc_2pop_obs_SFS.py '+timeStamp+' '+binpath
-commande = 'cat '+timeStamp+'/'+nameA+'_'+nameB+'.ms | pypy '+binpath+'/02_mscalc_2pop_obs.py '+timeStamp+' '+binpath
+commande = 'cat '+timeStamp+'/'+nameA+'_'+nameB+'.ms | '+\
+        binpath+'/pypy3.12-v8.1.1-linux64/bin/pypy '+binpath+'/02_mscalc_2pop_obs.py '+timeStamp+' '+binpath
 print(commande)
 os.system(commande)

@@ -4,10 +4,10 @@ libs <- c('dplyr','ggplot2','ggpubr')
 #---------------- load libraries ---------------------------------------------#
 invisible(lapply(libs, suppressWarnings(suppressMessages(suppressPackageStartupMessages(library))), character.only = TRUE))
 
-argv <-  commandsArgs(T)                                
-                                                        
-timeStamp = argv[1]                                     
-p <- read.table(paste0(timeStamp,"/param.txt"),h=T)     
+argv <-  commandArgs(T)
+
+timeStamp = argv[1]
+p <- read.table(paste0(timeStamp,"/param.txt"),h=T)
 
 ABC <- filter(p, method == "ABC")
 RF <- filter(p, method == "RF")
@@ -22,7 +22,7 @@ th_plot3<-  theme(axis.title.x=element_text(size=8, family="Helvetica",face="bol
 
 p <- ggplot(d, aes(x=median, y=median.1)) +
     geom_smooth(method=lm) +
-    geom_point() + 
+    geom_point() +
     ylab("median parameter estimate RF") +
     xlab("median parameter estimate ABC") +
     theme_classic() +

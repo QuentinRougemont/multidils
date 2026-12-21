@@ -186,7 +186,6 @@ if mscommand == "":
 tmp = "cd " + datapath+" ;"
 tmp += 'python ' +binpath+'/priorgen4pop.py '+priorcommand+' >'+ datapath+'/priors.ms ;' # .format(binpath, priorcommand, datapath)
 tmp += 'cat priors.ms | '+binpath+'/msnsam tbs '+str(nmultilocus*nlocus)+' '+mscommand+' > '+datapath + '/ms.out ;' #.format(binpath, nmultilocus*nlocus, mscommand, datapath )
-tmp += 'cat '+ datapath + '/ms.out |pypy '+ binpath +'/mscalc_4pop.py ' + str(outgroup) #{2}".format(datapath, binpath,  outgroup )
-
+tmp += 'cat '+ datapath + '/ms.out | ' +binpath+'/pypy3.12-v8.1.1-linux64/bin/pypy '+ binpath +'/mscalc_4pop.py ' + str(outgroup) #{2}".format(datapath, binpath,  outgroup )
 #print(tmp)
 os.system(tmp) # to submit the job using slurm

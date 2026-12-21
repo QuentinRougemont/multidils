@@ -7,7 +7,7 @@ channels:
   - bioconda
 dependencies:
   - python=3.12.5
-  - numpy=2.5.4  #=2.6.0rc1
+  - numpy=2.5.5  #=2.6.0rc1
   - biopython= #=1.83
   - bedtools=2.31.1
   - parallel=20260922
@@ -24,3 +24,10 @@ dependencies:
   - r-ggplot2
   - r-factoextra
   - r-hrbrthemes
+  - r-r.utils
+  - gawk=5.2.2
+  - bzip2=1.0.8
+  - sha256=1.0
+  - gzip=1.15
+  - wget=1.25.0
+  - tar=1.35

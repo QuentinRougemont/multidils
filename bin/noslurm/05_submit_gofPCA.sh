@@ -16,14 +16,19 @@
 #  ORGANIZATION: 
 #       CREATED: 08/09/2026 12:14:19
 #      REVISION:  ---
-#===============================================================================
-#set -o nounset                              # Treat unset variables as an error
-#===============================================================================
 source config.sh
 #===============================================================================
 set -o nounset                              # Treat unset variables as an error
 #===============================================================================
-
+# ERROR TRACKING.                                          #
+set -eE -o functrace
+failure() {
+  local lineno=$1
+  local msg=$2
+  echo "command failed at line $lineno: $msg"
+}
+trap 'failure ${LINENO} "$BASH_COMMAND"' ERR
+#===============================================================================
 #run Rscript
 subdir=$1  #02_gof_pvals or 03_gof_pca passed from main scripts
 model=$2   #bestModel
@@ -38,4 +43,8 @@ if [[  "${status}" -ne 0 ]] ; then
     printf "error gof R code failed\n"
     exit   1
 fi
-
+status=$?
+if [[  "${status}" -ne 0 ]] ; then
+    printf "error R GOF code failed\n"
+    exit   1
+fi

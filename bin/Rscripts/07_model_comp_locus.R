@@ -25,10 +25,9 @@
 #####                                                                                                                       #####
 #################################################################################################################################
 #################################################################################################################################
+libs <- c('tidyverse','abcrf','viridis','magrittr''data.table')
+invisible(lapply(libs, suppressWarnings(suppressMessages(suppressPackageStartupMessages(library))), character.only = TRUE))
 
-library('abcrf')
-library('viridis')
-library('tidyverse')
 # model_comp_2pop.R nameA=txn nameB=ama nSubdir=20  ntree=1000 
 for(i in commandArgs()){
     tmp = strsplit(i, '=')

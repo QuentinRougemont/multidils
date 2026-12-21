@@ -736,7 +736,7 @@ if [[ "${SLURM}" = "NO" ]] ; then
     #===============================================================================
     # 6 correlation between parameters
     #very quick and small
-    grep -A80 'iter05' "$timeStamp"/report_*.txt |sed 1d > $timeStamp/param.txt
+    grep -A80 'iter05' "$timeStamp"/report_*.txt |sed 1,2d > $timeStamp/param.txt
     "$submit_corrparam"  
     #final plots:
     if [ -z "$FAI" ] ; then 

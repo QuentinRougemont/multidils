@@ -936,7 +936,8 @@ if nameOut == 'NA':
     outgroup_present = 0
 else:
     outgroup_present = 1
-commande = 'cat '+timeStamp+'/'+nameA+'_'+nameB+'_'+nameC+'.ms | pypy '+binpath+'/02_mscalc_3pop_obs.py '+timeStamp+' '+binpath
+commande = 'cat '+timeStamp+'/'+nameA+'_'+nameB+'_'+nameC+'.ms | '+\
+        binpath+'/pypy3.12-v8.1.1-linux64/bin/pypy '+binpath+'/02_mscalc_3pop_obs.py '+timeStamp+' '+binpath
 
 print(commande)
 os.system(commande)

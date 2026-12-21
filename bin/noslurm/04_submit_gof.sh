@@ -19,6 +19,15 @@
 #===============================================================================
 #set -o nounset                              # Treat unset variables as an error
 #===============================================================================
+# ERROR TRACKING.                                          #
+set -eE -o functrace
+failure() {
+  local lineno=$1
+  local msg=$2
+  echo "command failed at line $lineno: $msg"
+}
+trap 'failure ${LINENO} "$BASH_COMMAND"' ERR
+#===============================================================================
 #get parameter from files and args
 source config.sh
 nReps=$1
@@ -58,13 +67,13 @@ do
    |wc -l ; 
 done  \
         |awk '{s+=$1}END{print s}'  ) 
-if [ -z "${sumstat}" ] ; then count=0 ; fi
+if [ -z "${sumstat}" ] ; then sumstat=0 ; fi
 if [ "$sumstat" -ge "$target" ] ; then
         echo "sumstat for $subfolder ok"
         exit
 fi
 #===============================================================================
-if [[ "$snpecies" = 2 ]] ; 
+if [[ "$nspecies" = 2 ]] ; 
 then
     seq 1 "$nCPUsSims" | parallel -j "$nCPUsSims" "$binpath"/04_submit_simulations_2popGof.py \
         "$og" \
@@ -81,7 +90,7 @@ then
         "$target" \
         "$modePrior"\
         "$binpath"
-elif [[ "$snpecies" = 2 ]] ; 
+elif [[ "$nspecies" = 2 ]] ; 
 then
     seq 1 "$nCPUsSims" | parallel -j "$nCPUsSims" "$binpath"/04_submit_simulations_3popGof.py \
         "$og" \
@@ -99,7 +108,7 @@ then
         "$target" \
         "$modePrior"\
         "$binpath"
-elif [[ "$snpecies" = 4 ]] ; 
+elif [[ "$nspecies" = 4 ]] ; 
 then
     seq 1 "$nCPUsSims" | parallel -j "$nCPUsSims" "$binpath"/04_submit_simulations_4popGof.py \
         "$og" \

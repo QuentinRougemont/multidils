@@ -1,5 +1,34 @@
 #!/bin/bash
+#===============================================================================
+#
+#          FILE: ./bin/noslurm/07_submit_monolocus.sh
+# 
+#         USAGE: ./bin/noslurm/07_submit_monolocus.sh
+# 
+#   DESCRIPTION: nano script to submit monolocus comparison
+# 
+#       OPTIONS: options are sourced from config.sh - other options are provided from multidils
+#  REQUIREMENTS: python and pypy (installed from mamba/conda)
+#          BUGS: ---
+#         NOTES: ---
+#        AUTHOR: Quentin Rougemont
+#  ORGANIZATION: CNRS
+#       CREATED: 21/12/2026 14:34:09
+#      REVISION:  ---
+#===============================================================================
 source config.sh
+#===============================================================================
+set -o nounset                              # Treat unset variables as an error
+#===============================================================================
+# ERROR TRACKING.                                          #
+set -eE -o functrace
+failure() {
+  local lineno=$1
+  local msg=$2
+  echo "command failed at line $lineno: $msg"
+}
+trap 'failure ${LINENO} "$BASH_COMMAND"' ERR
+#===============================================================================
 
 nReps=$1
 model=$2
@@ -44,12 +73,12 @@ do
 done  \
         |awk '{s+=$1}END{print s}'  ) #> count.tmp
 
-if [ -z "${sumstat}" ] ; then count=0 ; fi
+if [ -z "${sumstat}" ] ; then sumstat=0 ; fi
 if [ "$sumstat" -ge "$target" ] ; then
         echo "sumstat for $subfolder ok"
         exit
 fi
-if [[ "$snpecies" = 2 ]] ; 
+if [[ "$nspecies" = 2 ]] ; 
 then
     seq 1 "$nCPUsSims" | parallel -j "$nCPUsSims" "$binpath"/05_submit_simulations_2popGof_monolocus.py \
         "$og" \
@@ -65,7 +94,7 @@ then
 	    "$posteriorFile" \
 	    "$mode"\
         "$binpath"       
-elif [[ "$snpecies" = 3 ]] ; 
+elif [[ "$nspecies" = 3 ]] ; 
 then
     seq 1 "$nCPUsSims" | parallel -j "$nCPUsSims" "$binpath"/05_submit_simulations_3popGof_monolocus.py \
         "$og" \
@@ -82,7 +111,7 @@ then
 	    "$posteriorFile" \
 	    "$mode"\
         "$binpath"       
-elif [[ "$snpecies" = 4 ]] ; 
+elif [[ "$nspecies" = 4 ]] ; 
 then
     seq 1 "$nCPUsSims" | parallel -j "$nCPUsSims" "$binpath"/05_submit_simulations_4popGof_monolocus.py \
         "$og" \

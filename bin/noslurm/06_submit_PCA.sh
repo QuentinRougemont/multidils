@@ -18,6 +18,18 @@
 #      REVISION:  ---
 #===============================================================================
 source config.sh
+#===============================================================================
+set -o nounset                              # Treat unset variables as an error
+#===============================================================================
+# ERROR TRACKING.                                          #
+set -eE -o functrace
+failure() {
+  local lineno=$1
+  local msg=$2
+  echo "command failed at line $lineno: $msg"
+}
+trap 'failure ${LINENO} "$BASH_COMMAND"' ERR
+#===============================================================================
 
 sub_dir=$1
 "$binpath"/Rscripts/06_PCA.R timeStamp="$timeStamp" sub_dir="$sub_dir"
@@ -26,4 +38,3 @@ if [[  "${status}" -ne 0 ]] ; then
     printf "error R PCA code failed\n"
     exit   1
 fi
-

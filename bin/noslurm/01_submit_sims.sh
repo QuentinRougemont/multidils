@@ -4,6 +4,16 @@ source config.sh
 #===============================================================================
 set -o nounset                              # Treat unset variables as an error
 #===============================================================================
+# ERROR TRACKING.                                          #
+set -eE -o functrace
+failure() {
+  local lineno=$1
+  local msg=$2
+  echo "command failed at line $lineno: $msg"
+}
+trap 'failure ${LINENO} "$BASH_COMMAND"' ERR
+#===============================================================================
+
 nReps=$1
 model=$2
 topo=$3
