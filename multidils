@@ -739,7 +739,7 @@ if [[ "${SLURM}" = "NO" ]] ; then
     grep -A80 'iter05' "$timeStamp"/report_*.txt |sed 1,2d > $timeStamp/param.txt
     "$submit_corrparam"  
     #final plots:
-    if [ -z "$FAI" ] ; then 
+    if [ ! -z "$FAI" ] ; then 
        "$submit_landscape" "$FAI" 
     fi
 fi

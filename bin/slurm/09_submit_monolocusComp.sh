@@ -22,14 +22,7 @@ then
     exit
 fi  
 
-if [ -z ${pop4}     ] ; then #"03_gof_pca/" "TRUE"
-Rscript "$binpath"/Rscripts/07_model_comp_3pop_locus.R \
+Rscript "$binpath"/Rscripts/07_model_comp_locus.R \
     timeStamp="$timeStamp" \
     ntree="$ntree" \
     ncores="$ncores"
-else 
-Rscript "$binpath"/Rscripts/07_model_comp_4pop_locus.R \
-    timeStamp="$timeStamp" \
-    ntree="$ntree" \
-    ncores="$ncores"
-fi
