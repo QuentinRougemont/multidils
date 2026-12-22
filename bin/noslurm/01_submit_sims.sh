@@ -67,6 +67,7 @@ then
         "$Netype" \
         "$migtype" \
         "$m12" "$m21" \
+        /"$timeStamp"/ \
         "$binpath"
 elif [[ "$nspecies" = 3 ]] ; 
 then

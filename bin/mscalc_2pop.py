@@ -249,12 +249,12 @@ def compDiv(sp_A, sp_B, segSites):
                 if i[k]!=j[k]:
                     div[nPair - 1] += 1
     result = {}
-    result['div'] = cr_mean(div) # div = average of the raw divergence between individuals from A and those from B
+    result['divAB'] = cr_mean(div) # div = average of the raw divergence between individuals from A and those from B
     result['minDiv'] = min(div) # minimum div among all pairwises between A and B
     result['maxDiv'] = max(div)
-    if result['div'] > 0:
-        result['Gmin'] = result['minDiv']/result['div'] # Gmin = smallest divergence measured throughout all pairwise comp. / average div
-        result['Gmax'] = result['maxDiv']/result['div']
+    if result['divAB'] > 0:
+        result['Gmin'] = result['minDiv']/result['divAB'] # Gmin = smallest divergence measured throughout all pairwise comp. / average div
+        result['Gmax'] = result['maxDiv']/result['divAB']
     else:
         result['Gmin'] = -9
         result['Gmax'] = -9
@@ -473,7 +473,7 @@ for line in sys.stdin: # read the ms's output from the stdin
                     for SNPi in range(len(tmpA['nDer'])):
                         sfs[int(tmpA['nDer'][SNPi])][int(tmpB['nDer'][SNPi])] += 1
                     # mean Fst
-                    FST.append(Fst(sum(tmpA['pi_SNPs']), sum(tmpB['pi_SNPs']), sum(piT), segsites))
+                    FST.append(Fst(sum(tmpA['pi_SNPs']), sum(tmpB['pi_SNPs']), sum(piT)))
 
     # compute average and std over of statistics over loci
     if nLoci_cnt != 0 and len(ss) == nLoci:

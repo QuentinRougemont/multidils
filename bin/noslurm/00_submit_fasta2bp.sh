@@ -39,7 +39,7 @@ then
     exit 0
 fi
 if [ "$nspecies" == 2 ] ; then 
-        ${binpath}/01_fasta2ABC_3pops.py "$infile" \
+        ${binpath}/01_fasta2ABC_2pops.py "$infile" \
             "$timeStamp" \
             "$nameA" \
             "$nameB" \
