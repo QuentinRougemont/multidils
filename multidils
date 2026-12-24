@@ -291,7 +291,7 @@ if [[ "${SLURM}" = "NO" ]] ; then
             if [ "$bottleneck" == "Y" ] ; then b="bott" ; else b="constant" ; fi
                 echo -e " ${submit_sim} ${nReps} SI twopop \
                     $bottleneck 00_modelComp \
-                    $topo"_"$b"_"SI"_"$NeType"_"1M \
+                    twopop_$topo"_"$b"_"SI"_"$NeType"_"1M \
                     $NeType 1M " > run.tmp ;
                 echo -e "running SI $bottleneck $NeType 1M"
                 bash run.tmp ; 
