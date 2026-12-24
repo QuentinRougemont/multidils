@@ -98,9 +98,9 @@ if "AM" in model:
 
 if "SC" in model:
     if bottleneck == "N":
-        mscommand = "-t tbs -r tbs tbs -I 2 tbs tbs 0 -n 1 tbs -n 2 tbs -m 1 2 tbs -m 2 1 tbs -eM tbs 0 -ej tbs 2 1 -eN tbs tbs"
+        mscommand = "-t tbs -r tbs tbs -I 2 tbs tbs 0 -n 1 tbs -n 2 tbs -m 1 2 tbs -m 2 1 tbs -em tbs 1 2 0 -em tbs 2 1 0 -ej tbs 2 1 -eN tbs tbs"
     if bottleneck == "Y":
-        mscommand = "-t tbs -r tbs tbs -I 2 tbs tbs 0 -n 1 tbs -n 2 tbs -m 1 2 tbs -m 2 1 tbs -en tbs 1 tbs -en tbs 2 tbs -eM tbs 0 -ej tbs 2 1 -eN tbs tbs"
+        mscommand = "-t tbs -r tbs tbs -I 2 tbs tbs 0 -n 1 tbs -n 2 tbs -m 1 2 tbs -m 2 1 tbs -en tbs 1 tbs -en tbs 2 tbs -em tbs 1 2 0 -em tbs 2 1 0 -ej tbs 2 1 -eN tbs tbs"
 if "IM" in model:
     if bottleneck == "N":
         mscommand = "-t tbs -r tbs tbs -I 2 tbs tbs 0 -n 1 tbs -n 2 tbs -m 1 2 tbs -m 2 1 tbs -ej tbs 2 1 -eN tbs tbs"

@@ -315,7 +315,7 @@ for i in range(nBins_spA):
 
 # ms' output file
 if outgroup == 1:
-    outfile_jsfs = open(timeStamp, "ABCjsfs.txt", "w")
+    outfile_jsfs = open(timeStamp + "ABCjsfs.txt", "w", encoding = 'utf-8')
 header = ''
 for i in range(nBins_spA):
     for j in range(nBins_spB):
@@ -324,8 +324,8 @@ header = header.strip() + '\n'
 if outgroup == 1:
     outfile_jsfs.write(header)
 
-outfile = open(timeStamp, "ABCstat_global.txt", "w")
-outfile_loci = open(timeStamp, "ABCstat_loci.txt", "w")
+outfile = open(timeStamp + "/ABCstat_global.txt", "w", encoding = 'utf-8')
+outfile_loci = open(timeStamp + "/ABCstat_loci.txt", "w", encoding = 'utf-8')
 
 res = "dataset\tbialsites_avg\tbialsites_std\t"
 res += "sf_avg\tsf_std\t"
